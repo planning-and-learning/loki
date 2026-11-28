@@ -34,6 +34,8 @@ ban-relative-imports = "all"
 combine-as-imports = true
 
 [lint.per-file-ignores]
+# Sphinx's configuration is a script in a folder of pages, not a package.
+"docs/conf.py" = ["INP001"]
 # Tests: pytest asserts with `assert`, literal values are the test data, test names
 # document the behavior, pytest passes parametrized values by name, every assertion
 # counts as a branch, and the test folders are not packages.
