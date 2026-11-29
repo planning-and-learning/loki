@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 """The PDDL formalism: domains, tasks and their parts, as the C++ library builds them."""
 
 # Import public formalism bindings explicitly for better IDE support.

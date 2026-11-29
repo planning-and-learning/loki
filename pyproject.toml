@@ -14,7 +14,7 @@ name = "pypddl"
 version = "1.15.1"
 description = "Python-distributed native package for the Loki PDDL parser library"
 readme = "README.md"
-license = "GPL-3.0-or-later"
+license = "AGPL-3.0-only"
 requires-python = ">=3.11"
 authors = [
     {name = "Dominik Drexler", email = "dominik.drexler@liu.se"},

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "loki/formalism/binary_function_expression_data.hpp"
 #include "loki/formalism/binary_function_expression_view.hpp"
 #include "loki/formalism/repository.hpp"

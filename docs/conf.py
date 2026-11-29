@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 """Sphinx configuration for loki's documentation.
 
 Build it with `build/docs-venv/bin/sphinx-build -W -b html docs build/docs/html`; the virtual environment comes from

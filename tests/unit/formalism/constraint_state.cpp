@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
+
 #include "loki/formalism/constraint_state_data.hpp"
 #include "loki/formalism/constraint_state_view.hpp"
 #include "loki/formalism/repository.hpp"

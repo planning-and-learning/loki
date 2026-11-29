@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 """PEP 517 backend for the pypddl wheel; machinery lives in pybrokkr.build_backend."""
 
 from pybrokkr.build_backend import ProviderBackend

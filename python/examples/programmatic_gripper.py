@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build a gripper domain and two tasks programmatically with pypddl's builders.
 
 A builder is a record being built: its fields take keys, views or other builders, so a whole domain is written as
