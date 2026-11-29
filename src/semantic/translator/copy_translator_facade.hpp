@@ -108,6 +108,7 @@ std::pair<formalism::DomainView, bool> CopyTranslatorFacade<Derived>::copy(forma
         case TranslationPhase::SplitDisjunctiveConditions:
             this->self().split_disjunctive_actions(copied_domain.actions(), data->actions);
             this->self().split_disjunctive_axioms(copied_domain.axioms(), data->axioms);
+            this->self().split_duration_inequalities(copied_domain.durative_actions(), data->durative_actions);
             break;
         case TranslationPhase::CompileConditionalEffects:
             this->self().compile_conditional_effect_actions(copied_domain.actions(), data->actions);
@@ -243,6 +244,9 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
             break;
         case TranslationPhase::MaterializeEquality:
             this->self().materialize_equality(*data, task);
+            break;
+        case TranslationPhase::EvaluateInitialFunctionValues:
+            this->self().evaluate_initial_function_values(copied_task.initial_function_values(), data->initial_function_values);
             break;
         case TranslationPhase::InferRequirements:
             this->self().set_requirements(infer_requirements(copied_task, this->copy_context().storage->translated()), data->requirements);

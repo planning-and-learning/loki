@@ -19,6 +19,7 @@
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <variant>
 #include <vector>
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
@@ -298,6 +299,55 @@ TEST(LokiSemanticParser, GroupedDuplicatesAndCyclesRetainIdentifierDiagnostics)
         EXPECT_EQ(error.diagnostic().location->begin(), cycle.find("a b"));
         EXPECT_EQ(error.diagnostic().location->end(), cycle.find("a b") + 1);
     }
+}
+
+namespace
+{
+/// A numeric domain of nullary functions a, b, c (and fuel, capacity), its task's initial values `init`: the
+/// translated task's initial values by function name.
+std::map<std::string, double> evaluated_initial_values(const std::string& init)
+{
+    semantic::Parser parser(std::string(R"((define (domain d) (:requirements :strips :numeric-fluents) (:predicates (p))
+  (:functions (a) (b) (c) (fuel) (capacity))
+  (:action go :parameters () :precondition (>= (fuel) 1) :effect (and (p) (decrease (fuel) 1)))))"),
+                            semantic::ParserOptions { .add_action_costs = false });
+    const auto task = parser.parse_task("(define (problem t) (:domain d) (:init " + init + ") (:goal (p)))");
+    const auto translation = semantic::translate(parser.get_domain());
+    const auto task_translation = semantic::translate(task, translation);
+    auto values = std::map<std::string, double>();
+    for (const auto value : task_translation.get_translated_task().initial_function_values())
+    {
+        const auto expression = value.value();
+        const auto* number = std::get_if<formalism::EntityView<formalism::FunctionExpression<formalism::NumberTag>>>(&expression);
+        EXPECT_NE(number, nullptr) << "an initial value is not a number after the translation";
+        if (number != nullptr)
+            values[std::string(value.function().function().name())] = number->value();
+    }
+    return values;
+}
+}  // namespace
+
+/// An initial value given by an expression is evaluated to a number: constants folded, other initial values read (static
+/// or fluent), in dependency order whatever order :init lists them in.
+TEST(LokiSemanticParser, EvaluatesInitialFunctionValues)
+{
+    EXPECT_EQ(evaluated_initial_values("(= (fuel) (+ 2 3))")["fuel"], 5);
+    const auto reference = evaluated_initial_values("(= (fuel) (* 2 (capacity))) (= (capacity) 10)");
+    EXPECT_EQ(reference.at("fuel"), 20);
+    EXPECT_EQ(reference.at("capacity"), 10);
+    const auto chain = evaluated_initial_values("(= (c) (* (b) 3)) (= (b) (+ (a) 1)) (= (a) 1) (= (fuel) (- (c) (/ (a) 2)))");
+    EXPECT_EQ(chain.at("a"), 1);
+    EXPECT_EQ(chain.at("b"), 2);
+    EXPECT_EQ(chain.at("c"), 6);
+    EXPECT_EQ(chain.at("fuel"), 5.5);
+}
+
+/// A reference to a function term without an initial value, and a cycle of references, are errors at the value.
+TEST(LokiSemanticParser, RejectsUndefinedAndCyclicInitialFunctionValues)
+{
+    EXPECT_THROW(static_cast<void>(evaluated_initial_values("(= (fuel) (capacity))")), ygg::diagnostics::SemanticError);
+    EXPECT_THROW(static_cast<void>(evaluated_initial_values("(= (a) (+ (b) 1)) (= (b) (a)) (= (fuel) 1)")), ygg::diagnostics::SemanticError);
+    EXPECT_THROW(static_cast<void>(evaluated_initial_values("(= (fuel) (* 2 (fuel)))")), ygg::diagnostics::SemanticError);
 }
 
 }  // namespace loki::tests

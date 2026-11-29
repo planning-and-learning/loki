@@ -115,10 +115,11 @@ void bind_insert(RepositoryBinding& repository)
 {
     // The record is canonicalized where it is (its lists sorted) and interned: records are not copied.
     repository.def("insert", [](Repository& self, urd::data<T>& data) { return self.insert(data); }, nb::arg("data"));
-    // A builder is interned with its children, built ones first, through scratch records of a builder storage of its own.
+    // A builder is interned with its children, built ones first, through scratch records of a builder storage of its own;
+    // it is given its record's key (and, where the record was stored already, what does not identify it).
     repository.def(
         "insert",
-        [](Repository& self, const urd::builder<T, Repository>& built)
+        [](Repository& self, urd::builder<T, Repository>& built)
         {
             auto storage = Builder {};
             return self.insert(built, storage);

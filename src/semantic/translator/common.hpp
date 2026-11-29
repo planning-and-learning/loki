@@ -46,6 +46,7 @@ enum class TranslationPhase : std::uint8_t
     ToEffectNormalForm,
     CompileConditionalEffects,
     MaterializeEquality,
+    EvaluateInitialFunctionValues,
     NormalizeArithmeticExpressions,
     InferRequirements,
 };

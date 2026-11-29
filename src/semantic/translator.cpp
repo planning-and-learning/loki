@@ -66,6 +66,7 @@ static const urd::Store<urd::sequence<PhaseStep>>& task_phase_steps()
         { TranslationPhase::ToEffectNormalForm },
         { TranslationPhase::MaterializeEquality },
         { TranslationPhase::CompileTyping },
+        { TranslationPhase::EvaluateInitialFunctionValues },
         { TranslationPhase::NormalizeArithmeticExpressions },
         { TranslationPhase::InferRequirements },
     };

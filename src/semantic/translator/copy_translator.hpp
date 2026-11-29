@@ -13,6 +13,7 @@
 #include "constraint_translator.hpp"
 #include "copy_translator_facade.hpp"
 #include "effect_translator.hpp"
+#include "evaluate_initial_function_values_translator.hpp"
 #include "materialize_equality_translator.hpp"
 #include "move_existential_quantifiers_translator.hpp"
 #include "normalize_arithmetic_expressions_translator.hpp"
@@ -45,6 +46,7 @@ class CopyTranslator :
     public MoveExistentialQuantifiersTranslator<CopyTranslator>,
     public SplitDisjunctiveConditionsTranslator<CopyTranslator>,
     public EffectTranslator<CopyTranslator>,
+    public EvaluateInitialFunctionValuesTranslator<CopyTranslator>,
     public ToEffectNormalFormTranslator<CopyTranslator>,
     public NormalizeArithmeticExpressionsTranslator<CopyTranslator>,
     public MaterializeEqualityTranslator<CopyTranslator>,
@@ -71,6 +73,7 @@ public:
         MoveExistentialQuantifiersTranslator<CopyTranslator>(context()),
         SplitDisjunctiveConditionsTranslator<CopyTranslator>(context()),
         EffectTranslator<CopyTranslator>(context()),
+        EvaluateInitialFunctionValuesTranslator<CopyTranslator>(context()),
         ToEffectNormalFormTranslator<CopyTranslator>(context()),
         NormalizeArithmeticExpressionsTranslator<CopyTranslator>(context()),
         MaterializeEqualityTranslator<CopyTranslator>(context()),

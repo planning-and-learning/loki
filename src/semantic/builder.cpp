@@ -151,6 +151,7 @@ formalism::TaskView AstBuilder::build_task(const ast::Task& task)
     auto initial = InitialElements {};
     for (const auto& element : task.initial)
         boost::apply_visitor([&](const auto& node) { parse_initial_element(node, initial); }, element);
+    check_initial_value_references(initial);
     auto& initial_literals = initial.literals;
     auto& initial_function_values = initial.values;
 

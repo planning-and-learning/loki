@@ -168,6 +168,8 @@ private:
     {
         urd::Store<urd::sequence<formalism::LiteralView>> literals;
         urd::Store<urd::sequence<formalism::InitialFunctionValueView>> values;
+        /// Where each of `values` was written, in step with it: a reference error of its expression is reported there.
+        urd::Store<urd::sequence<const ast::InitialFunctionValue*>> value_nodes;
         urd::Store<urd::sequence<formalism::TimedInitialLiteralView>> timed_literals;
         /// PPDDL's probabilistic initial elements: probabilistic effects on the initial state.
         urd::Store<urd::sequence<formalism::EntityView<formalism::Effect<formalism::ProbabilisticTag>>>> effects;
@@ -177,6 +179,9 @@ private:
     void parse_initial_element(const ast::InitialFunctionValue& value, InitialElements& elements);
     void parse_initial_element(const ast::TimedInitialLiteral& value, InitialElements& elements);
     void parse_initial_element(const ast::InitialProbabilistic& value, InitialElements& elements);
+    /// Checks the initial values given by expressions: each function term one reads has an initial value of its own, and
+    /// no value reads itself through others (a cycle), each reported at the value that reads it (initial_values.hpp).
+    void check_initial_value_references(const InitialElements& elements) const;
     formalism::MetricView parse_metric(const ast::Metric& node);
     /// What a metric over the makespan (total-time) or violated preferences alone requires instead of numeric fluents;
     /// none if it reads another function.

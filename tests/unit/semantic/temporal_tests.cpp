@@ -3,6 +3,7 @@
 
 #include "../benchmark_utils.hpp"
 
+#include <algorithm>
 #include <fmt/format.h>
 #include <gtest/gtest.h>
 #include <loki/semantic/errors.hpp>
@@ -10,6 +11,7 @@
 #include <loki/semantic/parser.hpp>
 #include <loki/semantic/translator.hpp>
 #include <string>
+#include <vector>
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
 namespace loki::tests
@@ -120,6 +122,33 @@ TEST(LokiSemanticTemporal, RequiresTemporalRequirementsInStrictMode)
     EXPECT_NO_THROW(semantic::Parser(std::string(R"((define (domain d) (:requirements :strips :duration-inequalities) (:predicates (p))
   (:durative-action a :parameters () :duration (<= ?duration 1) :effect (at end (p)))))"),
                                      strict));
+}
+
+TEST(LokiSemanticTemporal, SplitsADurationInequalityIntoItsStrictVariants)
+{
+    semantic::Parser parser(durative_domain("(and (>= ?duration 1) (!= ?duration 2) (at end (!= ?duration (f))))", "()", "(at end (p))"), parser_options);
+    const auto translation = semantic::translate(parser.get_domain(), semantic::TranslatorOptions { .compile_typing = false });
+    const auto actions = translation.get_translated_domain().durative_actions();
+    // Two != give the four combinations of < and >, the other bound kept in each.
+    ASSERT_EQ(actions.size(), 4);
+    auto durations = std::vector<std::string>();
+    for (const auto action : actions)
+        durations.push_back(fmt::format("{}", action.duration().value()));
+    std::ranges::sort(durations);
+    EXPECT_EQ(durations,
+              (std::vector<std::string> { "(and (< ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
+                                          "(and (< ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))",
+                                          "(and (> ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
+                                          "(and (> ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))" }));
+    for (const auto action : actions)
+        EXPECT_EQ(action.name(), actions[0].name());
+}
+
+TEST(LokiSemanticTemporal, KeepsADurationConstraintWithoutInequality)
+{
+    semantic::Parser parser(durative_domain("(and (> ?duration 1) (< ?duration 2))", "()", "(at end (p))"), parser_options);
+    const auto translation = semantic::translate(parser.get_domain(), semantic::TranslatorOptions { .compile_typing = false });
+    ASSERT_EQ(translation.get_translated_domain().durative_actions().size(), 1);
 }
 
 TEST(LokiSemanticTemporal, ReparsesTheTranslation)

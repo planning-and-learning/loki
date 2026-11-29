@@ -6,6 +6,7 @@
 #include "checks.hpp"
 #include "context.hpp"
 #include "diagnostics.hpp"
+#include "initial_values.hpp"
 #include "loki/ast/ast.hpp"
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/effects.hpp"
@@ -14,7 +15,12 @@
 #include "mappings.hpp"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <fmt/format.h>
+#include <string>
 #include <urd/elements/children.hpp>
+#include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -199,6 +205,49 @@ void AstBuilder::parse_initial_element(const ast::InitialFunctionValue& value, I
     data->function = function.index();
     urd::store(data->value, expression);
     elements.values.push_back(repo().insert(*data, m_builder).first);
+    elements.value_nodes.push_back(&value);
+}
+
+void AstBuilder::check_initial_value_references(const InitialElements& elements) const
+{
+    // The position of each term's initial value, then a depth-first walk over the terms each value reads.
+    auto position_of = urd::Store<urd::map<formalism::FunctionTermView, std::size_t>> {};
+    for (std::size_t i = 0; i < elements.values.size(); ++i)
+        position_of.emplace(elements.values[i].function(), i);
+    enum class Visit : std::uint8_t
+    {
+        Unvisited,
+        Visiting,
+        Done
+    };
+    auto visits = urd::Store<urd::sequence<Visit>> {};
+    visits.assign(elements.values.size(), Visit::Unvisited);
+    const auto visit = [&](const auto& self, std::size_t i) -> void
+    {
+        visits[i] = Visit::Visiting;
+        for_each_function_term(
+            elements.values[i].value(),
+            [&](formalism::FunctionTermView term)
+            {
+                const auto found = position_of.find(term);
+                if (found == position_of.end())
+                    m_diagnostics.throw_at(*elements.value_nodes[i],
+                                           ygg::diagnostics::SemanticError(fmt::format("The initial value reads a term of {}, which has no initial value",
+                                                                                       std::string(term.function().name()))));
+                const auto j = found->second;
+                if (visits[j] == Visit::Visiting)
+                    m_diagnostics.throw_at(
+                        *elements.value_nodes[i],
+                        ygg::diagnostics::SemanticError(fmt::format("The initial value reads a term of {}, whose initial value reads it back (a cycle)",
+                                                                    std::string(term.function().name()))));
+                if (visits[j] == Visit::Unvisited)
+                    self(self, j);
+            });
+        visits[i] = Visit::Done;
+    };
+    for (std::size_t i = 0; i < elements.values.size(); ++i)
+        if (visits[i] == Visit::Unvisited)
+            visit(visit, i);
 }
 
 void AstBuilder::parse_initial_element(const ast::InitialProbabilistic& value, InitialElements& elements)
