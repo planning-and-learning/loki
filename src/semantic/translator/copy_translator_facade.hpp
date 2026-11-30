@@ -92,7 +92,7 @@ std::pair<formalism::DomainView, bool> CopyTranslatorFacade<Derived>::copy(forma
     this->self().template copy_list<formalism::DurativeAction>(domain.durative_actions(), data->durative_actions);
     this->self().template copy_list<formalism::Axiom>(domain.axioms(), data->axioms);
     if (const auto constraints = domain.constraints())
-        urd::store(data->constraints, this->self().copy(constraints.value()));
+        data->constraints = this->self().copy(constraints.value());
     else
         data->constraints = {};
 
@@ -160,7 +160,7 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
             // Normalized to a single certain outcome: a probabilistic element of probability 1.
             auto alternative = formalism::checkout<formalism::EffectProbabilisticAlternative>(this->copy_context().builder);
             alternative->probability = 1.0;
-            urd::store(alternative->effect, copied);
+            alternative->effect = copied;
             auto element = formalism::checkout<formalism::Effect<formalism::ProbabilisticTag>>(this->copy_context().builder);
             element->alternatives.emplace_back(
                 this->copy_context().storage->repository.insert(*alternative, this->copy_context().storage->builder).first.index());
@@ -177,11 +177,11 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
             const auto renamed_goal = this->self().rename_variables(goal.value());
             this->self().leave_variable_scope();
             const auto renaming_disabled = RenamingDisabled(this->copy_context());
-            urd::store(data->goal, this->self().copy(renamed_goal));
+            data->goal = this->self().copy(renamed_goal);
         }
         else
         {
-            urd::store(data->goal, this->self().copy(goal.value()));
+            data->goal = this->self().copy(goal.value());
         }
     }
     else
@@ -191,14 +191,14 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
 
     data->goal_reward = task.goal_reward();
     if (const auto metric = task.metric())
-        urd::store(data->metric, this->self().copy(metric.value()));
+        data->metric = this->self().copy(metric.value());
     else
         data->metric = {};
     this->self().template copy_list<formalism::Predicate>(task.predicates(), data->predicates);
     this->self().template copy_list<formalism::Axiom>(task.axioms(), data->axioms);
     this->self().template copy_list<formalism::Type>(task.types(), data->types);
     if (const auto constraints = task.constraints())
-        urd::store(data->constraints, this->self().copy(constraints.value()));
+        data->constraints = this->self().copy(constraints.value());
     else
         data->constraints = {};
 
@@ -212,7 +212,7 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
         case TranslationPhase::CompileTyping:
         {
             if (this->copy_context().phase == TranslationPhase::SimplifyGoal && data->goal)
-                urd::store(data->goal, this->self().simplify_goal_condition(copied_task.goal().value()));
+                data->goal = this->self().simplify_goal_condition(copied_task.goal().value());
 
             // The task's predicates and axioms, then the generated ones not among them, each list written once (urd::store).
             auto existing_predicates = urd::Store<urd::set<formalism::PredicateView>> {};
@@ -223,7 +223,7 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
             for (auto predicate : this->copy_context().generated_predicates)
                 if (existing_predicates.insert(predicate).second)
                     predicates.push_back(predicate);
-            urd::store(data->predicates, predicates);
+            data->predicates = predicates;
 
             auto existing_axioms = urd::Store<urd::set<formalism::AxiomView>> {};
             auto axioms = urd::Store<urd::sequence<formalism::AxiomView>> {};
@@ -233,7 +233,7 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
             for (auto axiom : this->copy_context().generated_axioms)
                 if (existing_axioms.insert(axiom).second)
                     axioms.push_back(axiom);
-            urd::store(data->axioms, axioms);
+            data->axioms = axioms;
             // After the merge, which rewrites the predicates: the type predicates of the task's own types join them.
             if (this->copy_context().phase == TranslationPhase::CompileTyping)
                 this->self().initialize_type_literals(*data, task);

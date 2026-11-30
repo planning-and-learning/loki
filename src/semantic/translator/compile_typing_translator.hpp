@@ -93,7 +93,7 @@ void CompileTypingTranslator<Derived>::copy_parameters_without_types(
     {
         const auto variable = this->self().copy(parameter.variable());
         auto data = formalism::checkout<formalism::Parameter>(this->copy_context().builder);
-        urd::store(data->variable, variable);
+        data->variable = variable;
         result.push_back(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first.index());
     }
 }
@@ -110,7 +110,7 @@ formalism::PredicateView CompileTypingTranslator<Derived>::type_predicate(formal
         for (auto ancestor : this->self().collect_type_hierarchy(type))
             if (ancestor.bases().empty())
             {
-                urd::append(parameter_data->types, this->self().copy(ancestor));
+                parameter_data->types.push_back(this->self().copy(ancestor));
                 break;
             }
     auto variable_data = formalism::checkout<formalism::Variable>(this->copy_context().builder);
@@ -131,8 +131,8 @@ formalism::LiteralView CompileTypingTranslator<Derived>::type_literal(formalism:
 {
     const auto predicate = this->self().type_predicate(type);
     auto atom_data = formalism::checkout<formalism::Atom>(this->copy_context().builder);
-    urd::store(atom_data->predicate, predicate);
-    urd::append(atom_data->terms, term);
+    atom_data->predicate = predicate;
+    atom_data->terms.push_back(term);
     const auto atom = this->copy_context().storage->repository.insert(*atom_data, this->copy_context().storage->builder).first.index();
     auto literal_data = formalism::checkout<formalism::Literal>(this->copy_context().builder);
     literal_data->atom = atom;
@@ -145,7 +145,7 @@ formalism::ConditionView CompileTypingTranslator<Derived>::type_condition(formal
 {
     const auto literal = this->self().type_literal(type, this->self().copy(variable));
     auto condition_data = formalism::checkout<formalism::Condition<formalism::LiteralTag>>(this->copy_context().builder);
-    urd::store(condition_data->literal, literal);
+    condition_data->literal = literal;
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*condition_data, this->copy_context().storage->builder).first);
 }
 
@@ -276,7 +276,7 @@ formalism::ConditionView CompileTypingTranslator<Derived>::guard_with_types(std:
                 this->self().append_conjunct(*conjunction, root_condition);
             body = this->self().make_conjunction(*conjunction);
         }
-        urd::store(axiom_data->condition, body);
+        axiom_data->condition = body;
         urd::append(context.generated_axioms, context.storage->repository.insert(*axiom_data, context.storage->builder).first);
     }
     urd::append(context.generated_predicates, predicate);
@@ -326,7 +326,7 @@ CompileTypingTranslator<Derived>::prepend_start_type_conditions(std::optional<fo
     }
     auto timed_data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
     timed_data->time = formalism::TimeSpecifier::Start;
-    urd::store(timed_data->condition, start_condition);
+    timed_data->condition = start_condition;
     this->self().append_conjunct(
         *data,
         formalism::ConditionView(this->copy_context().storage->repository.insert(*timed_data, this->copy_context().storage->builder).first));

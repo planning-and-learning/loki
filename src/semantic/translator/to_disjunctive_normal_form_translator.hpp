@@ -109,7 +109,7 @@ formalism::ConditionView ToDisjunctiveNormalFormTranslator<Derived>::to_dnf_node
             auto result = formalism::checkout<formalism::Condition<Tag>>(this->copy_context().builder);
             for (auto parameter : node.parameters())
                 result->parameters.push_back(parameter.index());
-            urd::store(result->condition, nested);
+            result->condition = nested;
             const auto quantified =
                 formalism::ConditionView(this->copy_context().storage->repository.insert(*result, this->copy_context().storage->builder).first);
             this->self().append_disjunct(*condition_data, quantified);
@@ -119,7 +119,7 @@ formalism::ConditionView ToDisjunctiveNormalFormTranslator<Derived>::to_dnf_node
     auto result = formalism::checkout<formalism::Condition<Tag>>(this->copy_context().builder);
     for (auto parameter : node.parameters())
         result->parameters.push_back(parameter.index());
-    urd::store(result->condition, child);
+    result->condition = child;
     const auto quantified = formalism::ConditionView(this->copy_context().storage->repository.insert(*result, this->copy_context().storage->builder).first);
     return this->self().flatten_condition(quantified);
 }

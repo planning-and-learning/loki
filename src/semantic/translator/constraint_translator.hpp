@@ -56,7 +56,7 @@ private:
     formalism::ConstraintView state(formalism::ConditionView condition)
     {
         auto data = formalism::checkout<formalism::Constraint<formalism::StateTag>>(this->copy_context().builder);
-        urd::store(data->condition, condition);
+        data->condition = condition;
         return insert(*data);
     }
 
@@ -98,7 +98,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::copy(formalism::EntityV
     if (this->copy_context().phase == TranslationPhase::ToNegationNormalForm)
         return this->self().negate_constraint(operand);
     auto data = formalism::checkout<formalism::Constraint<formalism::NotTag>>(this->copy_context().builder);
-    urd::store(data->constraint, operand);
+    data->constraint = operand;
     return insert(*data);
 }
 
@@ -126,8 +126,8 @@ formalism::ConstraintView ConstraintTranslator<Derived>::copy_quantified(formali
             auto types = formalism::checkout<formalism::Condition<formalism::AndTag>>(this->copy_context().builder);
             this->self().type_conditions_for_parameters(source.parameters(), *types);
             auto data = formalism::checkout<formalism::Constraint<formalism::AndTag>>(this->copy_context().builder);
-            urd::append(data->constraints, state(this->self().make_conjunction(*types)));
-            urd::append(data->constraints, constraint);
+            data->constraints.push_back(state(this->self().make_conjunction(*types)));
+            data->constraints.push_back(constraint);
             constraint = insert(*data);
         }
         else if (is_pddl3_formula(constraint))
@@ -138,8 +138,8 @@ formalism::ConstraintView ConstraintTranslator<Derived>::copy_quantified(formali
         {
             // For every binding outside the types vacuously: (or outside φ), outside a derived predicate loki-typed-*.
             auto data = formalism::checkout<formalism::Constraint<formalism::OrTag>>(this->copy_context().builder);
-            urd::append(data->constraints, state(this->self().guard_with_types(std::nullopt, source.parameters())));
-            urd::append(data->constraints, constraint);
+            data->constraints.push_back(state(this->self().guard_with_types(std::nullopt, source.parameters())));
+            data->constraints.push_back(constraint);
             constraint = insert(*data);
         }
     }
@@ -149,7 +149,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::copy_quantified(formali
     else
         for (auto parameter : parameter_views)
             data->parameters.push_back(parameter.index());
-    urd::store(data->constraint, constraint);
+    data->constraint = constraint;
     const auto out = insert(*data);
     this->self().leave_scope();
     return out;
@@ -173,7 +173,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::negate_constraint(forma
                 using Dual = std::conditional_t<std::same_as<Node, formalism::EntityView<Constraint<formalism::AndTag>>>, formalism::OrTag, formalism::AndTag>;
                 auto data = formalism::checkout<Constraint<Dual>>(context.builder);
                 for (auto child : node.constraints())
-                    urd::append(data->constraints, this->self().negate_constraint(child));
+                    data->constraints.push_back(this->self().negate_constraint(child));
                 return insert(*data);
             }
             else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::ForallTag>>>
@@ -184,7 +184,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::negate_constraint(forma
                 auto data = formalism::checkout<Constraint<Dual>>(context.builder);
                 for (auto parameter : node.parameters())
                     data->parameters.push_back(parameter.index());
-                urd::store(data->constraint, this->self().negate_constraint(node.constraint()));
+                data->constraint = this->self().negate_constraint(node.constraint());
                 return insert(*data);
             }
             else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::PreferenceTag>>>)
@@ -243,7 +243,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::negate_constraint(forma
                 if (!dual)
                 {
                     auto data = formalism::checkout<Constraint<formalism::NotTag>>(context.builder);
-                    urd::store(data->constraint, formalism::ConstraintView(node));
+                    data->constraint = formalism::ConstraintView(node);
                     return insert(*data);
                 }
                 auto data = formalism::checkout<Constraint<formalism::ModalTag>>(context.builder);
@@ -251,7 +251,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::negate_constraint(forma
                 for (const auto number : node.numbers())
                     data->numbers.push_back(number);
                 for (auto operand : node.constraints())
-                    urd::append(data->constraints, this->self().negate_constraint(operand));
+                    data->constraints.push_back(this->self().negate_constraint(operand));
                 return insert(*data);
             }
         },
@@ -294,7 +294,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::guard_constraint(formal
             {
                 auto data = formalism::checkout<Constraint<formalism::AndTag>>(context.builder);
                 for (auto child : node.constraints())
-                    urd::append(data->constraints, this->self().guard_constraint(child, parameters));
+                    data->constraints.push_back(this->self().guard_constraint(child, parameters));
                 return insert(*data);
             }
             else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::ForallTag>>>)
@@ -302,14 +302,14 @@ formalism::ConstraintView ConstraintTranslator<Derived>::guard_constraint(formal
                 auto data = formalism::checkout<Constraint<formalism::ForallTag>>(context.builder);
                 for (auto parameter : node.parameters())
                     data->parameters.push_back(parameter.index());
-                urd::store(data->constraint, this->self().guard_constraint(node.constraint(), parameters));
+                data->constraint = this->self().guard_constraint(node.constraint(), parameters);
                 return insert(*data);
             }
             else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::PreferenceTag>>>)
             {
                 auto data = formalism::checkout<Constraint<formalism::PreferenceTag>>(context.builder);
                 data->name = node.name();
-                urd::store(data->constraint, this->self().guard_constraint(node.constraint(), parameters));
+                data->constraint = this->self().guard_constraint(node.constraint(), parameters);
                 return insert(*data);
             }
             else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::ModalTag>>>)
@@ -331,7 +331,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::guard_constraint(formal
                     else if (first)
                         condition = this->self().guard_with_types(condition, parameters);
                     first = false;
-                    urd::append(data->constraints, state(condition));
+                    data->constraints.push_back(state(condition));
                 }
                 return insert(*data);
             }

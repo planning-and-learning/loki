@@ -208,7 +208,7 @@ formalism::EntityView<T> BasicCopyTranslator<Derived>::copy_declaration(formalis
                             this->self().copy_parameters_without_types(source.parameters(), data->parameters);
                         else
                             for (auto parameter : source.parameters())
-                                urd::append(data->parameters, this->self().copy(parameter));
+                                data->parameters.push_back(this->self().copy(parameter));
                         finish(*data);
                         return this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first;
                     });

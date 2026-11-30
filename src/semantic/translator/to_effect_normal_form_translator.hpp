@@ -76,7 +76,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::factor_shared_condi
     {
         auto data = formalism::checkout<formalism::Effect<formalism::AndTag>>(context.builder);
         for (auto part : parts(outcome))
-            urd::append(data->effects, std::get<WhenView>(part).effect());
+            data->effects.push_back(std::get<WhenView>(part).effect());
         const auto result = context.storage->repository.insert(*data, context.storage->builder).first;
         return result.effects().size() == 1 ? result.effects()[0] : formalism::EffectView(result);
     };
@@ -89,7 +89,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::factor_shared_condi
             return choice;
         auto data = formalism::checkout<formalism::Effect<formalism::OneOfTag>>(context.builder);
         for (auto outcome : oneof->effects())
-            urd::append(data->effects, body(outcome));
+            data->effects.push_back(body(outcome));
         factored = formalism::EffectView(context.storage->repository.insert(*data, context.storage->builder).first);
     }
     else if (const auto* probabilistic = std::get_if<formalism::EntityView<formalism::Effect<formalism::ProbabilisticTag>>>(&choice))
@@ -104,7 +104,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::factor_shared_condi
         {
             urd::clear_fields(*alternative_data);
             alternative_data->probability = alternative.probability();
-            urd::store(alternative_data->effect, body(alternative.effect()));
+            alternative_data->effect = body(alternative.effect());
             data->alternatives.emplace_back(context.storage->repository.insert(*alternative_data, context.storage->builder).first.index());
         }
         factored = formalism::EffectView(context.storage->repository.insert(*data, context.storage->builder).first);
@@ -114,8 +114,8 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::factor_shared_condi
         return choice;
     }
     auto when_data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(context.builder);
-    urd::store(when_data->condition, *condition);
-    urd::store(when_data->effect, this->self().normalize_effect(*factored));
+    when_data->condition = *condition;
+    when_data->effect = this->self().normalize_effect(*factored);
     return formalism::EffectView(context.storage->repository.insert(*when_data, context.storage->builder).first);
 }
 
@@ -153,10 +153,10 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
     {
         if (const auto numeric = this->self().template as_effect<formalism::Effect<formalism::NumericTag>>(effect))
         {
-            urd::append(numeric_groups[NumericGroupKey(numeric->operation(), numeric->function().index())], numeric->expression());
+            numeric_groups[NumericGroupKey(numeric->operation(), numeric->function().index())].push_back(numeric->expression());
             return;
         }
-        urd::append(result->effects, effect);
+        result->effects.push_back(effect);
     };
 
     for (auto child : node.effects())
@@ -183,13 +183,13 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
             auto multi_data = formalism::checkout<formalism::FunctionExpression<formalism::MultiTag>>(this->copy_context().builder);
             multi_data->operation = formalism::MultiArithmeticOperator::Add;
             for (const auto& expression : expressions)
-                urd::append(multi_data->args, expression);
+                multi_data->args.push_back(expression);
             sum = this->copy_context().storage->repository.insert(*multi_data, this->copy_context().storage->builder).first.index();
         }
         auto numeric_data = formalism::checkout<formalism::Effect<formalism::NumericTag>>(this->copy_context().builder);
         numeric_data->operation = key.first;
         numeric_data->function = key.second;
-        urd::store(numeric_data->expression, sum);
+        numeric_data->expression = sum;
         result->effects.push_back(this->copy_context().storage->repository.insert(*numeric_data, this->copy_context().storage->builder).first.index());
     }
 
@@ -209,10 +209,10 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
             auto forall_data = formalism::checkout<formalism::Effect<formalism::ForallTag>>(this->copy_context().builder);
             for (auto parameter : node.parameters())
                 forall_data->parameters.push_back(parameter.index());
-            urd::store(forall_data->effect, part);
+            forall_data->effect = part;
             const auto wrapped =
                 formalism::EffectView(this->copy_context().storage->repository.insert(*forall_data, this->copy_context().storage->builder).first);
-            urd::append(conjunction_data->effects, this->self().normalize_effect(wrapped));
+            conjunction_data->effects.push_back(this->self().normalize_effect(wrapped));
         }
         const auto conjunction =
             formalism::EffectView(this->copy_context().storage->repository.insert(*conjunction_data, this->copy_context().storage->builder).first);
@@ -225,14 +225,14 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
             forall_data->parameters.push_back(parameter.index());
         for (auto parameter : nested_forall->parameters())
             forall_data->parameters.push_back(parameter.index());
-        urd::store(forall_data->effect, nested_forall->effect());
+        forall_data->effect = nested_forall->effect();
         const auto wrapped = formalism::EffectView(this->copy_context().storage->repository.insert(*forall_data, this->copy_context().storage->builder).first);
         return this->self().normalize_effect(wrapped);
     }
     auto forall_data = formalism::checkout<formalism::Effect<formalism::ForallTag>>(this->copy_context().builder);
     for (auto parameter : node.parameters())
         forall_data->parameters.push_back(parameter.index());
-    urd::store(forall_data->effect, nested);
+    forall_data->effect = nested;
     return formalism::EffectView(this->copy_context().storage->repository.insert(*forall_data, this->copy_context().storage->builder).first);
 }
 
@@ -250,11 +250,11 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         for (auto part : condition_or->conditions())
         {
             auto when_data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(this->copy_context().builder);
-            urd::store(when_data->condition, part);
-            urd::store(when_data->effect, nested);
+            when_data->condition = part;
+            when_data->effect = nested;
             const auto wrapped =
                 formalism::EffectView(this->copy_context().storage->repository.insert(*when_data, this->copy_context().storage->builder).first);
-            urd::append(conjunction_data->effects, this->self().normalize_effect(wrapped));
+            conjunction_data->effects.push_back(this->self().normalize_effect(wrapped));
         }
         const auto conjunction =
             formalism::EffectView(this->copy_context().storage->repository.insert(*conjunction_data, this->copy_context().storage->builder).first);
@@ -268,8 +268,8 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         this->self().append_conjunct(*condition_data, nested_when->condition());
         const auto combined_condition = this->self().make_conjunction(*condition_data);
         auto when_data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(this->copy_context().builder);
-        urd::store(when_data->condition, combined_condition);
-        urd::store(when_data->effect, nested_when->effect());
+        when_data->condition = combined_condition;
+        when_data->effect = nested_when->effect();
         const auto wrapped = formalism::EffectView(this->copy_context().storage->repository.insert(*when_data, this->copy_context().storage->builder).first);
         return this->self().normalize_effect(wrapped);
     }
@@ -279,11 +279,11 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         for (auto part : nested_and->effects())
         {
             auto when_data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(this->copy_context().builder);
-            urd::store(when_data->condition, condition);
-            urd::store(when_data->effect, part);
+            when_data->condition = condition;
+            when_data->effect = part;
             const auto wrapped =
                 formalism::EffectView(this->copy_context().storage->repository.insert(*when_data, this->copy_context().storage->builder).first);
-            urd::append(conjunction_data->effects, this->self().normalize_effect(wrapped));
+            conjunction_data->effects.push_back(this->self().normalize_effect(wrapped));
         }
         const auto conjunction =
             formalism::EffectView(this->copy_context().storage->repository.insert(*conjunction_data, this->copy_context().storage->builder).first);
@@ -295,8 +295,8 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         for (auto parameter : nested_forall->parameters())
             forall_data->parameters.push_back(parameter.index());
         auto when_data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(this->copy_context().builder);
-        urd::store(when_data->condition, condition);
-        urd::store(when_data->effect, nested_forall->effect());
+        when_data->condition = condition;
+        when_data->effect = nested_forall->effect();
         forall_data->effect = this->copy_context().storage->repository.insert(*when_data, this->copy_context().storage->builder).first.index();
         const auto wrapped = formalism::EffectView(this->copy_context().storage->repository.insert(*forall_data, this->copy_context().storage->builder).first);
         return this->self().normalize_effect(wrapped);
@@ -307,16 +307,16 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         for (auto parameter : exists->parameters())
             forall_data->parameters.push_back(parameter.index());
         auto when_data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(this->copy_context().builder);
-        urd::store(when_data->condition, exists->condition());
-        urd::store(when_data->effect, nested);
+        when_data->condition = exists->condition();
+        when_data->effect = nested;
         forall_data->effect = this->copy_context().storage->repository.insert(*when_data, this->copy_context().storage->builder).first.index();
         const auto wrapped = formalism::EffectView(this->copy_context().storage->repository.insert(*forall_data, this->copy_context().storage->builder).first);
         return this->self().normalize_effect(wrapped);
     }
 
     auto when_data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(this->copy_context().builder);
-    urd::store(when_data->condition, condition);
-    urd::store(when_data->effect, nested);
+    when_data->condition = condition;
+    when_data->effect = nested;
     return formalism::EffectView(this->copy_context().storage->repository.insert(*when_data, this->copy_context().storage->builder).first);
 }
 
@@ -331,11 +331,11 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         if (const auto nested = this->self().template as_effect<formalism::Effect<formalism::OneOfTag>>(normalized))
         {
             for (auto outcome : nested->effects())
-                urd::append(data->effects, outcome);
+                data->effects.push_back(outcome);
         }
         else
         {
-            urd::append(data->effects, normalized);
+            data->effects.push_back(normalized);
         }
     }
     // Inserting drops equal outcomes: a oneof is a set of outcomes.
@@ -401,7 +401,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
     {
         urd::clear_fields(*alternative_data);
         alternative_data->probability = mass;
-        urd::store(alternative_data->effect, outcome);
+        alternative_data->effect = outcome;
         data->alternatives.emplace_back(
             this->copy_context().storage->repository.insert(*alternative_data, this->copy_context().storage->builder).first.index());
     }

@@ -115,16 +115,16 @@ formalism::DomainView AstBuilder::build_domain(const ast::Domain& domain)
 
     auto data = formalism::checkout<formalism::Domain>(m_builder);
     data->name = urd::flat_string(domain.name.text);
-    urd::store(data->requirements, requirements);
-    urd::store(data->types, types);
-    urd::store(data->constants, constants);
-    urd::store(data->predicates, predicates);
-    urd::store(data->functions, functions);
-    urd::store(data->actions, actions);
-    urd::store(data->durative_actions, durative_actions);
-    urd::store(data->axioms, axioms);
+    data->requirements = requirements;
+    data->types = types;
+    data->constants = constants;
+    data->predicates = predicates;
+    data->functions = functions;
+    data->actions = actions;
+    data->durative_actions = durative_actions;
+    data->axioms = axioms;
     if (constraints)
-        urd::store(data->constraints, *constraints);
+        data->constraints = *constraints;
     return repo().insert(*data, m_builder).first;
 }
 
@@ -182,16 +182,16 @@ formalism::TaskView AstBuilder::build_task(const ast::Task& task)
     auto data = formalism::checkout<formalism::Task>(m_builder);
     data->name = urd::flat_string(task.name.text);
     data->domain = m_domain_context.get_domain().index();
-    urd::store(data->requirements, requirements);
-    urd::store(data->types, types);
-    urd::store(data->predicates, predicates);
-    urd::store(data->objects, objects);
-    urd::store(data->initial_literals, initial_literals);
-    urd::store(data->initial_function_values, initial_function_values);
-    urd::store(data->timed_initial_literals, initial.timed_literals);
-    urd::store(data->initial_effects, initial.effects);
+    data->requirements = requirements;
+    data->types = types;
+    data->predicates = predicates;
+    data->objects = objects;
+    data->initial_literals = initial_literals;
+    data->initial_function_values = initial_function_values;
+    data->timed_initial_literals = initial.timed_literals;
+    data->initial_effects = initial.effects;
     if (goal)
-        urd::store(data->goal, *goal);
+        data->goal = *goal;
     if (task.goal_reward)
     {
         checks().require_requirement(formalism::RequirementKind::Rewards, task);
@@ -199,10 +199,10 @@ formalism::TaskView AstBuilder::build_task(const ast::Task& task)
             m_diagnostics.throw_at(task, MissingRequirementError("rewards"));
         data->goal_reward = *task.goal_reward;
     }
-    urd::store(data->metric, metric);
-    urd::store(data->axioms, axioms);
+    data->metric = metric;
+    data->axioms = axioms;
     if (constraints)
-        urd::store(data->constraints, *constraints);
+        data->constraints = *constraints;
     return repo().insert(*data, m_builder).first;
 }
 

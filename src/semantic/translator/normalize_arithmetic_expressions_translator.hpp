@@ -82,7 +82,7 @@ NormalizeArithmeticExpressionsTranslator<Derived>::normalize_node(formalism::Ent
     const auto expression = normalize_arithmetic_expression(source.expression());
     auto data = formalism::checkout<formalism::FunctionExpression<formalism::UnaryTag>>(this->copy_context().builder);
     data->operation = source.operation();
-    urd::store(data->expression, expression);
+    data->expression = expression;
     return formalism::FunctionExpressionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 
@@ -103,8 +103,8 @@ NormalizeArithmeticExpressionsTranslator<Derived>::normalize_node(formalism::Ent
             const auto right = normalize_arithmetic_expression(source.right());
             auto data = formalism::checkout<formalism::FunctionExpression<formalism::BinaryTag>>(this->copy_context().builder);
             data->operation = source.operation();
-            urd::store(data->left, left);
-            urd::store(data->right, right);
+            data->left = left;
+            data->right = right;
             return formalism::FunctionExpressionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
         }
     }

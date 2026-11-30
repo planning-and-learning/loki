@@ -34,7 +34,7 @@ formalism::AtomView AstBuilder::parse_atom(const ast::Atom& node)
     auto data = formalism::checkout<formalism::Atom>(m_builder);
     data->predicate = pred.index();
     for (const auto& term : node.terms)
-        urd::append(data->terms, parse_term(term));
+        data->terms.push_back(parse_term(term));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -65,7 +65,7 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionAn
 {
     auto data = formalism::checkout<formalism::Condition<formalism::AndTag>>(m_builder);
     for (const auto& child : node.conditions)
-        urd::append(data->conditions, parse_condition(child.get()));
+        data->conditions.push_back(parse_condition(child.get()));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -76,7 +76,7 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionOr
     const auto preferences = FlagScope(m_parse_context.preferences_allowed, false);
     auto data = formalism::checkout<formalism::Condition<formalism::OrTag>>(m_builder);
     for (const auto& child : node.conditions)
-        urd::append(data->conditions, parse_condition(child.get()));
+        data->conditions.push_back(parse_condition(child.get()));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -86,7 +86,7 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionNo
     const auto preferences = FlagScope(m_parse_context.preferences_allowed, false);
     const auto condition = parse_condition(node.condition.get());
     auto data = formalism::checkout<formalism::Condition<formalism::NotTag>>(m_builder);
-    urd::store(data->condition, condition);
+    data->condition = condition;
     return repo().insert(*data, m_builder).first;
 }
 
@@ -97,8 +97,8 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionIm
     const auto left = parse_condition(node.left.get());
     const auto right = parse_condition(node.right.get());
     auto data = formalism::checkout<formalism::Condition<formalism::ImplyTag>>(m_builder);
-    urd::store(data->left, left);
-    urd::store(data->right, right);
+    data->left = left;
+    data->right = right;
     return repo().insert(*data, m_builder).first;
 }
 
@@ -110,8 +110,8 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionEx
     auto parameters = parse_parameters(node.parameters);
     auto child = parse_condition(node.condition.get());
     auto data = formalism::checkout<formalism::Condition<formalism::ExistsTag>>(m_builder);
-    urd::store(data->parameters, parameters);
-    urd::store(data->condition, child);
+    data->parameters = parameters;
+    data->condition = child;
     return repo().insert(*data, m_builder).first;
 }
 
@@ -124,8 +124,8 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionFo
     const auto make_forall = [&](formalism::ConditionView condition) -> formalism::ConditionView
     {
         auto data = formalism::checkout<formalism::Condition<formalism::ForallTag>>(m_builder);
-        urd::store(data->parameters, parameters);
-        urd::store(data->condition, condition);
+        data->parameters = parameters;
+        data->condition = condition;
         return repo().insert(*data, m_builder).first;
     };
     // A universal preference is a preference per binding; a universal conjunction of preferences and hard conditions is a
@@ -147,10 +147,10 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionFo
             {
                 auto body_data = formalism::checkout<formalism::Condition<formalism::AndTag>>(m_builder);
                 for (auto conjunct : *part)
-                    urd::append(body_data->conditions, conjunct);
+                    body_data->conditions.push_back(conjunct);
                 body = repo().insert(*body_data, m_builder).first;
             }
-            urd::append(data->conditions, make_forall(body));
+            data->conditions.push_back(make_forall(body));
         }
         return repo().insert(*data, m_builder).first;
     }
@@ -173,8 +173,8 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionNu
     const auto right = parse_function_expression(node.right.get());
     auto data = formalism::checkout<formalism::Condition<formalism::NumericConstraintTag>>(m_builder);
     data->comparator = comparator(node, m_diagnostics);
-    urd::store(data->left, left);
-    urd::store(data->right, right);
+    data->left = left;
+    data->right = right;
     return repo().insert(*data, m_builder).first;
 }
 
@@ -195,7 +195,7 @@ formalism::FunctionTermView AstBuilder::parse_function_term(const ast::FunctionT
     auto data = formalism::checkout<formalism::FunctionTerm>(m_builder);
     data->function = skeleton.index();
     for (const auto& term : node.terms)
-        urd::append(data->terms, parse_term(term));
+        data->terms.push_back(parse_term(term));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -219,7 +219,7 @@ formalism::FunctionExpressionView AstBuilder::parse_function_expression_node(con
     const auto expression = parse_function_expression(node.expression.get());
     auto data = formalism::checkout<formalism::FunctionExpression<formalism::UnaryTag>>(m_builder);
     data->operation = formalism::UnaryArithmeticOperator::Sub;
-    urd::store(data->expression, expression);
+    data->expression = expression;
     return repo().insert(*data, m_builder).first;
 }
 
@@ -229,8 +229,8 @@ formalism::FunctionExpressionView AstBuilder::parse_function_expression_node(con
     const auto right = parse_function_expression(node.right.get());
     auto data = formalism::checkout<formalism::FunctionExpression<formalism::BinaryTag>>(m_builder);
     data->operation = binary_operator(node.op);
-    urd::store(data->left, left);
-    urd::store(data->right, right);
+    data->left = left;
+    data->right = right;
     return repo().insert(*data, m_builder).first;
 }
 
@@ -251,7 +251,7 @@ formalism::FunctionExpressionView AstBuilder::parse_function_expression_node(con
     data->operation = op;
     data->args.reserve(node.expressions.size());
     for (const auto& expression : node.expressions)
-        urd::append(data->args, parse_function_expression(expression.get()));
+        data->args.push_back(parse_function_expression(expression.get()));
     return repo().insert(*data, m_builder).first;
 }
 

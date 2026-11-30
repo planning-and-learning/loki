@@ -50,11 +50,11 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                             if constexpr (std::is_same_v<FlatNode, formalism::EntityView<formalism::Condition<formalism::AndTag>>>)
                             {
                                 for (auto part : flat_node.conditions())
-                                    urd::append(data->conditions, part);
+                                    data->conditions.push_back(part);
                             }
                             else
                             {
-                                urd::append(data->conditions, flat);
+                                data->conditions.push_back(flat);
                             }
                         },
                         flat);
@@ -73,11 +73,11 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                             if constexpr (std::is_same_v<FlatNode, formalism::EntityView<formalism::Condition<formalism::OrTag>>>)
                             {
                                 for (auto part : flat_node.conditions())
-                                    urd::append(data->conditions, part);
+                                    data->conditions.push_back(part);
                             }
                             else
                             {
-                                urd::append(data->conditions, flat);
+                                data->conditions.push_back(flat);
                             }
                         },
                         flat);
@@ -97,7 +97,7 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                                 data->parameters.push_back(parameter.index());
                             for (auto parameter : flat_node.parameters())
                                 data->parameters.push_back(parameter.index());
-                            urd::store(data->condition, flat_node.condition());
+                            data->condition = flat_node.condition();
                             return formalism::ConditionView(
                                 this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
                         }
@@ -106,7 +106,7 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                             auto data = formalism::checkout<formalism::Condition<formalism::ExistsTag>>(this->copy_context().builder);
                             for (auto parameter : node.parameters())
                                 data->parameters.push_back(parameter.index());
-                            urd::store(data->condition, flat);
+                            data->condition = flat;
                             return formalism::ConditionView(
                                 this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
                         }
@@ -126,7 +126,7 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                                 data->parameters.push_back(parameter.index());
                             for (auto parameter : flat_node.parameters())
                                 data->parameters.push_back(parameter.index());
-                            urd::store(data->condition, flat_node.condition());
+                            data->condition = flat_node.condition();
                             return formalism::ConditionView(
                                 this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
                         }
@@ -135,7 +135,7 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                             auto data = formalism::checkout<formalism::Condition<formalism::ForallTag>>(this->copy_context().builder);
                             for (auto parameter : node.parameters())
                                 data->parameters.push_back(parameter.index());
-                            urd::store(data->condition, flat);
+                            data->condition = flat;
                             return formalism::ConditionView(
                                 this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
                         }

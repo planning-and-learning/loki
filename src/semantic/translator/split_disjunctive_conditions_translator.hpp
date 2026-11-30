@@ -69,8 +69,8 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_actions(
                     for (auto parameter : action.parameters())
                         action_data->parameters.push_back(parameter.index());
                     action_data->original_arity = action.original_arity();
-                    urd::store(action_data->precondition, part);
-                    urd::store(action_data->effect, action.effect());
+                    action_data->precondition = part;
+                    action_data->effect = action.effect();
                     this->self().push_unique(result,
                                              seen,
                                              this->copy_context().storage->repository.insert(*action_data, this->copy_context().storage->builder).first);
@@ -101,7 +101,7 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_axioms(
                     axiom_data->parameters.push_back(parameter.index());
                 axiom_data->original_arity = axiom.original_arity();
                 axiom_data->head = axiom.head().index();
-                urd::store(axiom_data->condition, part);
+                axiom_data->condition = part;
                 this->self().push_unique(result,
                                          seen,
                                          this->copy_context().storage->repository.insert(*axiom_data, this->copy_context().storage->builder).first);
@@ -140,11 +140,11 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_duration_inequalities(
             for (auto parameter : action.parameters())
                 action_data->parameters.push_back(parameter.index());
             action_data->original_arity = action.original_arity();
-            urd::store(action_data->duration, variant);
+            action_data->duration = variant;
             if (const auto condition = action.condition())
-                urd::store(action_data->condition, condition.value());
+                action_data->condition = condition.value();
             if (const auto effect = action.effect())
-                urd::store(action_data->effect, effect.value());
+                action_data->effect = effect.value();
             this->self().push_unique(result, seen, this->copy_context().storage->repository.insert(*action_data, this->copy_context().storage->builder).first);
         }
     }
@@ -186,7 +186,7 @@ SplitDisjunctiveConditionsTranslator<Derived>::strict_duration_variant(formalism
             {
                 auto data = formalism::checkout<formalism::Condition<formalism::AndTag>>(this->copy_context().builder);
                 for (const auto nested : part.conditions())
-                    urd::append(data->conditions, strict_duration_variant(nested, mask, next));
+                    data->conditions.push_back(strict_duration_variant(nested, mask, next));
                 return formalism::ConditionView(repository.insert(*data, builder).first);
             }
             else if constexpr (std::is_same_v<C, formalism::EntityView<formalism::Condition<formalism::TimedTag>>>)
@@ -194,7 +194,7 @@ SplitDisjunctiveConditionsTranslator<Derived>::strict_duration_variant(formalism
                 const auto nested = strict_duration_variant(part.condition(), mask, next);
                 auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
                 data->time = part.time();
-                urd::store(data->condition, nested);
+                data->condition = nested;
                 return formalism::ConditionView(repository.insert(*data, builder).first);
             }
             else if constexpr (std::is_same_v<C, formalism::EntityView<formalism::Condition<formalism::NumericConstraintTag>>>)
@@ -204,8 +204,8 @@ SplitDisjunctiveConditionsTranslator<Derived>::strict_duration_variant(formalism
                 const auto below = ((mask >> next++) & 1U) != 0;
                 auto data = formalism::checkout<formalism::Condition<formalism::NumericConstraintTag>>(this->copy_context().builder);
                 data->comparator = below ? formalism::BinaryComparator::Lt : formalism::BinaryComparator::Gt;
-                urd::store(data->left, part.left());
-                urd::store(data->right, part.right());
+                data->left = part.left();
+                data->right = part.right();
                 return formalism::ConditionView(repository.insert(*data, builder).first);
             }
             else

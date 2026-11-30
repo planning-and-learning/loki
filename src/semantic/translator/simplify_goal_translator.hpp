@@ -52,10 +52,10 @@ formalism::ConditionView SimplifyGoalTranslator<Derived>::make_generated_goal_co
     auto axiom_data = formalism::checkout<formalism::Axiom>(this->copy_context().builder);
     axiom_data->original_arity = 0;
     axiom_data->head = literal;
-    urd::store(axiom_data->condition, condition);
+    axiom_data->condition = condition;
     const auto axiom = this->copy_context().storage->repository.insert(*axiom_data, this->copy_context().storage->builder).first;
-    urd::append(this->copy_context().generated_predicates, predicate);
-    urd::append(this->copy_context().generated_axioms, axiom);
+    this->copy_context().generated_predicates.push_back(predicate);
+    this->copy_context().generated_axioms.push_back(axiom);
     auto condition_data = formalism::checkout<formalism::Condition<formalism::LiteralTag>>(this->copy_context().builder);
     condition_data->literal = literal;
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*condition_data, this->copy_context().storage->builder).first);

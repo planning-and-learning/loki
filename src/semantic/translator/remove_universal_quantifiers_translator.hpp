@@ -136,11 +136,11 @@ formalism::ConditionView RemoveUniversalQuantifiersTranslator<Derived>::make_gen
         axiom_data->parameters.push_back(urd::clone(parameter));
     axiom_data->original_arity = axiom_data->parameters.size();
     axiom_data->head = positive_head;
-    urd::store(axiom_data->condition, condition);
+    axiom_data->condition = condition;
     const auto axiom = this->copy_context().storage->repository.insert(*axiom_data, this->copy_context().storage->builder).first;
 
-    urd::append(this->copy_context().generated_predicates, predicate);
-    urd::append(this->copy_context().generated_axioms, axiom);
+    this->copy_context().generated_predicates.push_back(predicate);
+    this->copy_context().generated_axioms.push_back(axiom);
     auto condition_data = formalism::checkout<formalism::Condition<formalism::LiteralTag>>(this->copy_context().builder);
     condition_data->literal = result_literal;
     auto result = formalism::ConditionView(this->copy_context().storage->repository.insert(*condition_data, this->copy_context().storage->builder).first);
@@ -200,7 +200,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
     auto data = formalism::checkout<formalism::Condition<formalism::ExistsTag>>(this->copy_context().builder);
     for (auto parameter : parameter_views)
         data->parameters.push_back(parameter.index());
-    urd::store(data->condition, condition);
+    data->condition = condition;
     return this->self().flatten_condition(
         formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first));
 }
@@ -214,7 +214,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
                                                                    this->copy_context().generated_preference_conditions);
     auto data = formalism::checkout<formalism::Condition<formalism::PreferenceTag>>(this->copy_context().builder);
     data->name = source.name();
-    urd::store(data->condition, condition);
+    data->condition = condition;
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 
@@ -233,7 +233,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
         auto data = formalism::checkout<formalism::Condition<formalism::ForallTag>>(this->copy_context().builder);
         for (auto parameter : parameter_views)
             data->parameters.push_back(parameter.index());
-        urd::store(data->condition, condition);
+        data->condition = condition;
         return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
     }
 
@@ -245,7 +245,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
     auto data = formalism::checkout<formalism::Condition<formalism::ExistsTag>>(this->copy_context().builder);
     for (auto parameter : parameter_views)
         data->parameters.push_back(parameter.index());
-    urd::store(data->condition, negated);
+    data->condition = negated;
     const auto exists_not = this->self().flatten_condition(
         formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first));
     const auto translated_exists_not = this->self().remove_universal_quantifiers(exists_not);
@@ -259,7 +259,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
     const auto condition = this->self().make_timed_condition(this->self().remove_universal_quantifiers(source.condition()));
     auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
     data->time = source.time();
-    urd::store(data->condition, condition);
+    data->condition = condition;
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 

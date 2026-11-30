@@ -76,7 +76,7 @@ ToNegationNormalFormTranslator<Derived>::negate_condition_node(formalism::Entity
     const auto literal = source.literal();
     const auto atom = this->self().copy(literal.atom());
     auto literal_data = formalism::checkout<formalism::Literal>(this->copy_context().builder);
-    urd::store(literal_data->atom, atom);
+    literal_data->atom = atom;
     literal_data->polarity = !literal.polarity();
     const auto negated_literal = this->copy_context().storage->repository.insert(*literal_data, this->copy_context().storage->builder).first;
     auto condition_data = formalism::checkout<formalism::Condition<formalism::LiteralTag>>(this->copy_context().builder);
@@ -130,7 +130,7 @@ formalism::ConditionView ToNegationNormalFormTranslator<Derived>::negate_conditi
     auto data = formalism::checkout<formalism::Condition<Dual>>(this->copy_context().builder);
     for (auto parameter : parameter_views)
         data->parameters.push_back(parameter.index());
-    urd::store(data->condition, condition);
+    data->condition = condition;
     return this->self().flatten_condition(
         formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first));
 }
@@ -144,8 +144,8 @@ ToNegationNormalFormTranslator<Derived>::negate_condition_node(formalism::Entity
     const auto right = this->self().copy(source.right());
     auto result = formalism::checkout<formalism::Condition<formalism::NumericConstraintTag>>(this->copy_context().builder);
     result->comparator = comparator;
-    urd::store(result->left, left);
-    urd::store(result->right, right);
+    result->left = left;
+    result->right = right;
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*result, this->copy_context().storage->builder).first);
 }
 
@@ -178,7 +178,7 @@ formalism::ConditionView ToNegationNormalFormTranslator<Derived>::negate_conditi
         throw ygg::diagnostics::SemanticError("an over all condition cannot be negated");
     auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
     data->time = source.time();
-    urd::store(data->condition, this->self().negate_condition(source.condition()));
+    data->condition = this->self().negate_condition(source.condition());
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 

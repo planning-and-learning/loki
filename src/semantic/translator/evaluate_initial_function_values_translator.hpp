@@ -81,7 +81,7 @@ void EvaluateInitialFunctionValuesTranslator<Derived>::evaluate_initial_function
         const auto expression = this->copy_context().storage->repository.insert(*number, this->copy_context().storage->builder).first;
         auto data = formalism::checkout<formalism::InitialFunctionValue>(this->copy_context().builder);
         data->function = sources[i].function().index();
-        urd::store(data->value, formalism::FunctionExpressionView(expression));
+        data->value = formalism::FunctionExpressionView(expression);
         result.push_back(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first.index());
     }
 }

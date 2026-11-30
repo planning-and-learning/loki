@@ -99,9 +99,9 @@ formalism::EffectView CompileConditionalEffectsTranslator<Derived>::select_condi
                     const auto part = this->select_conditional_effects(child, selected);
                     if (const auto* nested = std::get_if<formalism::EntityView<formalism::Effect<formalism::AndTag>>>(&part))
                         for (auto nested_part : nested->effects())
-                            urd::append(data->effects, nested_part);
+                            data->effects.push_back(nested_part);
                     else
-                        urd::append(data->effects, part);
+                        data->effects.push_back(part);
                 }
                 return context.storage->repository.insert(*data, context.storage->builder).first;
             }
@@ -109,7 +109,7 @@ formalism::EffectView CompileConditionalEffectsTranslator<Derived>::select_condi
             {
                 auto data = formalism::checkout<formalism::Effect<formalism::OneOfTag>>(context.builder);
                 for (auto child : node.effects())
-                    urd::append(data->effects, this->select_conditional_effects(child, selected));
+                    data->effects.push_back(this->select_conditional_effects(child, selected));
                 return context.storage->repository.insert(*data, context.storage->builder).first;
             }
             else if constexpr (std::same_as<Node, formalism::EntityView<formalism::Effect<formalism::ProbabilisticTag>>>)
@@ -120,7 +120,7 @@ formalism::EffectView CompileConditionalEffectsTranslator<Derived>::select_condi
                 {
                     urd::clear_fields(*alternative_data);
                     alternative_data->probability = alternative.probability();
-                    urd::store(alternative_data->effect, this->select_conditional_effects(alternative.effect(), selected));
+                    alternative_data->effect = this->select_conditional_effects(alternative.effect(), selected);
                     data->alternatives.emplace_back(context.storage->repository.insert(*alternative_data, context.storage->builder).first.index());
                 }
                 return context.storage->repository.insert(*data, context.storage->builder).first;
@@ -199,7 +199,7 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
 
             urd::clear_fields(*effect_data);
             for (auto effect : unconditional)
-                urd::append(effect_data->effects, effect);
+                effect_data->effects.push_back(effect);
             auto selected_whens = urd::Store<urd::set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>> {};
             for (auto i = size_t { 0 }; i < conditional.size(); ++i)
             {
@@ -210,7 +210,7 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
                     if (has_choice)
                         selected_whens.insert(conditional[i].when);
                     else
-                        urd::append(effect_data->effects, conditional[i].effect);
+                        effect_data->effects.push_back(conditional[i].effect);
                 }
                 else
                 {
@@ -218,7 +218,7 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
                 }
             }
             if (has_choice)
-                urd::append(effect_data->effects, this->self().select_conditional_effects(effect_view.value(), selected_whens));
+                effect_data->effects.push_back(this->self().select_conditional_effects(effect_view.value(), selected_whens));
 
             // In the action builder's form: a single conjunct is moved over as it is held.
             auto precondition = urd::built_t<urd::flat_optional<formalism::ConditionVariant>, formalism::Repository> {};
