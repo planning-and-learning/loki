@@ -153,7 +153,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
     {
         if (const auto numeric = this->self().template as_effect<formalism::Effect<formalism::NumericTag>>(effect))
         {
-            numeric_groups[NumericGroupKey(numeric->operation(), numeric->function().index())].push_back(numeric->expression());
+            urd::append(numeric_groups[NumericGroupKey(numeric->operation(), numeric->function().index())], numeric->expression());
             return;
         }
         result->effects.push_back(effect);
