@@ -10,7 +10,9 @@
 #include <gtest/gtest.h>
 #include <initializer_list>
 #include <loki/formalism/conditions.hpp>
+#include <loki/formalism/constraints.hpp>
 #include <loki/formalism/function_expressions.hpp>
+#include <loki/formalism/preferences.hpp>
 #include <loki/formalism/repository.hpp>
 #include <loki/semantic/errors.hpp>
 #include <loki/semantic/options.hpp>
@@ -130,6 +132,57 @@ bool contains_binary_add_or_multiply(formalism::FunctionExpressionView expressio
             return false;
         },
         expression);
+}
+
+/// Appends the variables the binders of a constraint (its universals and existentials) bind, in preorder.
+void collect_constraint_binders(formalism::ConstraintView constraint, std::vector<std::string>& out)
+{
+    std::visit(
+        [&](const auto& node)
+        {
+            using Node = std::decay_t<decltype(node)>;
+            if constexpr (std::is_same_v<Node, formalism::EntityView<formalism::Constraint<formalism::ExistsTag>>>
+                          || std::is_same_v<Node, formalism::EntityView<formalism::Constraint<formalism::ForallTag>>>)
+            {
+                for (const auto parameter : node.parameters())
+                    out.emplace_back(parameter.variable().name());
+                collect_constraint_binders(node.constraint(), out);
+            }
+            else if constexpr (std::is_same_v<Node, formalism::EntityView<formalism::Constraint<formalism::AndTag>>>
+                               || std::is_same_v<Node, formalism::EntityView<formalism::Constraint<formalism::OrTag>>>
+                               || std::is_same_v<Node, formalism::EntityView<formalism::Constraint<formalism::ModalTag>>>)
+            {
+                for (const auto child : node.constraints())
+                    collect_constraint_binders(child, out);
+            }
+            else if constexpr (std::is_same_v<Node, formalism::EntityView<formalism::Constraint<formalism::NotTag>>>
+                               || std::is_same_v<Node, formalism::EntityView<formalism::Constraint<formalism::PreferenceTag>>>)
+                collect_constraint_binders(node.constraint(), out);
+        },
+        constraint);
+}
+
+/// Appends the variables the universals of a condition that quantify a preference bind, in preorder.
+void collect_preference_binders(formalism::ConditionView condition, std::vector<std::string>& out)
+{
+    std::visit(
+        [&](const auto& node)
+        {
+            using Node = std::decay_t<decltype(node)>;
+            if constexpr (std::is_same_v<Node, formalism::EntityView<formalism::Condition<formalism::ForallTag>>>)
+            {
+                if (formalism::contains_preference(node.condition()))
+                    for (const auto parameter : node.parameters())
+                        out.emplace_back(parameter.variable().name());
+                collect_preference_binders(node.condition(), out);
+            }
+            else if constexpr (std::is_same_v<Node, formalism::EntityView<formalism::Condition<formalism::AndTag>>>)
+            {
+                for (const auto child : node.conditions())
+                    collect_preference_binders(child, out);
+            }
+        },
+        condition);
 }
 
 }  // namespace
@@ -612,6 +665,62 @@ TEST(LokiSemanticTranslator, RenamesTaskGoalVariablesBeforeGoalSimplificationOnl
     const auto axiom = translated.axioms().front();
     ASSERT_EQ(axiom.parameters().size(), 1);
     EXPECT_EQ(std::string(axiom.parameters().front().variable().name()), "?x");
+}
+
+TEST(LokiSemanticTranslator, UniquifiesConstraintVariablesByDefault)
+{
+    const auto domain_source = std::string(R"(
+(define (domain uniquify)
+  (:requirements :strips :typing :preferences :constraints :universal-preconditions)
+  (:types block)
+  (:predicates (p ?x - block) (q ?x - block))
+  (:action a
+    :parameters ()
+    :precondition (and (forall (?y - block) (preference p1 (p ?y))) (forall (?y - block) (preference p2 (q ?y))))
+    :effect (and))
+  (:constraints (and (forall (?x - block) (sometime (p ?x))) (forall (?x - block) (always (q ?x))))))
+)");
+    const auto task_source = std::string(R"(
+(define (problem uniquify-task)
+  (:domain uniquify)
+  (:objects b - block)
+  (:init)
+  (:goal (and))
+  (:constraints (forall (?x - block) (at end (p ?x)))))
+)");
+    const auto binders = [](const auto& translated_domain, const auto& translated_task)
+    {
+        auto names = std::vector<std::string>();
+        collect_constraint_binders(translated_domain.constraints().value(), names);
+        collect_constraint_binders(translated_task.constraints().value(), names);
+        collect_preference_binders(translated_domain.actions().front().precondition().value(), names);
+        return names;
+    };
+    auto parser = semantic::Parser(domain_source);
+
+    // Without uniquifying, sibling binders share their variables.
+    auto sharing = semantic::TranslatorOptions {};
+    sharing.uniquify_constraint_variables = false;
+    const auto shared_domain = semantic::translate(parser.get_domain(), sharing);
+    const auto shared_task = semantic::translate(parser.parse_task(task_source), shared_domain, sharing);
+    EXPECT_EQ(binders(shared_domain.get_translated_domain(), shared_task.get_translated_task()),
+              (std::vector<std::string> { "?x", "?x", "?x", "?y", "?y" }));
+
+    // Uniquified (the default): the domain's constraints one naming scope, the task's after them, each action's
+    // preferences one.
+    const auto options = semantic::TranslatorOptions {};
+    ASSERT_TRUE(options.uniquify_constraint_variables);
+    const auto unique_domain = semantic::translate(parser.get_domain(), options);
+    const auto unique_task = semantic::translate(parser.parse_task(task_source), unique_domain, options);
+    EXPECT_EQ(binders(unique_domain.get_translated_domain(), unique_task.get_translated_task()),
+              (std::vector<std::string> { "?x", "?x_0", "?x_1", "?y", "?y_0" }));
+
+    // Idempotent: a second translation keeps the names.
+    const auto again = semantic::translate(unique_domain.get_translated_domain(), options);
+    auto names = std::vector<std::string>();
+    collect_constraint_binders(again.get_translated_domain().constraints().value(), names);
+    collect_preference_binders(again.get_translated_domain().actions().front().precondition().value(), names);
+    EXPECT_EQ(names, (std::vector<std::string> { "?x", "?x_0", "?y", "?y_0" }));
 }
 
 TEST(LokiSemanticTranslator, NormalizesArithmeticExpressionsModuloAcu)

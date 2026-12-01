@@ -39,12 +39,15 @@ Besides PDDL's own grammar, loki reads what the competitions' benchmarks use:
 PDDL 3's `(:constraints ...)` of a domain or task, `(preference name c)` in preconditions, goals and constraints, and
 `(is-violated name)` in metrics are represented as written. The translator compiles nothing away:
 
-- each condition of a modal constraint (`always`, `within`, `sometime-before`, ...) stays one formula; each conjunct that
-  is no literal or numeric constraint becomes a generated derived predicate `loki-constraint-*`;
-- a preference's condition becomes a conjunction the same way (`loki-preference-*`): a preference is never split, since
-  `is-violated` counts its violations;
-- typing guards a universal constraint or preference with the types of its parameters (`loki-typed-*`), so that it holds
-  vacuously outside them.
+- a goal description in a constraint (a state formula, read at one time) is translated as an action's condition is: its
+  universal quantifiers become generated derived predicates `loki-universal-*`, and its disjunctions and existential
+  quantifiers become the constraint's own (where an action is split and takes parameters), so that each state formula is
+  a conjunction of literals and numeric constraints;
+- a preference's condition, which cannot be split, becomes a conjunction whose conjuncts that are no literal or numeric
+  constraint are generated derived predicates (`loki-preference-*`): `is-violated` counts its violations;
+- typing guards a universal constraint with the negated type conditions of its parameters beside the constraints it
+  demands (`(or (not (t ?x)) φ)`), the condition that triggers one with the type conditions, so that it holds vacuously
+  outside them; a universal preference is guarded by a derived predicate (`loki-typed-*`).
 
 ## Formulas over the state trajectory
 
@@ -69,9 +72,9 @@ linear temporal logic over finite traces, past and metric operators included:
 
 The translator keeps formulas as written but for the negation normal form, which pushes `not` through the duals
 (`next`/`weak-next`, `until`/`release`, `yesterday`/`weak-yesterday`, `since`/`triggers`, `once`/`historically`,
-`sometime`/`always`, `at end`) and stops before PDDL 3's other operators. Goal descriptions become conjunctions as in
-constraints (`loki-constraint-*`); compiling typing guards `(forall (?x - t) φ)` as `(or (loki-typed-* ?x) φ)` and
-`(exists (?x - t) φ)` as `(and (t ?x) φ)`.
+`sometime`/`always`, `at end`) and stops before PDDL 3's other operators. Goal descriptions become conjunctions of
+literals as in constraints, their disjunctions and existentials the formula's own; compiling typing guards
+`(forall (?x - t) φ)` as `(or (not (t ?x)) φ)` and `(exists (?x - t) φ)` as `(and (t ?x) φ)`.
 
 ## Durative actions and timed initial literals
 

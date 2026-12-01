@@ -26,7 +26,10 @@ void bind_semantic_translator(nb::module_& m)
                 "Add equality predicate and equality initial literals during translation.")
         .def_rw("normalize_arithmetic_expressions",
                 &semantic::TranslatorOptions::normalize_arithmetic_expressions,
-                "Normalize addition and multiplication modulo associativity, commutativity, and identity elements.");
+                "Normalize addition and multiplication modulo associativity, commutativity, and identity elements.")
+        .def_rw("uniquify_constraint_variables",
+                &semantic::TranslatorOptions::uniquify_constraint_variables,
+                "Give every binder of the constraints and of actions' preferences a variable of its own.");
 
     nb::class_<semantic::DomainTranslationResult>(m, "DomainTranslationResult", "Owns the original and translated domain views produced by translate_domain.")
         .def_prop_ro("original_domain", &semantic::DomainTranslationResult::get_original_domain)

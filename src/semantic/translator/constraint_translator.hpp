@@ -17,11 +17,12 @@
 namespace loki::semantic::detail
 {
 
-/// Formulas over the state trajectory (PDDL 3 constraints and :trajectory-formulas). A formula is evaluated over the state
-/// trajectory, so each goal description in it stays one formula: removing universal quantifiers makes each conjunct of one
-/// that is no literal or numeric constraint a generated derived predicate loki-constraint-*, and nothing splits or lifts it.
-/// The negation normal form pushes negation through the duals of the operators. Compiling typing guards a quantified
-/// formula by the type conditions of its parameters.
+/// Formulas over the state trajectory (PDDL 3 constraints and :trajectory-formulas). A goal description in one (a state
+/// formula, read at one time) is translated as an action's condition is: its universal quantifiers removed, then its
+/// disjunctive normal form, its disjunctions and existential quantifiers lifted out of it as the formula's own (where an
+/// action is split and takes parameters), so that each state formula is a conjunction of literals and numeric
+/// constraints. The negation normal form pushes negation through the duals of the operators. Compiling typing guards a
+/// quantified formula by the type conditions of its parameters, as state formulas beside its operators.
 template<typename Derived>
 class ConstraintTranslator : public CopyTranslatorComponent<Derived, ConstraintTranslator<Derived>>
 {
@@ -39,14 +40,27 @@ public:
     /// negates its operand; the other PDDL 3 operators have no dual among the operators and stay under a not.
     formalism::ConstraintView negate_constraint(formalism::ConstraintView constraint);
 
-    /// Whether the formula is in PDDL 3's form: conjunctions, universals and preferences over modal constraints of PDDL 3.
+    /// Whether the formula is in PDDL 3's form: conjunctions, universals and preferences over modal constraints of PDDL 3
+    /// over state formulas.
     [[nodiscard]] bool is_pddl3_formula(formalism::ConstraintView constraint) const;
+
+    /// Whether the formula is read at one time: state formulas under conjunctions, disjunctions, negations and
+    /// quantifiers (a goal description, its disjunctions and existentials lifted out of its state formulas).
+    [[nodiscard]] bool is_state_formula(formalism::ConstraintView constraint) const;
 
     /// A PDDL 3 formula holding vacuously for the bindings of the parameters outside their types: the condition that
     /// triggers a modal constraint (at-most-once, sometime-after, sometime-before, always-within) gets the type conditions as
-    /// conjuncts, the condition that one demands (at end, always, sometime, within, hold-during, hold-after) the alternative
-    /// of their negation (CompileTypingTranslator::guard_with_types).
+    /// conjuncts (within_types), a constraint that demands its condition (at end, always, sometime, within, hold-during,
+    /// hold-after) the alternative of each negated type condition (outside_types).
     formalism::ConstraintView guard_constraint(formalism::ConstraintView constraint, formalism::EntityListView<formalism::Parameter> parameters);
+
+    /// The state formula `constraint` within the types of `parameters`: their type conditions conjoined (into it, where it
+    /// is a single state formula).
+    formalism::ConstraintView within_types(formalism::ConstraintView constraint, formalism::EntityListView<formalism::Parameter> parameters);
+
+    /// The formula `constraint` or the parameters outside their types: a disjunction of it and a state formula per type
+    /// condition of the parameters (with the types' bases), negated.
+    formalism::ConstraintView outside_types(formalism::ConstraintView constraint, formalism::EntityListView<formalism::Parameter> parameters);
 
 private:
     template<typename Tag>
@@ -85,9 +99,33 @@ formalism::ConstraintView ConstraintTranslator<Derived>::copy(formalism::Constra
 template<typename Derived>
 formalism::ConstraintView ConstraintTranslator<Derived>::copy(formalism::EntityView<formalism::Constraint<formalism::StateTag>> source)
 {
-    auto condition = this->self().copy(source.condition());
-    if (this->copy_context().phase == TranslationPhase::RemoveUniversalQuantifiers)
-        condition = this->self().make_conjunctive_condition(condition, "loki-constraint-", this->copy_context().generated_constraint_conditions);
+    // Its condition translated as an action's (its universals removed, its disjunctive normal form); read at one time, a
+    // disjunction is the disjunction of the state formulas of its disjuncts (where an action is split) and an existential
+    // the existential of the state formula of its condition (where an action takes the parameters).
+    const auto condition = this->self().copy(source.condition());
+    if (this->copy_context().phase == TranslationPhase::SplitDisjunctiveConditions)
+    {
+        if (const auto* disjunction = std::get_if<formalism::EntityView<formalism::Condition<formalism::OrTag>>>(&condition))
+        {
+            auto data = formalism::checkout<formalism::Constraint<formalism::OrTag>>(this->copy_context().builder);
+            for (auto disjunct : disjunction->conditions())
+                data->constraints.push_back(state(disjunct));
+            return insert(*data);
+        }
+    }
+    else if (this->copy_context().phase == TranslationPhase::MoveExistentialQuantifiers)
+    {
+        const auto moved = this->self().move_existentials(condition);
+        if (const auto exists = this->self().as_exists(moved))
+        {
+            auto data = formalism::checkout<formalism::Constraint<formalism::ExistsTag>>(this->copy_context().builder);
+            for (auto parameter : exists->parameters())
+                data->parameters.push_back(parameter.index());
+            data->constraint = state(exists->condition());
+            return insert(*data);
+        }
+        return state(moved);
+    }
     return state(condition);
 }
 
@@ -123,12 +161,7 @@ formalism::ConstraintView ConstraintTranslator<Derived>::copy_quantified(formali
         if constexpr (std::same_as<Tag, formalism::ExistsTag>)
         {
             // For some binding within the types: (and types φ).
-            auto types = formalism::checkout<formalism::Condition<formalism::AndTag>>(this->copy_context().builder);
-            this->self().type_conditions_for_parameters(source.parameters(), *types);
-            auto data = formalism::checkout<formalism::Constraint<formalism::AndTag>>(this->copy_context().builder);
-            data->constraints.push_back(state(this->self().make_conjunction(*types)));
-            data->constraints.push_back(constraint);
-            constraint = insert(*data);
+            constraint = this->self().within_types(constraint, source.parameters());
         }
         else if (is_pddl3_formula(constraint))
         {
@@ -136,11 +169,8 @@ formalism::ConstraintView ConstraintTranslator<Derived>::copy_quantified(formali
         }
         else
         {
-            // For every binding outside the types vacuously: (or outside φ), outside a derived predicate loki-typed-*.
-            auto data = formalism::checkout<formalism::Constraint<formalism::OrTag>>(this->copy_context().builder);
-            data->constraints.push_back(state(this->self().guard_with_types(std::nullopt, source.parameters())));
-            data->constraints.push_back(constraint);
-            constraint = insert(*data);
+            // For every binding outside the types vacuously: (or (not type) … φ).
+            constraint = this->self().outside_types(constraint, source.parameters());
         }
     }
     auto data = formalism::checkout<formalism::Constraint<Tag>>(this->copy_context().builder);
@@ -272,13 +302,68 @@ bool ConstraintTranslator<Derived>::is_pddl3_formula(formalism::ConstraintView c
                 return is_pddl3_formula(node.constraint());
             else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::ModalTag>>>)
                 return !formalism::is_trajectory_operator(node.operation())
-                       && std::ranges::all_of(node.constraints(),
-                                              [](auto operand)
-                                              { return std::holds_alternative<formalism::EntityView<Constraint<formalism::StateTag>>>(operand); });
+                       && std::ranges::all_of(node.constraints(), [&](auto operand) { return is_state_formula(operand); });
             else
                 return false;
         },
         constraint);
+}
+
+template<typename Derived>
+bool ConstraintTranslator<Derived>::is_state_formula(formalism::ConstraintView constraint) const
+{
+    return std::visit(
+        [&]<typename Node>(const Node& node) -> bool
+        {
+            using formalism::Constraint;
+            if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::StateTag>>>)
+                return true;
+            else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::AndTag>>>
+                               || std::same_as<Node, formalism::EntityView<Constraint<formalism::OrTag>>>)
+                return std::ranges::all_of(node.constraints(), [&](auto child) { return is_state_formula(child); });
+            else if constexpr (std::same_as<Node, formalism::EntityView<Constraint<formalism::NotTag>>>
+                               || std::same_as<Node, formalism::EntityView<Constraint<formalism::ExistsTag>>>
+                               || std::same_as<Node, formalism::EntityView<Constraint<formalism::ForallTag>>>)
+                return is_state_formula(node.constraint());
+            else
+                return false;
+        },
+        constraint);
+}
+
+template<typename Derived>
+formalism::ConstraintView ConstraintTranslator<Derived>::within_types(formalism::ConstraintView constraint,
+                                                                      formalism::EntityListView<formalism::Parameter> parameters)
+{
+    if (const auto* single = std::get_if<formalism::EntityView<formalism::Constraint<formalism::StateTag>>>(&constraint))
+    {
+        auto condition = single->condition();
+        this->self().prepend_type_conditions(condition, parameters);
+        return state(condition);
+    }
+    auto types = formalism::checkout<formalism::Condition<formalism::AndTag>>(this->copy_context().builder);
+    this->self().type_conditions_for_parameters(parameters, *types);
+    auto data = formalism::checkout<formalism::Constraint<formalism::AndTag>>(this->copy_context().builder);
+    data->constraints.push_back(state(this->self().make_conjunction(*types)));
+    data->constraints.push_back(constraint);
+    return insert(*data);
+}
+
+template<typename Derived>
+formalism::ConstraintView ConstraintTranslator<Derived>::outside_types(formalism::ConstraintView constraint,
+                                                                       formalism::EntityListView<formalism::Parameter> parameters)
+{
+    auto types = formalism::checkout<formalism::Condition<formalism::AndTag>>(this->copy_context().builder);
+    this->self().type_conditions_for_parameters(parameters, *types);
+    const auto conjunction = this->self().make_conjunction(*types);
+    auto data = formalism::checkout<formalism::Constraint<formalism::OrTag>>(this->copy_context().builder);
+    if (const auto* conjuncts = std::get_if<formalism::EntityView<formalism::Condition<formalism::AndTag>>>(&conjunction))
+        for (auto type : conjuncts->conditions())
+            data->constraints.push_back(state(this->self().negate_condition(type)));
+    else
+        data->constraints.push_back(state(this->self().negate_condition(conjunction)));
+    data->constraints.push_back(constraint);
+    return insert(*data);
 }
 
 template<typename Derived>
@@ -317,6 +402,10 @@ formalism::ConstraintView ConstraintTranslator<Derived>::guard_constraint(formal
                 using enum formalism::ConstraintOperator;
                 const auto operation = node.operation();
                 const auto triggered = operation == AtMostOnce || operation == SometimeAfter || operation == SometimeBefore || operation == AlwaysWithin;
+                // A demanding constraint holds vacuously outside the types: beside it, the negated type conditions.
+                if (!triggered)
+                    return this->self().outside_types(formalism::ConstraintView(node), parameters);
+                // A triggered one is triggered only within them (is_pddl3_formula: each operand is a state formula).
                 auto data = formalism::checkout<Constraint<formalism::ModalTag>>(context.builder);
                 data->operation = operation;
                 for (const auto number : node.numbers())
@@ -324,14 +413,8 @@ formalism::ConstraintView ConstraintTranslator<Derived>::guard_constraint(formal
                 auto first = true;
                 for (auto operand : node.constraints())
                 {
-                    // is_pddl3_formula: each operand is a goal description.
-                    auto condition = std::get<formalism::EntityView<Constraint<formalism::StateTag>>>(operand).condition();
-                    if (first && triggered)
-                        this->self().prepend_type_conditions(condition, parameters);
-                    else if (first)
-                        condition = this->self().guard_with_types(condition, parameters);
+                    data->constraints.push_back(first ? this->self().within_types(operand, parameters) : operand);
                     first = false;
-                    data->constraints.push_back(state(condition));
                 }
                 return insert(*data);
             }

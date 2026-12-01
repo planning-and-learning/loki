@@ -209,6 +209,7 @@ immediate operands of each remaining multi-expression.
 | `compile_conditional_effects` | `false` | Multiply conditional effects out into unconditional actions; the normalization phases re-run afterwards so preconditions stay conjunctive (quantified `when`-conditions become derived predicates). Worst case exponential in the number of conditional effects per action. |
 | `materialize_equality` | `true` | Add the `=` predicate and `(= o o)` initial literals. Turn off for consumers with native equality handling. |
 | `normalize_arithmetic_expressions` | `false` | Recursively flatten addition and multiplication, remove exact identity operands, and lexicographically sort the remaining leaves while preserving duplicates. Reassociation can change IEEE-754 evaluation order and rounding. |
+| `uniquify_constraint_variables` | `true` | Give every binder of the constraints (the domain's and the task's, and the goal's and actions' preferences) a variable of its own, so that a variable names its binder: a binder whose name an earlier one of its naming scope took gets the first free `_k` suffix. Conditions and effects are unaffected: translation moves their binders into parameters and axioms. Idempotent. |
 
 Pass the same `TranslatorOptions` to the domain and the task translation;
 mismatched options between the two can fail (e.g. equality materialization

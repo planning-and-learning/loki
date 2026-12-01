@@ -51,6 +51,7 @@ static int run(const argparse::ArgumentParser& program)
     translator_options.compile_conditional_effects = program.get<bool>("--compile-conditional-effects");
     translator_options.materialize_equality = program.get<bool>("--materialize-equality");
     translator_options.normalize_arithmetic_expressions = program.get<bool>("--normalize-arithmetic-expressions");
+    translator_options.uniquify_constraint_variables = program.get<bool>("--uniquify-constraint-variables");
 
     auto parser = loki::semantic::Parser(domain_filepath, parser_options);
     const auto domain = parser.get_domain();
@@ -116,6 +117,10 @@ int main(int argc, char** argv)
             .default_value(false)
             .implicit_value(true)
             .help("Normalize addition and multiplication modulo associativity, commutativity, and identity elements.");
+        program.add_argument("--uniquify-constraint-variables")
+            .default_value(false)
+            .implicit_value(true)
+            .help("Give every binder of the constraints and of actions' preferences a variable of its own.");
 
         // Before parsing, which would first demand the domain file.
         if (arguments.size() == 2 && (std::string_view(arguments[1]) == "-V" || std::string_view(arguments[1]) == "--version"))

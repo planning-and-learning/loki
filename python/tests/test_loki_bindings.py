@@ -386,6 +386,7 @@ def test_translation_bindings_return_translated_views() -> None:
     assert options.compile_typing is True
     assert options.materialize_equality is True
     assert options.normalize_arithmetic_expressions is False
+    assert options.uniquify_constraint_variables is True
     options.normalize_arithmetic_expressions = True
 
     domain_translation = pypddl.translate_domain(domain, options)

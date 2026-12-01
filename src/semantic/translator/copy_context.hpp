@@ -8,6 +8,7 @@
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/repository.hpp"
 
+#include <string>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -43,11 +44,17 @@ struct CopyContext
     urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>> generated_universal_conditions;
     urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>> generated_choice_conditions;
     urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>> generated_timed_conditions;
-    urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>> generated_constraint_conditions;
     urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>> generated_preference_conditions;
     size_t num_generated_axioms = 0;
     urd::Store<urd::map<formalism::TypeView, formalism::PredicateView>> type_predicates;
     bool compile_typing = true;
+    /// Whether renaming uniquifies the binders of constraints (TranslatorOptions::uniquify_constraint_variables).
+    bool uniquify_constraint_variables = false;
+    /// Whether the binders being renamed are uniquified: each keeps its name only if no enclosing binding and no earlier
+    /// binder of its naming scope took it (the binders of a constraint, and of a universal preference of an action).
+    bool uniquifying = false;
+    /// The names the binders of the naming scope took while uniquifying.
+    urd::Store<urd::set<std::string>> binder_names;
     bool renaming_enabled = true;
     TranslationPhase phase = TranslationPhase::ToNegationNormalForm;
 };
@@ -70,14 +77,33 @@ private:
     bool m_previous;
 };
 
+/// Sets uniquifying to `value` until the end of its scope, then restores what it was.
+class UniquifyingScope
+{
+public:
+    UniquifyingScope(CopyContext& context, bool value) : m_context(context), m_previous(std::exchange(context.uniquifying, value)) {}
+
+    UniquifyingScope(const UniquifyingScope&) = delete;
+    UniquifyingScope& operator=(const UniquifyingScope&) = delete;
+    UniquifyingScope(UniquifyingScope&&) = delete;
+    UniquifyingScope& operator=(UniquifyingScope&&) = delete;
+
+    ~UniquifyingScope() { m_context.uniquifying = m_previous; }
+
+private:
+    CopyContext& m_context;
+    bool m_previous;
+};
+
 class CopyContextOwner
 {
 public:
-    explicit CopyContextOwner(std::shared_ptr<TranslationStorage> storage, bool compile_typing, TranslationPhase phase)
+    explicit CopyContextOwner(std::shared_ptr<TranslationStorage> storage, bool compile_typing, TranslationPhase phase, bool uniquify_constraint_variables)
     {
         m_context.storage = std::move(storage);
         m_context.compile_typing = compile_typing;
         m_context.phase = phase;
+        m_context.uniquify_constraint_variables = uniquify_constraint_variables;
     }
 
     CopyContext& context() noexcept { return m_context; }

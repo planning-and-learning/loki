@@ -23,6 +23,10 @@ struct TranslatorOptions
     bool materialize_equality = true;
     // Normalize + and * expressions modulo associativity, commutativity, and their units.
     bool normalize_arithmetic_expressions = false;
+    // Uniquify the quantified variables of constraints (the domain's and the task's constraints, and the goal's and
+    // actions' preferences): no two of their binders share a variable, so a variable names its binder. Conditions and
+    // effects are unaffected: translation moves their binders into parameters and axioms.
+    bool uniquify_constraint_variables = true;
 };
 
 }  // namespace loki::semantic

@@ -93,6 +93,7 @@ formalism::DurativeActionView TopLevelTranslator<Derived>::copy(formalism::Durat
     {
         this->copy_context().num_quantifications.clear();
         this->copy_context().renamed_variable_names.clear();
+        this->copy_context().binder_names.clear();
         const auto renamed = this->self().rename_variables(source);
         const auto renaming_disabled = RenamingDisabled(this->copy_context());
         auto out = this->self().copy(renamed);

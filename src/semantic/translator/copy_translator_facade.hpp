@@ -92,7 +92,18 @@ std::pair<formalism::DomainView, bool> CopyTranslatorFacade<Derived>::copy(forma
     this->self().template copy_list<formalism::DurativeAction>(domain.durative_actions(), data->durative_actions);
     this->self().template copy_list<formalism::Axiom>(domain.axioms(), data->axioms);
     if (const auto constraints = domain.constraints())
-        data->constraints = this->self().copy(constraints.value());
+    {
+        if (this->copy_context().phase == TranslationPhase::RenameQuantifiedVariables && this->copy_context().uniquify_constraint_variables)
+        {
+            // The domain's constraints: one naming scope.
+            this->copy_context().binder_names.clear();
+            const auto renamed = this->self().rename_constraint_variables(constraints.value());
+            const auto renaming_disabled = RenamingDisabled(this->copy_context());
+            data->constraints = this->self().copy(renamed);
+        }
+        else
+            data->constraints = this->self().copy(constraints.value());
+    }
     else
         data->constraints = {};
 
@@ -115,7 +126,7 @@ std::pair<formalism::DomainView, bool> CopyTranslatorFacade<Derived>::copy(forma
             break;
         case TranslationPhase::CompileTyping:
             this->self().compile_typing_to_domain(*data, copied_domain);
-            // The derived predicates that guard universal constraints and preferences by the types of their parameters.
+            // The derived predicates that guard universal preferences by the types of their parameters.
             this->self().append_generated_domain_objects(*data);
             break;
         case TranslationPhase::MaterializeEquality:
@@ -168,6 +179,13 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
         }
     }
 
+    if (this->copy_context().phase == TranslationPhase::RenameQuantifiedVariables && this->copy_context().uniquify_constraint_variables)
+    {
+        // The task's goal preferences and constraints: one naming scope, after the domain's constraints (their names taken).
+        this->copy_context().binder_names.clear();
+        if (const auto domain_constraints = this->copy_context().storage->translated().constraints())
+            this->self().take_binder_names(domain_constraints.value());
+    }
     if (const auto goal = task.goal())
     {
         if (this->copy_context().phase == TranslationPhase::RenameQuantifiedVariables)
@@ -198,7 +216,16 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
     this->self().template copy_list<formalism::Axiom>(task.axioms(), data->axioms);
     this->self().template copy_list<formalism::Type>(task.types(), data->types);
     if (const auto constraints = task.constraints())
-        data->constraints = this->self().copy(constraints.value());
+    {
+        if (this->copy_context().phase == TranslationPhase::RenameQuantifiedVariables && this->copy_context().uniquify_constraint_variables)
+        {
+            const auto renamed = this->self().rename_constraint_variables(constraints.value());
+            const auto renaming_disabled = RenamingDisabled(this->copy_context());
+            data->constraints = this->self().copy(renamed);
+        }
+        else
+            data->constraints = this->self().copy(constraints.value());
+    }
     else
         data->constraints = {};
 

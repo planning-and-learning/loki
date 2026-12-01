@@ -58,8 +58,9 @@ class CopyTranslator :
 public:
     explicit CopyTranslator(std::shared_ptr<TranslationStorage> storage,
                             bool compile_typing = true,
-                            TranslationPhase phase = TranslationPhase::ToNegationNormalForm) :
-        CopyContextOwner(std::move(storage), compile_typing, phase),
+                            TranslationPhase phase = TranslationPhase::ToNegationNormalForm,
+                            bool uniquify_constraint_variables = false) :
+        CopyContextOwner(std::move(storage), compile_typing, phase, uniquify_constraint_variables),
         CopyTranslatorFacade<CopyTranslator>(context()),
         BasicCopyTranslator<CopyTranslator>(context()),
         CompileConditionalEffectsTranslator<CopyTranslator>(context()),

@@ -81,8 +81,11 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesConstraintsAndPreferences)
     // The disjunction of the preference is a derived predicate, not a split: one preference, one count.
     ASSERT_EQ(translated.actions().size(), 1);
     EXPECT_NE(fmt::format("{}", translated.actions()[0].precondition().value()).find("(preference careful (loki-preference-"), std::string::npos);
-    // Keeping typing, the universal constraint's typed parameter restricts it: no guard (CompileTyping guards it).
-    EXPECT_NE(fmt::format("{}", translated.constraints().value()).find("(forall (?x - block) (always (loki-constraint-"), std::string::npos);
+    // Keeping typing, the universal constraint's typed parameter restricts it: no guard (CompileTyping guards it). Its
+    // goal description's disjunction is a disjunction of state formulas: no derived predicate.
+    const auto constraints = fmt::format("{}", translated.constraints().value());
+    EXPECT_NE(constraints.find("(forall (?x - block) (always (or "), std::string::npos);
+    EXPECT_EQ(constraints.find("loki-constraint-"), std::string::npos);
 
     const auto task_translation = semantic::translate(task, translation, semantic::TranslatorOptions { .compile_typing = false });
     const auto goal = fmt::format("{}", task_translation.get_translated_task().goal().value());
@@ -144,8 +147,10 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesTrajectoryFormulas)
         const auto translated = fmt::format("{}", translation.get_translated_domain().constraints().value());
         // Negation normal form: through the duals, into the goal descriptions.
         EXPECT_NE(translated.find("(always (or (not (door-open)) (weak-next (door-open))))"), std::string::npos);
-        // Compiling typing guards the universal formula by a derived predicate, the existential one by the type conditions.
-        EXPECT_EQ(translated.find("(or (loki-typed-") != std::string::npos, compile_typing);
+        // Compiling typing guards the universal formula by its negated type conditions beside it, the existential one by
+        // the type conditions: no derived predicate.
+        EXPECT_EQ(translated.find("(not (room ?r))") != std::string::npos, compile_typing);
+        EXPECT_EQ(translated.find("loki-typed-"), std::string::npos);
         EXPECT_EQ(translated.find("(exists (?r) (and (and (object ?r) (room ?r))") != std::string::npos, compile_typing);
 
         // The strict parser reads the translation back, and translating it again changes nothing.

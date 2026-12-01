@@ -125,7 +125,7 @@ DomainTranslationResult translate(formalism::DomainView domain, const Translator
             continue;
 
         auto phase_storage = std::make_shared<detail::TranslationStorage>();
-        auto semantic_copier = detail::CopyTranslator(phase_storage, options.compile_typing, step.phase);
+        auto semantic_copier = detail::CopyTranslator(phase_storage, options.compile_typing, step.phase, options.uniquify_constraint_variables);
         current_domain = detail::copy(current_domain, semantic_copier).first;
         if (current_storage)
             detail::compose_storage_maps_from_previous(*phase_storage, *current_storage);
@@ -160,7 +160,7 @@ ProblemTranslationResult translate(formalism::TaskView task, const DomainTransla
         else
             detail::inherit_domain_mappings(*phase_storage, *result.m_storage);
 
-        auto semantic_copier = detail::CopyTranslator(phase_storage, options.compile_typing, step.phase);
+        auto semantic_copier = detail::CopyTranslator(phase_storage, options.compile_typing, step.phase, options.uniquify_constraint_variables);
         current_task = detail::copy(current_task, semantic_copier).first;
         if (current_storage)
             detail::compose_storage_maps_from_previous(*phase_storage, *current_storage);
