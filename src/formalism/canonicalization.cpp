@@ -16,7 +16,7 @@
 #include <yggdrasil/formalism/repository.hpp>
 #include <yggdrasil/formalism/symbol_repository.hpp>
 #include <yggdrasil/formatting/cista_formatters.hpp>
-#include <yggdrasil/semantics/canonicalization.hpp>
+#include <urd/elements/canonical.hpp>
 
 namespace loki::formalism
 {
