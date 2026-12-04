@@ -47,6 +47,7 @@ struct TypedGroup : boost::spirit::x3::position_tagged
 
 struct Requirement : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
 };
 
@@ -58,18 +59,21 @@ struct Term : boost::spirit::x3::position_tagged
 
 struct Atom : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier predicate;
     urd::Store<urd::sequence<Term>> terms;
 };
 
 struct Literal : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Atom atom;
     bool positive = true;
 };
 
 struct FunctionTerm : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier function;
     urd::Store<urd::sequence<Term>> terms;
 };
@@ -127,6 +131,7 @@ struct FunctionExpression :
                                FunctionExpressionDuration,
                                FunctionExpressionIsViolated>
 {
+    using storage = urd::interned;
     using base_type::base_type;
     using base_type::operator=;
 };
@@ -206,6 +211,7 @@ struct Condition :
                                ConditionTimed,
                                ConditionPreference>
 {
+    using storage = urd::interned;
     using base_type::base_type;
     using base_type::operator=;
 };
@@ -271,6 +277,7 @@ struct Effect :
     boost::spirit::x3::position_tagged,
     boost::spirit::x3::variant<EffectLiteral, EffectAnd, EffectNumeric, EffectForall, EffectWhen, EffectOneOf, EffectProbabilistic, EffectTimed>
 {
+    using storage = urd::interned;
     using base_type::base_type;
     using base_type::operator=;
 };
@@ -290,6 +297,7 @@ struct FunctionDeclaration : boost::spirit::x3::position_tagged
 
 struct Action : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
     urd::Store<urd::sequence<TypedGroup>> parameters;
     boost::optional<Condition> precondition;
@@ -368,12 +376,14 @@ struct Constraint :
                                ConstraintModal,
                                ConstraintState>
 {
+    using storage = urd::interned;
     using base_type::base_type;
     using base_type::operator=;
 };
 
 struct DurativeAction : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
     urd::Store<urd::sequence<TypedGroup>> parameters;
     Condition duration;
@@ -383,18 +393,21 @@ struct DurativeAction : boost::spirit::x3::position_tagged
 
 struct Axiom : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     PredicateDeclaration head;
     Condition condition;
 };
 
 struct Metric : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier optimization;
     FunctionExpression expression;
 };
 
 struct InitialFunctionValue : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     FunctionTerm function;
     FunctionExpression value;
 };
@@ -402,6 +415,7 @@ struct InitialFunctionValue : boost::spirit::x3::position_tagged
 /// (at time literal): a literal that becomes true at a time point.
 struct TimedInitialLiteral : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     double time = 0.0;
     Literal literal;
 };
@@ -472,6 +486,7 @@ using DomainElement = boost::spirit::x3::
 
 struct Domain : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
     urd::Store<urd::sequence<DomainElement>> elements;
 };
@@ -519,6 +534,7 @@ inline DomainParts parts(const Domain& domain)
 
 struct Task : boost::spirit::x3::position_tagged
 {
+    using storage = urd::interned;
     Identifier name;
     Identifier domain_name;
     urd::Store<urd::sequence<Requirement>> requirements;

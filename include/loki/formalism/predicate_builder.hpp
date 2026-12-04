@@ -6,19 +6,19 @@
 
 #include "loki/formalism/predicate_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Predicate: its record's members, each in its built form (urd::built_t).
+/// The builder of Predicate: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Predicate, C>
 {
     urd::key<::loki::formalism::Predicate> index;
-    urd::built_t<urd::flat_string, C> name;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Parameter>>, C> parameters;
+    urd::flat_string name;
+    std::vector<urd::child<::loki::formalism::Parameter, C>> parameters;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>> {}; }
 

@@ -8,7 +8,7 @@
 
 #include <optional>
 #include <string>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -24,9 +24,9 @@ public:
     [[nodiscard]] bool compiles_typing_now() const noexcept;
     urd::Store<urd::sequence<formalism::TypeView>> collect_type_hierarchy(formalism::TypeView type);
     void copy_type_hierarchy(formalism::EntityListView<formalism::Type> types,
-                             urd::built_t<urd::flat_vector<urd::index<formalism::Type>>, formalism::Repository>& result);
+                             std::vector<urd::child<formalism::Type, formalism::Repository>>& result);
     void copy_parameters_without_types(formalism::EntityListView<formalism::Parameter> parameters,
-                                       urd::built_t<urd::flat_vector<urd::index<formalism::Parameter>>, formalism::Repository>& result);
+                                       std::vector<urd::child<formalism::Parameter, formalism::Repository>>& result);
     formalism::PredicateView type_predicate(formalism::TypeView type);
     formalism::LiteralView type_literal(formalism::TypeView type, formalism::TermView term);
     formalism::ConditionView type_condition(formalism::TypeView type, formalism::VariableView variable);
@@ -43,7 +43,7 @@ public:
     /// A durative action's condition with the type conditions of its parameters added to its at start condition.
     std::optional<formalism::ConditionView> prepend_start_type_conditions(std::optional<formalism::ConditionView> condition,
                                                                           formalism::EntityListView<formalism::Parameter> parameters);
-    void add_type_literals_for_object(urd::built_t<urd::flat_vector<urd::index<formalism::Literal>>, formalism::Repository>& literals,
+    void add_type_literals_for_object(std::vector<urd::child<formalism::Literal, formalism::Repository>>& literals,
                                       formalism::ObjectView object);
     void initialize_type_literals(urd::builder<formalism::Task, formalism::Repository>& data, formalism::TaskView task);
 };
@@ -71,7 +71,7 @@ urd::Store<urd::sequence<formalism::TypeView>> CompileTypingTranslator<Derived>:
 
 template<typename Derived>
 void CompileTypingTranslator<Derived>::copy_type_hierarchy(formalism::EntityListView<formalism::Type> types,
-                                                           urd::built_t<urd::flat_vector<urd::index<formalism::Type>>, formalism::Repository>& result)
+                                                           std::vector<urd::child<formalism::Type, formalism::Repository>>& result)
 {
     auto seen = urd::Store<urd::set<formalism::TypeView>> {};
     for (auto type : types)
@@ -87,7 +87,7 @@ void CompileTypingTranslator<Derived>::copy_type_hierarchy(formalism::EntityList
 template<typename Derived>
 void CompileTypingTranslator<Derived>::copy_parameters_without_types(
     formalism::EntityListView<formalism::Parameter> parameters,
-    urd::built_t<urd::flat_vector<urd::index<formalism::Parameter>>, formalism::Repository>& result)
+    std::vector<urd::child<formalism::Parameter, formalism::Repository>>& result)
 {
     for (auto parameter : parameters)
     {
@@ -110,7 +110,7 @@ formalism::PredicateView CompileTypingTranslator<Derived>::type_predicate(formal
         for (auto ancestor : this->self().collect_type_hierarchy(type))
             if (ancestor.bases().empty())
             {
-                parameter_data->types.push_back(this->self().copy(ancestor));
+                urd::append(parameter_data->types, this->self().copy(ancestor));
                 break;
             }
     auto variable_data = formalism::checkout<formalism::Variable>(this->copy_context().builder);
@@ -132,7 +132,7 @@ formalism::LiteralView CompileTypingTranslator<Derived>::type_literal(formalism:
     const auto predicate = this->self().type_predicate(type);
     auto atom_data = formalism::checkout<formalism::Atom>(this->copy_context().builder);
     atom_data->predicate = predicate;
-    atom_data->terms.push_back(term);
+    urd::append(atom_data->terms, term);
     const auto atom = this->copy_context().storage->repository.insert(*atom_data, this->copy_context().storage->builder).first.index();
     auto literal_data = formalism::checkout<formalism::Literal>(this->copy_context().builder);
     literal_data->atom = atom;
@@ -276,10 +276,10 @@ formalism::ConditionView CompileTypingTranslator<Derived>::guard_with_types(std:
                 this->self().append_conjunct(*conjunction, root_condition);
             body = this->self().make_conjunction(*conjunction);
         }
-        axiom_data->condition = body;
-        urd::append(context.generated_axioms, context.storage->repository.insert(*axiom_data, context.storage->builder).first);
+        urd::assign(axiom_data->condition, body);
+        context.generated_axioms.push_back(context.storage->repository.insert(*axiom_data, context.storage->builder).first);
     }
-    urd::append(context.generated_predicates, predicate);
+    context.generated_predicates.push_back(predicate);
     urd::clear_fields(*condition_data);
     condition_data->literal = head;
     return formalism::ConditionView(context.storage->repository.insert(*condition_data, context.storage->builder).first);
@@ -326,7 +326,7 @@ CompileTypingTranslator<Derived>::prepend_start_type_conditions(std::optional<fo
     }
     auto timed_data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
     timed_data->time = formalism::TimeSpecifier::Start;
-    timed_data->condition = start_condition;
+    urd::assign(timed_data->condition, start_condition);
     this->self().append_conjunct(
         *data,
         formalism::ConditionView(this->copy_context().storage->repository.insert(*timed_data, this->copy_context().storage->builder).first));
@@ -361,7 +361,7 @@ void CompileTypingTranslator<Derived>::compile_typing_to_domain(urd::builder<for
 
 template<typename Derived>
 void CompileTypingTranslator<Derived>::add_type_literals_for_object(
-    urd::built_t<urd::flat_vector<urd::index<formalism::Literal>>, formalism::Repository>& literals,
+    std::vector<urd::child<formalism::Literal, formalism::Repository>>& literals,
     formalism::ObjectView object)
 {
     const auto copied_object = this->self().copy(object);

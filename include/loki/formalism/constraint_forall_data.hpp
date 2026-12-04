@@ -7,7 +7,7 @@
 #include "loki/formalism/constraints.hpp"
 #include "loki/formalism/declarations.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace urd

@@ -202,7 +202,7 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionPr
     const auto condition = parse_condition(node.condition.get());
     auto data = formalism::checkout<formalism::Condition<formalism::PreferenceTag>>(m_builder);
     data->name = urd::flat_string(name);
-    data->condition = condition;
+    urd::assign(data->condition, condition);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -231,7 +231,7 @@ formalism::ConstraintView AstBuilder::parse_constraint(const ast::Constraint& co
         const auto operand = FlagScope(m_parse_context.in_modal_operand, false);
         const auto preferences = FlagScope(m_parse_context.preferences_allowed, false);
         auto data = formalism::checkout<formalism::Constraint<formalism::StateTag>>(m_builder);
-        data->condition = parse_condition(to_condition(constraint));
+        urd::assign(data->condition, parse_condition(to_condition(constraint)));
         return repo().insert(*data, m_builder).first;
     }
     // A formula nested in an operand of a PDDL 3 operator, e.g. (always (sometime p)), is beyond PDDL 3.
@@ -251,7 +251,7 @@ formalism::ConstraintView AstBuilder::parse_constraint_node(const ast::Constrain
 {
     auto data = formalism::checkout<formalism::Constraint<formalism::AndTag>>(m_builder);
     for (const auto& child : node.constraints)
-        data->constraints.push_back(parse_constraint(child.get()));
+        urd::append(data->constraints, parse_constraint(child.get()));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -262,7 +262,7 @@ formalism::ConstraintView AstBuilder::parse_constraint_node(const ast::Constrain
     const auto preferences = FlagScope(m_parse_context.preferences_allowed, false);
     auto data = formalism::checkout<formalism::Constraint<formalism::OrTag>>(m_builder);
     for (const auto& child : node.constraints)
-        data->constraints.push_back(parse_constraint(child.get()));
+        urd::append(data->constraints, parse_constraint(child.get()));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -280,15 +280,15 @@ formalism::ConstraintView AstBuilder::parse_constraint_node(const ast::Constrain
     checks().require_requirement(formalism::RequirementKind::DisjunctivePreconditions, node);
     const auto preferences = FlagScope(m_parse_context.preferences_allowed, false);
     auto data = formalism::checkout<formalism::Constraint<formalism::OrTag>>(m_builder);
-    data->constraints.push_back(negated(parse_constraint(node.left.get())));
-    data->constraints.push_back(parse_constraint(node.right.get()));
+    urd::append(data->constraints, negated(parse_constraint(node.left.get())));
+    urd::append(data->constraints, parse_constraint(node.right.get()));
     return repo().insert(*data, m_builder).first;
 }
 
 formalism::ConstraintView AstBuilder::negated(formalism::ConstraintView constraint)
 {
     auto data = formalism::checkout<formalism::Constraint<formalism::NotTag>>(m_builder);
-    data->constraint = constraint;
+    urd::assign(data->constraint, constraint);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -299,8 +299,8 @@ formalism::ConstraintView AstBuilder::parse_constraint_node(const ast::Constrain
     auto parameters = parse_parameters(node.parameters);
     const auto child = parse_constraint(node.constraint.get());
     auto data = formalism::checkout<formalism::Constraint<formalism::ForallTag>>(m_builder);
-    data->parameters = parameters;
-    data->constraint = child;
+    urd::assign(data->parameters, parameters);
+    urd::assign(data->constraint, child);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -313,8 +313,8 @@ formalism::ConstraintView AstBuilder::parse_constraint_node(const ast::Constrain
     auto parameters = parse_parameters(node.parameters);
     const auto child = parse_constraint(node.constraint.get());
     auto data = formalism::checkout<formalism::Constraint<formalism::ExistsTag>>(m_builder);
-    data->parameters = parameters;
-    data->constraint = child;
+    urd::assign(data->parameters, parameters);
+    urd::assign(data->constraint, child);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -329,7 +329,7 @@ formalism::ConstraintView AstBuilder::parse_constraint_node(const ast::Constrain
     const auto child = parse_constraint(node.constraint.get());
     auto data = formalism::checkout<formalism::Constraint<formalism::PreferenceTag>>(m_builder);
     data->name = urd::flat_string(name);
-    data->constraint = child;
+    urd::assign(data->constraint, child);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -375,7 +375,7 @@ formalism::ConstraintView AstBuilder::parse_constraint_node(const ast::Constrain
     for (const auto& operand : node.constraints)
     {
         const auto in_operand = FlagScope(m_parse_context.in_modal_operand, !formalism::is_trajectory_operator(signature.operation));
-        data->constraints.push_back(parse_constraint(operand.get()));
+        urd::append(data->constraints, parse_constraint(operand.get()));
     }
     return repo().insert(*data, m_builder).first;
 }
@@ -403,9 +403,9 @@ std::optional<formalism::ConditionView> AstBuilder::parse_goal(const ast::Constr
     {
         if (const auto* conjunction = std::get_if<formalism::EntityView<formalism::Constraint<formalism::AndTag>>>(&part))
             for (const auto child : conjunction->constraints())
-                data->constraints.push_back(child);
+                urd::append(data->constraints, child);
         else
-            data->constraints.push_back(part);
+            urd::append(data->constraints, part);
     }
     constraints = formalism::ConstraintView(repo().insert(*data, m_builder).first);
     return std::nullopt;
@@ -420,7 +420,7 @@ std::optional<formalism::ConstraintView> AstBuilder::parse_constraints(const urd
         return parse_constraint(constraints.front());
     auto data = formalism::checkout<formalism::Constraint<formalism::AndTag>>(m_builder);
     for (const auto& constraint : constraints)
-        data->constraints.push_back(parse_constraint(constraint));
+        urd::append(data->constraints, parse_constraint(constraint));
     return formalism::ConstraintView(repo().insert(*data, m_builder).first);
 }
 

@@ -6,18 +6,18 @@
 
 #include "loki/formalism/constraint_state_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Constraint<StateTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Constraint<StateTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Constraint<::loki::formalism::StateTag>, C>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::StateTag>> index;
-    urd::built_t<::loki::formalism::ConditionVariant, C> condition;
+    urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"condition", &builder::condition>> {}; }
 

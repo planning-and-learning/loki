@@ -6,19 +6,19 @@
 
 #include "loki/formalism/unary_function_expression_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of FunctionExpression<UnaryTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of FunctionExpression<UnaryTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::FunctionExpression<::loki::formalism::UnaryTag>, C>
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::UnaryTag>> index;
-    urd::built_t<::loki::formalism::UnaryArithmeticOperator, C> operation {};
-    urd::built_t<::loki::formalism::FunctionExpressionVariant, C> expression;
+    ::loki::formalism::UnaryArithmeticOperator operation {};
+    urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> expression;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"expression", &builder::expression>> {}; }

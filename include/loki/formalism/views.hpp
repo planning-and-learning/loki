@@ -56,7 +56,7 @@
 #include "loki/formalism/unary_function_expression_view.hpp"
 #include "loki/formalism/variable_view.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 
 namespace loki::formalism

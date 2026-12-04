@@ -44,7 +44,7 @@ AtomList create_atoms(size_t num_objects, size_t num_predicates, formalism::Repo
                                                           [&](auto& data)
                                                           {
                                                               data.name = "predicate_" + std::to_string(i);
-                                                              urd::store(data.parameters, parameters);
+                                                              urd::assign(data.parameters, parameters);
                                                           }));
 
     const auto term = [](formalism::ObjectView object) { return formalism::Term(object.index()); };
@@ -58,7 +58,7 @@ AtomList create_atoms(size_t num_objects, size_t num_predicates, formalism::Repo
                                                         [&](auto& data)
                                                         {
                                                             data.predicate = predicate.index();
-                                                            urd::store(data.terms, formalism::TermList { term(object_left), term(object_right) });
+                                                            urd::assign(data.terms, formalism::TermList { term(object_left), term(object_right) });
                                                         }));
     return atoms;
 }

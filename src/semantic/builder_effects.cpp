@@ -45,7 +45,7 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectAnd& node)
 {
     auto data = formalism::checkout<formalism::Effect<formalism::AndTag>>(m_builder);
     for (const auto& child : node.effects)
-        data->effects.push_back(parse_effect(child.get()));
+        urd::append(data->effects, parse_effect(child.get()));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -70,13 +70,13 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectNumeric& no
     auto function_data = formalism::checkout<formalism::FunctionTerm>(m_builder);
     function_data->function = skeleton.index();
     for (const auto& term : node.function.terms)
-        function_data->terms.push_back(parse_term(term));
+        urd::append(function_data->terms, parse_term(term));
     const auto function_term = repo().insert(*function_data, m_builder).first;
     const auto expression = parse_function_expression(node.expression.get());
     auto data = formalism::checkout<formalism::Effect<formalism::NumericTag>>(m_builder);
     data->operation = op;
     data->function = function_term.index();
-    data->expression = expression;
+    urd::assign(data->expression, expression);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -87,8 +87,8 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectForall& nod
     auto parameters = parse_parameters(node.parameters);
     auto child = parse_effect(node.effect.get());
     auto data = formalism::checkout<formalism::Effect<formalism::ForallTag>>(m_builder);
-    data->parameters = parameters;
-    data->effect = child;
+    urd::assign(data->parameters, parameters);
+    urd::assign(data->effect, child);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -98,8 +98,8 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectWhen& node)
     const auto condition = parse_condition(node.condition.get());
     const auto effect = parse_effect(node.effect.get());
     auto data = formalism::checkout<formalism::Effect<formalism::WhenTag>>(m_builder);
-    data->condition = condition;
-    data->effect = effect;
+    urd::assign(data->condition, condition);
+    urd::assign(data->effect, effect);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -108,7 +108,7 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectOneOf& node
     checks().require_requirement(formalism::RequirementKind::NonDeterministic, node);
     auto data = formalism::checkout<formalism::Effect<formalism::OneOfTag>>(m_builder);
     for (const auto& child : node.effects)
-        data->effects.push_back(parse_effect(child.get()));
+        urd::append(data->effects, parse_effect(child.get()));
     return repo().insert(*data, m_builder).first;
 }
 
@@ -130,7 +130,7 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectProbabilist
         const auto effect = parse_effect(alternative.effect.get());
         urd::clear_fields(*alternative_data);
         alternative_data->probability = probability;
-        alternative_data->effect = effect;
+        urd::assign(alternative_data->effect, effect);
         data->alternatives.emplace_back(repo().insert(*alternative_data, m_builder).first.index());
     }
     constexpr auto rounding_tolerance = 1e-9;
@@ -157,12 +157,12 @@ formalism::ActionView AstBuilder::parse_action(const ast::Action& node)
     auto data = formalism::checkout<formalism::Action>(m_builder);
     data->name = urd::flat_string(name);
     data->original_name = data->name;
-    data->parameters = parameters;
+    urd::assign(data->parameters, parameters);
     data->original_arity = data->parameters.size();
     if (precondition)
-        data->precondition = *precondition;
+        urd::assign(data->precondition, *precondition);
     if (effect)
-        data->effect = *effect;
+        urd::assign(data->effect, *effect);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -179,7 +179,7 @@ formalism::AxiomView AstBuilder::parse_axiom(const ast::Axiom& node)
             auto term = ast::Term {};
             term.name = identifier;
             term.variable = true;
-            atom_data->terms.push_back(parse_term(term));
+            urd::append(atom_data->terms, parse_term(term));
         }
     auto atom = repo().insert(*atom_data, m_builder).first;
     auto literal_data = formalism::checkout<formalism::Literal>(m_builder);
@@ -188,10 +188,10 @@ formalism::AxiomView AstBuilder::parse_axiom(const ast::Axiom& node)
     auto head = repo().insert(*literal_data, m_builder).first;
     auto condition = parse_condition(node.condition);
     auto data = formalism::checkout<formalism::Axiom>(m_builder);
-    data->parameters = parameters;
+    urd::assign(data->parameters, parameters);
     data->original_arity = data->parameters.size();
     data->head = head.index();
-    data->condition = condition;
+    urd::assign(data->condition, condition);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -203,7 +203,7 @@ void AstBuilder::parse_initial_element(const ast::InitialFunctionValue& value, I
     const auto expression = parse_function_expression(value.value);
     auto data = formalism::checkout<formalism::InitialFunctionValue>(m_builder);
     data->function = function.index();
-    data->value = expression;
+    urd::assign(data->value, expression);
     elements.values.push_back(repo().insert(*data, m_builder).first);
     elements.value_nodes.push_back(&value);
 }
@@ -275,22 +275,22 @@ void AstBuilder::parse_initial_element(const ast::InitialProbabilistic& value, I
                     {
                         auto literal_data = formalism::checkout<formalism::Effect<formalism::LiteralTag>>(m_builder);
                         literal_data->literal = parse_literal(node).index();
-                        conjunction->effects.push_back(formalism::EffectView(repo().insert(*literal_data, m_builder).first));
+                        urd::append(conjunction->effects, formalism::EffectView(repo().insert(*literal_data, m_builder).first));
                     }
                     else
                     {
                         auto numeric_data = formalism::checkout<formalism::Effect<formalism::NumericTag>>(m_builder);
                         numeric_data->operation = formalism::NumericEffectOperator::Assign;
                         numeric_data->function = parse_function_term(node.function).index();
-                        numeric_data->expression = parse_function_expression(node.value);
-                        conjunction->effects.push_back(formalism::EffectView(repo().insert(*numeric_data, m_builder).first));
+                        urd::assign(numeric_data->expression, parse_function_expression(node.value));
+                        urd::append(conjunction->effects, formalism::EffectView(repo().insert(*numeric_data, m_builder).first));
                     }
                 },
                 atom);
         }
         urd::clear_fields(*alternative_data);
         alternative_data->probability = probability;
-        alternative_data->effect = formalism::EffectView(repo().insert(*conjunction, m_builder).first);
+        urd::assign(alternative_data->effect, formalism::EffectView(repo().insert(*conjunction, m_builder).first));
         data->alternatives.emplace_back(repo().insert(*alternative_data, m_builder).first.index());
     }
     constexpr auto rounding_tolerance = 1e-9;
@@ -361,7 +361,7 @@ formalism::MetricView AstBuilder::parse_metric(const ast::Metric& node)
     const auto expression = parse_function_expression(node.expression);
     auto data = formalism::checkout<formalism::Metric>(m_builder);
     data->optimization_direction = optimization_direction;
-    data->expression = expression;
+    urd::assign(data->expression, expression);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -396,7 +396,7 @@ template<typename T>
 bool writes_total_cost(formalism::EntityView<T> node)
 {
     auto found = false;
-    urd::for_each_child<formalism::SymbolRepositoryTypes, T>(node, [&](auto child) { found = found || writes_total_cost(child); });
+    urd::for_each_child<T>(node, [&](auto child) { found = found || writes_total_cost(child); });
     return found;
 }
 }  // namespace
@@ -419,7 +419,7 @@ formalism::ActionView AstBuilder::add_unit_cost(formalism::ActionView view)
     if (const auto effect = view.effect())
     {
         auto and_data = formalism::checkout<formalism::Effect<formalism::AndTag>>(m_builder);
-        and_data->effects.push_back(effect.value());
+        urd::append(and_data->effects, effect.value());
         and_data->effects.emplace_back(increase.index());
         combined = repo().insert(*and_data, m_builder).first;
     }
@@ -431,8 +431,8 @@ formalism::ActionView AstBuilder::add_unit_cost(formalism::ActionView view)
     for (auto parameter : view.parameters())
         data->parameters.emplace_back(parameter.index());
     data->original_arity = data->parameters.size();
-    data->precondition = view.precondition();
-    data->effect = combined;
+    urd::assign(data->precondition, view.precondition());
+    urd::assign(data->effect, combined);
     return repo().insert(*data, m_builder).first;
 }
 

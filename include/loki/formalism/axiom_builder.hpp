@@ -6,21 +6,21 @@
 
 #include "loki/formalism/axiom_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Axiom: its record's members, each in its built form (urd::built_t).
+/// The builder of Axiom: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Axiom, C>
 {
     urd::key<::loki::formalism::Axiom> index;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Parameter>>, C> parameters;
-    urd::built_t<ygg::uint_t, C> original_arity = 0;
-    urd::built_t<urd::index<::loki::formalism::Literal>, C> head;
-    urd::built_t<::loki::formalism::ConditionVariant, C> condition;
+    std::vector<urd::child<::loki::formalism::Parameter, C>> parameters;
+    ygg::uint_t original_arity = 0;
+    urd::child<::loki::formalism::Literal, C> head;
+    urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
     static constexpr auto fields() noexcept
     {

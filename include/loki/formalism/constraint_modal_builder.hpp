@@ -6,20 +6,20 @@
 
 #include "loki/formalism/constraint_modal_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Constraint<ModalTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Constraint<ModalTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Constraint<::loki::formalism::ModalTag>, C>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>> index;
-    urd::built_t<::loki::formalism::ConstraintOperator, C> operation {};
-    urd::built_t<urd::flat_vector<double>, C> numbers;
-    urd::built_t<::loki::formalism::ConstraintList, C> constraints;
+    ::loki::formalism::ConstraintOperator operation {};
+    std::vector<double> numbers;
+    std::vector<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     static constexpr auto fields() noexcept
     {

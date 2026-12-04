@@ -46,7 +46,7 @@ template<typename T>
 bool MaterializeEqualityTranslator<Derived>::uses_equality(formalism::EntityView<T> node) const
 {
     auto found = false;
-    urd::for_each_child<formalism::SymbolRepositoryTypes, T>(node, [&](auto child) { found = found || this->self().uses_equality(child); });
+    urd::for_each_child<T>(node, [&](auto child) { found = found || this->self().uses_equality(child); });
     return found;
 }
 

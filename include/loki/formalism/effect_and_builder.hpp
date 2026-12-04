@@ -6,18 +6,18 @@
 
 #include "loki/formalism/effect_and_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Effect<AndTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Effect<AndTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Effect<::loki::formalism::AndTag>, C>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::AndTag>> index;
-    urd::built_t<::loki::formalism::EffectList, C> effects;
+    std::vector<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C>> effects;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"effects", &builder::effects>> {}; }
 

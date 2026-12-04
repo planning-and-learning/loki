@@ -8,7 +8,7 @@
 
 #include <cstddef>
 #include <type_traits>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/values/std_set.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
@@ -28,15 +28,15 @@ public:
     }
 
     void split_disjunctive_actions(formalism::EntityListView<formalism::Action> actions,
-                                   urd::built_t<urd::flat_vector<urd::index<formalism::Action>>, formalism::Repository>& result);
+                                   std::vector<urd::child<formalism::Action, formalism::Repository>>& result);
     void split_disjunctive_axioms(formalism::EntityListView<formalism::Axiom> axioms,
-                                  urd::built_t<urd::flat_vector<urd::index<formalism::Axiom>>, formalism::Repository>& result);
+                                  std::vector<urd::child<formalism::Axiom, formalism::Repository>>& result);
 
     /// Each durative action whose duration constraint holds k comparisons (!= ?duration e) split exactly into its 2^k
     /// variants, each != one of (< ?duration e) and (> ?duration e): a duration differs from e exactly when it is below or
     /// above it. The others kept as they are.
     void split_duration_inequalities(formalism::EntityListView<formalism::DurativeAction> actions,
-                                     urd::built_t<urd::flat_vector<urd::index<formalism::DurativeAction>>, formalism::Repository>& result);
+                                     std::vector<urd::child<formalism::DurativeAction, formalism::Repository>>& result);
 
 private:
     /// The comparisons with != in a duration constraint (its conjunctions and timed parts walked).
@@ -50,7 +50,7 @@ private:
 template<typename Derived>
 void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_actions(
     formalism::EntityListView<formalism::Action> actions,
-    urd::built_t<urd::flat_vector<urd::index<formalism::Action>>, formalism::Repository>& result)
+    std::vector<urd::child<formalism::Action, formalism::Repository>>& result)
 {
     result.clear();
     auto seen = urd::Store<urd::set<formalism::ActionView>> {};
@@ -69,8 +69,8 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_actions(
                     for (auto parameter : action.parameters())
                         action_data->parameters.push_back(parameter.index());
                     action_data->original_arity = action.original_arity();
-                    action_data->precondition = part;
-                    action_data->effect = action.effect();
+                    urd::assign(action_data->precondition, part);
+                    urd::assign(action_data->effect, action.effect());
                     this->self().push_unique(result,
                                              seen,
                                              this->copy_context().storage->repository.insert(*action_data, this->copy_context().storage->builder).first);
@@ -85,7 +85,7 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_actions(
 template<typename Derived>
 void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_axioms(
     formalism::EntityListView<formalism::Axiom> axioms,
-    urd::built_t<urd::flat_vector<urd::index<formalism::Axiom>>, formalism::Repository>& result)
+    std::vector<urd::child<formalism::Axiom, formalism::Repository>>& result)
 {
     result.clear();
     auto seen = urd::Store<urd::set<formalism::AxiomView>> {};
@@ -101,7 +101,7 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_axioms(
                     axiom_data->parameters.push_back(parameter.index());
                 axiom_data->original_arity = axiom.original_arity();
                 axiom_data->head = axiom.head().index();
-                axiom_data->condition = part;
+                urd::assign(axiom_data->condition, part);
                 this->self().push_unique(result,
                                          seen,
                                          this->copy_context().storage->repository.insert(*axiom_data, this->copy_context().storage->builder).first);
@@ -117,7 +117,7 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_axioms(
 template<typename Derived>
 void SplitDisjunctiveConditionsTranslator<Derived>::split_duration_inequalities(
     formalism::EntityListView<formalism::DurativeAction> actions,
-    urd::built_t<urd::flat_vector<urd::index<formalism::DurativeAction>>, formalism::Repository>& result)
+    std::vector<urd::child<formalism::DurativeAction, formalism::Repository>>& result)
 {
     result.clear();
     auto seen = urd::Store<urd::set<formalism::DurativeActionView>> {};
@@ -140,11 +140,11 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_duration_inequalities(
             for (auto parameter : action.parameters())
                 action_data->parameters.push_back(parameter.index());
             action_data->original_arity = action.original_arity();
-            action_data->duration = variant;
+            urd::assign(action_data->duration, variant);
             if (const auto condition = action.condition())
-                action_data->condition = condition.value();
+                urd::assign(action_data->condition, condition.value());
             if (const auto effect = action.effect())
-                action_data->effect = effect.value();
+                urd::assign(action_data->effect, effect.value());
             this->self().push_unique(result, seen, this->copy_context().storage->repository.insert(*action_data, this->copy_context().storage->builder).first);
         }
     }
@@ -186,7 +186,7 @@ SplitDisjunctiveConditionsTranslator<Derived>::strict_duration_variant(formalism
             {
                 auto data = formalism::checkout<formalism::Condition<formalism::AndTag>>(this->copy_context().builder);
                 for (const auto nested : part.conditions())
-                    data->conditions.push_back(strict_duration_variant(nested, mask, next));
+                    urd::append(data->conditions, strict_duration_variant(nested, mask, next));
                 return formalism::ConditionView(repository.insert(*data, builder).first);
             }
             else if constexpr (std::is_same_v<C, formalism::EntityView<formalism::Condition<formalism::TimedTag>>>)
@@ -194,7 +194,7 @@ SplitDisjunctiveConditionsTranslator<Derived>::strict_duration_variant(formalism
                 const auto nested = strict_duration_variant(part.condition(), mask, next);
                 auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
                 data->time = part.time();
-                data->condition = nested;
+                urd::assign(data->condition, nested);
                 return formalism::ConditionView(repository.insert(*data, builder).first);
             }
             else if constexpr (std::is_same_v<C, formalism::EntityView<formalism::Condition<formalism::NumericConstraintTag>>>)
@@ -204,8 +204,8 @@ SplitDisjunctiveConditionsTranslator<Derived>::strict_duration_variant(formalism
                 const auto below = ((mask >> next++) & 1U) != 0;
                 auto data = formalism::checkout<formalism::Condition<formalism::NumericConstraintTag>>(this->copy_context().builder);
                 data->comparator = below ? formalism::BinaryComparator::Lt : formalism::BinaryComparator::Gt;
-                data->left = part.left();
-                data->right = part.right();
+                urd::assign(data->left, part.left());
+                urd::assign(data->right, part.right());
                 return formalism::ConditionView(repository.insert(*data, builder).first);
             }
             else

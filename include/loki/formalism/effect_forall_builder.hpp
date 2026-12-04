@@ -6,19 +6,19 @@
 
 #include "loki/formalism/effect_forall_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Effect<ForallTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Effect<ForallTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Effect<::loki::formalism::ForallTag>, C>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ForallTag>> index;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Parameter>>, C> parameters;
-    urd::built_t<::loki::formalism::EffectVariant, C> effect;
+    std::vector<urd::child<::loki::formalism::Parameter, C>> parameters;
+    urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"effect", &builder::effect>> {}; }
 

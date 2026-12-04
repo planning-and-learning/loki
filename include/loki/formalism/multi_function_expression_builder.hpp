@@ -6,19 +6,19 @@
 
 #include "loki/formalism/multi_function_expression_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of FunctionExpression<MultiTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of FunctionExpression<MultiTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag>, C>
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag>> index;
-    urd::built_t<::loki::formalism::MultiArithmeticOperator, C> operation {};
-    urd::built_t<::loki::formalism::FunctionExpressionList, C> args;
+    ::loki::formalism::MultiArithmeticOperator operation {};
+    std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, C>> args;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"args", &builder::args>> {}; }
 

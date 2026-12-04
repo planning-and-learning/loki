@@ -6,18 +6,18 @@
 
 #include "loki/formalism/effect_probabilistic_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Effect<ProbabilisticTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Effect<ProbabilisticTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>> index;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::EffectProbabilisticAlternative>>, C> alternatives;
+    std::vector<urd::child<::loki::formalism::EffectProbabilisticAlternative, C>> alternatives;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"alternatives", &builder::alternatives>> {}; }
 

@@ -47,7 +47,7 @@ formalism::ConditionView ConditionTranslator<Derived>::guard_preferences(formali
     {
         auto data = formalism::checkout<formalism::Condition<formalism::PreferenceTag>>(context.builder);
         data->name = preference->name();
-        data->condition = this->self().guard_with_types(preference->condition(), parameters);
+        urd::assign(data->condition, this->self().guard_with_types(preference->condition(), parameters));
         return formalism::ConditionView(context.storage->repository.insert(*data, context.storage->builder).first);
     }
     return condition;
@@ -93,7 +93,7 @@ formalism::EntityView<formalism::Condition<Tag>> ConditionTranslator<Derived>::c
     else
         for (auto parameter : parameter_views)
             data->parameters.push_back(parameter.index());
-    data->condition = typed_condition;
+    urd::assign(data->condition, typed_condition);
     return this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first;
 }
 

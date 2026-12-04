@@ -52,7 +52,7 @@ formalism::ConditionView SimplifyGoalTranslator<Derived>::make_generated_goal_co
     auto axiom_data = formalism::checkout<formalism::Axiom>(this->copy_context().builder);
     axiom_data->original_arity = 0;
     axiom_data->head = literal;
-    axiom_data->condition = condition;
+    urd::assign(axiom_data->condition, condition);
     const auto axiom = this->copy_context().storage->repository.insert(*axiom_data, this->copy_context().storage->builder).first;
     this->copy_context().generated_predicates.push_back(predicate);
     this->copy_context().generated_axioms.push_back(axiom);
@@ -95,7 +95,7 @@ formalism::ConditionView SimplifyGoalTranslator<Derived>::simplify_goal_conditio
     // A universal preference is a preference per binding: it stays in the goal.
     if (formalism::contains_preference(condition))
         return condition;
-    return this->self().make_generated_goal_condition(urd::as_member<formalism::ConditionVariant>(condition));
+    return this->self().make_generated_goal_condition(urd::detail::as_member<formalism::ConditionVariant>(condition));
 }
 
 }  // namespace loki::semantic::detail

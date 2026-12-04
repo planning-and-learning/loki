@@ -6,9 +6,11 @@
 
 #include "copy_translator_component.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+
+#include <concepts>
 
 namespace loki::semantic::detail
 {
@@ -81,7 +83,7 @@ template<typename Derived>
 template<typename T>
 void MoveExistentialQuantifiersTranslator<Derived>::collect_binder_names(formalism::EntityView<T> node, urd::Store<urd::set<std::string>>& names) const
 {
-    urd::for_each_child<formalism::SymbolRepositoryTypes, T>(node, [&](auto child) { collect_binder_names(child, names); });
+    urd::for_each_child<T>(node, [&](auto child) { collect_binder_names(child, names); });
 }
 
 template<typename Derived>
@@ -156,7 +158,7 @@ MoveExistentialQuantifiersTranslator<Derived>::move_existentials_node(formalism:
     auto data = formalism::checkout<formalism::Condition<formalism::ExistsTag>>(this->copy_context().builder);
     for (auto parameter : parameters)
         data->parameters.push_back(parameter.index());
-    data->condition = conjunction;
+    urd::assign(data->condition, conjunction);
     return this->self().flatten_condition(
         formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first));
 }
@@ -166,12 +168,17 @@ formalism::ConditionView
 MoveExistentialQuantifiersTranslator<Derived>::move_existentials_node(formalism::ConditionView,
                                                                       formalism::EntityView<formalism::Condition<formalism::ExistsTag>> node)
 {
-    // No child types: the parameters are kept as they are, only the condition slot is mapped.
+    // The parameters are kept as they are, only the condition slot is mapped.
     auto scratch = this->copy_context().builder.template scratch<formalism::Condition<formalism::ExistsTag>>();
-    auto& data = urd::map_variant_children<boost::mp11::mp_list<>, formalism::Condition<formalism::ExistsTag>>(
-        node,
-        *scratch,
-        [&](formalism::ConditionView condition) { return this->self().move_existentials(condition); });
+    auto& data = urd::map_variant_children<formalism::Condition<formalism::ExistsTag>>(node,
+                                                                                       *scratch,
+                                                                                       [&]<typename V>(const V& child)
+                                                                                       {
+                                                                                           if constexpr (std::same_as<V, formalism::ConditionView>)
+                                                                                               return this->self().move_existentials(child);
+                                                                                           else
+                                                                                               return child;
+                                                                                       });
     return this->self().flatten_condition(formalism::ConditionView(this->copy_context().storage->repository.insert(data).first));
 }
 

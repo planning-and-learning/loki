@@ -81,7 +81,7 @@ TEST(LokiTests, SymbolViewsUseTheRepositoryOfTheirContext)
     const auto again = repository.view(original.index());
     EXPECT_EQ(&again.name(), &original.name());
     EXPECT_EQ(again.name(), original.name());
-    EXPECT_EQ(urd::detail::identity(again), urd::detail::identity(original));
+    EXPECT_EQ(urd::identity(again), urd::identity(original));
 
     auto child = loki::formalism::Repository(&repository);
     const auto [inherited, inserted] = child.insert(data);

@@ -85,7 +85,7 @@ struct RequirementCollector
     {
         if (required<T>)
             requirements.insert(*required<T>);
-        urd::for_each_child<SymbolRepositoryTypes, T>(node, [&](auto child) { visit(child); });
+        urd::for_each_child<T>(node, [&](auto child) { visit(child); });
     }
 
     /// Whether the formula visited is directly an operand of a PDDL 3 operator, where a goal description stands.
@@ -132,7 +132,7 @@ struct RequirementCollector
             {
                 if (required<Constraint<Tag>>)
                     requirements.insert(*required<Constraint<Tag>>);
-                urd::for_each_child<SymbolRepositoryTypes, Constraint<Tag>>(node, [&](auto child) { visit(child); });
+                urd::for_each_child<Constraint<Tag>>(node, [&](auto child) { visit(child); });
             }
         }
         pddl3_operand = operand;

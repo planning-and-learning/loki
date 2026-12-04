@@ -10,7 +10,7 @@
 #include <concepts>
 #include <string_view>
 #include <urd/elements/clone.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace loki::semantic::detail
 {
@@ -136,7 +136,7 @@ formalism::ConditionView RemoveUniversalQuantifiersTranslator<Derived>::make_gen
         axiom_data->parameters.push_back(urd::clone(parameter));
     axiom_data->original_arity = axiom_data->parameters.size();
     axiom_data->head = positive_head;
-    axiom_data->condition = condition;
+    urd::assign(axiom_data->condition, condition);
     const auto axiom = this->copy_context().storage->repository.insert(*axiom_data, this->copy_context().storage->builder).first;
 
     this->copy_context().generated_predicates.push_back(predicate);
@@ -181,7 +181,7 @@ formalism::ConditionView
 RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node(formalism::EntityView<formalism::Condition<Tag>> source)
 {
     auto scratch = this->copy_context().builder.template scratch<formalism::Condition<Tag>>();
-    auto& data = urd::map_variant_children<formalism::SymbolRepositoryTypes, formalism::Condition<Tag>>(
+    auto& data = urd::map_variant_children<formalism::Condition<Tag>>(
         source,
         *scratch,
         [&](formalism::ConditionView condition) { return this->self().remove_universal_quantifiers(condition); });
@@ -200,7 +200,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
     auto data = formalism::checkout<formalism::Condition<formalism::ExistsTag>>(this->copy_context().builder);
     for (auto parameter : parameter_views)
         data->parameters.push_back(parameter.index());
-    data->condition = condition;
+    urd::assign(data->condition, condition);
     return this->self().flatten_condition(
         formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first));
 }
@@ -214,7 +214,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
                                                                    this->copy_context().generated_preference_conditions);
     auto data = formalism::checkout<formalism::Condition<formalism::PreferenceTag>>(this->copy_context().builder);
     data->name = source.name();
-    data->condition = condition;
+    urd::assign(data->condition, condition);
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 
@@ -233,7 +233,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
         auto data = formalism::checkout<formalism::Condition<formalism::ForallTag>>(this->copy_context().builder);
         for (auto parameter : parameter_views)
             data->parameters.push_back(parameter.index());
-        data->condition = condition;
+        urd::assign(data->condition, condition);
         return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
     }
 
@@ -245,7 +245,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
     auto data = formalism::checkout<formalism::Condition<formalism::ExistsTag>>(this->copy_context().builder);
     for (auto parameter : parameter_views)
         data->parameters.push_back(parameter.index());
-    data->condition = negated;
+    urd::assign(data->condition, negated);
     const auto exists_not = this->self().flatten_condition(
         formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first));
     const auto translated_exists_not = this->self().remove_universal_quantifiers(exists_not);
@@ -259,7 +259,7 @@ RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node
     const auto condition = this->self().make_timed_condition(this->self().remove_universal_quantifiers(source.condition()));
     auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
     data->time = source.time();
-    data->condition = condition;
+    urd::assign(data->condition, condition);
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 

@@ -6,7 +6,7 @@
 
 #include "copy_translator_component.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -22,7 +22,7 @@ public:
     void increment_quantifications(formalism::EntityListView<formalism::Parameter> parameters);
 
     template<typename T>
-    void copy_list(formalism::EntityListView<T> source, urd::built_t<urd::flat_vector<urd::index<T>>, formalism::Repository>& result);
+    void copy_list(formalism::EntityListView<T> source, std::vector<urd::child<T, formalism::Repository>>& result);
 
     urd::Store<urd::sequence<formalism::ParameterView>> copy_parameter_views(formalism::EntityListView<formalism::Parameter> source);
 
@@ -38,7 +38,7 @@ public:
     formalism::EntityView<T> copy_declaration(formalism::EntityView<T> source, Finish finish);
 
     void set_requirements(const urd::Store<urd::sequence<formalism::RequirementKind>>& kinds,
-                          urd::built_t<urd::flat_vector<urd::index<formalism::Requirement>>, formalism::Repository>& result);
+                          std::vector<urd::child<formalism::Requirement, formalism::Repository>>& result);
 
     /// The entities without type-specific logic: their children copied through copy, a variant slot whole (so that
     /// the phase hooks on ConditionView, EffectView and FunctionExpressionView apply), the record rebuilt.
@@ -78,7 +78,7 @@ void BasicCopyTranslator<Derived>::increment_quantifications(formalism::EntityLi
 
 template<typename Derived>
 template<typename T>
-void BasicCopyTranslator<Derived>::copy_list(formalism::EntityListView<T> source, urd::built_t<urd::flat_vector<urd::index<T>>, formalism::Repository>& result)
+void BasicCopyTranslator<Derived>::copy_list(formalism::EntityListView<T> source, std::vector<urd::child<T, formalism::Repository>>& result)
 {
     for (auto view : source)
         urd::append(result, this->self().copy(view));
@@ -125,7 +125,7 @@ void BasicCopyTranslator<Derived>::append_generated_domain_objects(urd::builder<
 
 template<typename Derived>
 void BasicCopyTranslator<Derived>::set_requirements(const urd::Store<urd::sequence<formalism::RequirementKind>>& kinds,
-                                                    urd::built_t<urd::flat_vector<urd::index<formalism::Requirement>>, formalism::Repository>& result)
+                                                    std::vector<urd::child<formalism::Requirement, formalism::Repository>>& result)
 {
     result.clear();
     auto data = formalism::checkout<formalism::Requirement>(this->copy_context().builder);
@@ -141,7 +141,7 @@ template<typename T>
 formalism::EntityView<T> BasicCopyTranslator<Derived>::copy(formalism::EntityView<T> source)
 {
     auto scratch = this->copy_context().builder.template scratch<T>();
-    auto& data = urd::map_variant_children<formalism::SymbolRepositoryTypes, T>(source, *scratch, [&](auto child) { return this->self().copy(child); });
+    auto& data = urd::map_variant_children<T>(source, *scratch, [&](auto child) { return this->self().copy(child); });
     return this->copy_context().storage->repository.insert(data).first;
 }
 
@@ -208,7 +208,7 @@ formalism::EntityView<T> BasicCopyTranslator<Derived>::copy_declaration(formalis
                             this->self().copy_parameters_without_types(source.parameters(), data->parameters);
                         else
                             for (auto parameter : source.parameters())
-                                data->parameters.push_back(this->self().copy(parameter));
+                                urd::append(data->parameters, this->self().copy(parameter));
                         finish(*data);
                         return this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first;
                     });
@@ -223,7 +223,7 @@ formalism::PredicateView BasicCopyTranslator<Derived>::copy(formalism::Predicate
 template<typename Derived>
 formalism::FunctionSkeletonView BasicCopyTranslator<Derived>::copy(formalism::FunctionSkeletonView source)
 {
-    return this->copy_declaration(source, [&](auto& data) { urd::store(data.type, this->self().copy(source.type())); });
+    return this->copy_declaration(source, [&](auto& data) { urd::assign(data.type, this->self().copy(source.type())); });
 }
 
 template<typename Derived>

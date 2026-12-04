@@ -6,19 +6,19 @@
 
 #include "loki/formalism/literal_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Literal: its record's members, each in its built form (urd::built_t).
+/// The builder of Literal: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Literal, C>
 {
     urd::key<::loki::formalism::Literal> index;
-    urd::built_t<urd::index<::loki::formalism::Atom>, C> atom;
-    urd::built_t<bool, C> polarity = true;
+    urd::child<::loki::formalism::Atom, C> atom;
+    bool polarity = true;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"atom", &builder::atom>, urd::field<"polarity", &builder::polarity>> {}; }
 

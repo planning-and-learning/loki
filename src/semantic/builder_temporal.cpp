@@ -56,7 +56,7 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionTi
     const auto condition = parse_condition(node.condition.get());
     auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(m_builder);
     data->time = time_specifier(node.time);
-    data->condition = condition;
+    urd::assign(data->condition, condition);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -70,7 +70,7 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectTimed& node
     const auto effect = parse_effect(node.effect.get());
     auto data = formalism::checkout<formalism::Effect<formalism::TimedTag>>(m_builder);
     data->time = time_specifier(node.time);
-    data->effect = effect;
+    urd::assign(data->effect, effect);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -146,14 +146,14 @@ formalism::DurativeActionView AstBuilder::parse_durative_action(const ast::Durat
     auto data = formalism::checkout<formalism::DurativeAction>(m_builder);
     data->name = urd::flat_string(name);
     data->original_name = data->name;
-    data->parameters = parameters;
+    urd::assign(data->parameters, parameters);
     data->original_arity = data->parameters.size();
     if (duration)
-        data->duration = *duration;
+        urd::assign(data->duration, *duration);
     if (condition)
-        data->condition = *condition;
+        urd::assign(data->condition, *condition);
     if (effect)
-        data->effect = *effect;
+        urd::assign(data->effect, *effect);
     return repo().insert(*data, m_builder).first;
 }
 
@@ -165,7 +165,7 @@ std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formal
             return parts.front();
         auto data = formalism::checkout<formalism::Condition<formalism::AndTag>>(m_builder);
         for (auto part : parts)
-            data->conditions.push_back(part);
+            urd::append(data->conditions, part);
         return repo().insert(*data, m_builder).first;
     };
 
@@ -198,7 +198,7 @@ std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formal
                             continue;
                         auto data = formalism::checkout<formalism::Condition<formalism::PreferenceTag>>(m_builder);
                         data->name = part.name();
-                        data->condition = conjunction(bucket);
+                        urd::assign(data->condition, conjunction(bucket));
                         buckets.at(static_cast<std::size_t>(time)).push_back(repo().insert(*data, m_builder).first);
                     }
                 }
@@ -214,7 +214,7 @@ std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formal
                         auto data = formalism::checkout<formalism::Condition<formalism::ForallTag>>(m_builder);
                         for (auto parameter : part.parameters())
                             data->parameters.push_back(parameter.index());
-                        data->condition = conjunction(bucket);
+                        urd::assign(data->condition, conjunction(bucket));
                         buckets.at(static_cast<std::size_t>(time)).push_back(repo().insert(*data, m_builder).first);
                     }
                 }
@@ -238,7 +238,7 @@ std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formal
             continue;
         auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(m_builder);
         data->time = time;
-        data->condition = conjunction(bucket);
+        urd::assign(data->condition, conjunction(bucket));
         parts.push_back(repo().insert(*data, m_builder).first);
     }
     if (parts.empty())
@@ -254,7 +254,7 @@ std::optional<formalism::EffectView> AstBuilder::group_timed_effect(formalism::E
             return parts.front();
         auto data = formalism::checkout<formalism::Effect<formalism::AndTag>>(m_builder);
         for (auto part : parts)
-            data->effects.push_back(part);
+            urd::append(data->effects, part);
         return repo().insert(*data, m_builder).first;
     };
 
@@ -284,7 +284,7 @@ std::optional<formalism::EffectView> AstBuilder::group_timed_effect(formalism::E
                         auto data = formalism::checkout<formalism::Effect<formalism::ForallTag>>(m_builder);
                         for (auto parameter : part.parameters())
                             data->parameters.push_back(parameter.index());
-                        data->effect = conjunction(bucket);
+                        urd::assign(data->effect, conjunction(bucket));
                         buckets.at(static_cast<std::size_t>(time)).push_back(repo().insert(*data, m_builder).first);
                     }
                 }
@@ -304,13 +304,13 @@ std::optional<formalism::EffectView> AstBuilder::group_timed_effect(formalism::E
                         if (!condition)
                         {
                             auto empty = formalism::checkout<formalism::Condition<formalism::AndTag>>(m_builder);
-                            data->condition = repo().insert(*empty, m_builder).first;
+                            urd::assign(data->condition, repo().insert(*empty, m_builder).first);
                         }
                         else if (timed && timed->time() == time)
-                            data->condition = timed->condition();
+                            urd::assign(data->condition, timed->condition());
                         else
-                            data->condition = *condition;
-                        data->effect = conjunction(bucket);
+                            urd::assign(data->condition, *condition);
+                        urd::assign(data->effect, conjunction(bucket));
                         buckets.at(static_cast<std::size_t>(time)).push_back(repo().insert(*data, m_builder).first);
                     }
                 }
@@ -334,7 +334,7 @@ std::optional<formalism::EffectView> AstBuilder::group_timed_effect(formalism::E
             continue;
         auto data = formalism::checkout<formalism::Effect<formalism::TimedTag>>(m_builder);
         data->time = time;
-        data->effect = conjunction(bucket);
+        urd::assign(data->effect, conjunction(bucket));
         parts.push_back(repo().insert(*data, m_builder).first);
     }
     if (parts.empty())

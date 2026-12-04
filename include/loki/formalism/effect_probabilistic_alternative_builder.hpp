@@ -6,19 +6,19 @@
 
 #include "loki/formalism/effect_probabilistic_alternative_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of EffectProbabilisticAlternative: its record's members, each in its built form (urd::built_t).
+/// The builder of EffectProbabilisticAlternative: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::EffectProbabilisticAlternative, C>
 {
     urd::key<::loki::formalism::EffectProbabilisticAlternative> index;
-    urd::built_t<double, C> probability = 0.0;
-    urd::built_t<::loki::formalism::EffectVariant, C> effect;
+    double probability = 0.0;
+    urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"probability", &builder::probability>, urd::field<"effect", &builder::effect>> {}; }
 

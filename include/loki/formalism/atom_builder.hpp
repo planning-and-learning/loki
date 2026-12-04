@@ -6,19 +6,19 @@
 
 #include "loki/formalism/atom_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Atom: its record's members, each in its built form (urd::built_t).
+/// The builder of Atom: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Atom, C>
 {
     urd::key<::loki::formalism::Atom> index;
-    urd::built_t<urd::index<::loki::formalism::Predicate>, C> predicate;
-    urd::built_t<::loki::formalism::TermList, C> terms;
+    urd::child<::loki::formalism::Predicate, C> predicate;
+    std::vector<std::variant<urd::child<::loki::formalism::Variable, C>, urd::child<::loki::formalism::Object, C>>> terms;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"terms", &builder::terms>> {}; }
 

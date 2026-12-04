@@ -89,7 +89,9 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesConstraintsAndPreferences)
 
     const auto task_translation = semantic::translate(task, translation, semantic::TranslatorOptions { .compile_typing = false });
     const auto goal = fmt::format("{}", task_translation.get_translated_task().goal().value());
-    EXPECT_NE(goal.find("(forall (?x - block) (preference all-held "), std::string::npos);
+    // The goal's preferences share one naming scope with the constraints (uniquify_constraint_variables): the domain's
+    // constraint binds ?x, so the goal's universal binds ?x_0.
+    EXPECT_NE(goal.find("(forall (?x_0 - block) (preference all-held "), std::string::npos);
     EXPECT_EQ(goal.find("loki-typed-"), std::string::npos);
     EXPECT_NE(goal.find("(preference hold-b (held b))"), std::string::npos);
 
@@ -148,8 +150,9 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesTrajectoryFormulas)
         // Negation normal form: through the duals, into the goal descriptions.
         EXPECT_NE(translated.find("(always (or (not (door-open)) (weak-next (door-open))))"), std::string::npos);
         // Compiling typing guards the universal formula by its negated type conditions beside it, the existential one by
-        // the type conditions: no derived predicate.
-        EXPECT_EQ(translated.find("(not (room ?r))") != std::string::npos, compile_typing);
+        // the type conditions: no derived predicate. Each binder binds a variable of its own (uniquify_constraint_variables):
+        // the existential keeps ?r, the universal binds ?r_0.
+        EXPECT_EQ(translated.find("(not (room ?r_0))") != std::string::npos, compile_typing);
         EXPECT_EQ(translated.find("loki-typed-"), std::string::npos);
         EXPECT_EQ(translated.find("(exists (?r) (and (and (object ?r) (room ?r))") != std::string::npos, compile_typing);
 

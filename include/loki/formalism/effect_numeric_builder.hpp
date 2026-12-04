@@ -6,20 +6,20 @@
 
 #include "loki/formalism/effect_numeric_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Effect<NumericTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Effect<NumericTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Effect<::loki::formalism::NumericTag>, C>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::NumericTag>> index;
-    urd::built_t<::loki::formalism::NumericEffectOperator, C> operation {};
-    urd::built_t<urd::index<::loki::formalism::FunctionTerm>, C> function;
-    urd::built_t<::loki::formalism::FunctionExpressionVariant, C> expression;
+    ::loki::formalism::NumericEffectOperator operation {};
+    urd::child<::loki::formalism::FunctionTerm, C> function;
+    urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> expression;
 
     static constexpr auto fields() noexcept
     {

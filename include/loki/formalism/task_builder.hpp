@@ -6,32 +6,32 @@
 
 #include "loki/formalism/task_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Task: its record's members, each in its built form (urd::built_t).
+/// The builder of Task: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Task, C>
 {
     urd::key<::loki::formalism::Task> index;
-    urd::built_t<urd::flat_string, C> name;
-    urd::built_t<urd::index<::loki::formalism::Domain>, C> domain;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Requirement>>, C> requirements;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Type>>, C> types;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Predicate>>, C> predicates;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Object>>, C> objects;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Literal>>, C> initial_literals;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::InitialFunctionValue>>, C> initial_function_values;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::TimedInitialLiteral>>, C> timed_initial_literals;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>>, C> initial_effects;
-    urd::built_t<urd::flat_optional<::loki::formalism::ConditionVariant>, C> goal;
-    urd::built_t<urd::flat_optional<double>, C> goal_reward;
-    urd::built_t<urd::flat_optional<urd::index<::loki::formalism::Metric>>, C> metric;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Axiom>>, C> axioms;
-    urd::built_t<urd::flat_optional<::loki::formalism::ConstraintVariant>, C> constraints;
+    urd::flat_string name;
+    urd::child<::loki::formalism::Domain, C> domain;
+    std::vector<urd::child<::loki::formalism::Requirement, C>> requirements;
+    std::vector<urd::child<::loki::formalism::Type, C>> types;
+    std::vector<urd::child<::loki::formalism::Predicate, C>> predicates;
+    std::vector<urd::child<::loki::formalism::Object, C>> objects;
+    std::vector<urd::child<::loki::formalism::Literal, C>> initial_literals;
+    std::vector<urd::child<::loki::formalism::InitialFunctionValue, C>> initial_function_values;
+    std::vector<urd::child<::loki::formalism::TimedInitialLiteral, C>> timed_initial_literals;
+    std::vector<urd::child<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C>> initial_effects;
+    std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> goal;
+    std::optional<double> goal_reward;
+    std::optional<urd::child<::loki::formalism::Metric, C>> metric;
+    std::vector<urd::child<::loki::formalism::Axiom, C>> axioms;
+    std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     static constexpr auto fields() noexcept
     {

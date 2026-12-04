@@ -15979,18 +15979,18 @@
                     },
                     "translated_domain": {
                         "types": 12,
-                        "predicates": 23,
+                        "predicates": 20,
                         "functions": 0,
                         "actions": 0,
-                        "axioms": 7
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 10,
-                        "predicates": 1,
+                        "predicates": 0,
                         "initial_literals": 74,
                         "initial_function_values": 0,
                         "actions": 0,
-                        "axioms": 1
+                        "axioms": 0
                     }
                 },
                 {
@@ -16004,18 +16004,18 @@
                     },
                     "translated_domain": {
                         "types": 0,
-                        "predicates": 27,
+                        "predicates": 21,
                         "functions": 0,
                         "actions": 0,
-                        "axioms": 32
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 10,
-                        "predicates": 2,
+                        "predicates": 0,
                         "initial_literals": 85,
                         "initial_function_values": 0,
                         "actions": 0,
-                        "axioms": 6
+                        "axioms": 0
                     }
                 },
                 {
@@ -16029,18 +16029,18 @@
                     },
                     "translated_domain": {
                         "types": 12,
-                        "predicates": 23,
+                        "predicates": 20,
                         "functions": 0,
                         "actions": 0,
-                        "axioms": 7
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 10,
-                        "predicates": 1,
+                        "predicates": 0,
                         "initial_literals": 74,
                         "initial_function_values": 0,
                         "actions": 0,
-                        "axioms": 1
+                        "axioms": 0
                     }
                 },
                 {
@@ -16054,18 +16054,18 @@
                     },
                     "translated_domain": {
                         "types": 0,
-                        "predicates": 27,
+                        "predicates": 21,
                         "functions": 0,
                         "actions": 0,
-                        "axioms": 32
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 10,
-                        "predicates": 2,
+                        "predicates": 0,
                         "initial_literals": 85,
                         "initial_function_values": 0,
                         "actions": 0,
-                        "axioms": 6
+                        "axioms": 0
                     }
                 },
                 {
@@ -16079,18 +16079,18 @@
                     },
                     "translated_domain": {
                         "types": 12,
-                        "predicates": 23,
+                        "predicates": 20,
                         "functions": 1,
                         "actions": 0,
-                        "axioms": 7
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 10,
-                        "predicates": 1,
+                        "predicates": 0,
                         "initial_literals": 74,
                         "initial_function_values": 1,
                         "actions": 0,
-                        "axioms": 1
+                        "axioms": 0
                     }
                 },
                 {
@@ -16104,18 +16104,18 @@
                     },
                     "translated_domain": {
                         "types": 0,
-                        "predicates": 27,
+                        "predicates": 21,
                         "functions": 1,
                         "actions": 0,
-                        "axioms": 32
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 10,
-                        "predicates": 2,
+                        "predicates": 0,
                         "initial_literals": 85,
                         "initial_function_values": 1,
                         "actions": 0,
-                        "axioms": 6
+                        "axioms": 0
                     }
                 }
             ]
@@ -16289,10 +16289,10 @@
                     },
                     "translated_domain": {
                         "types": 8,
-                        "predicates": 12,
+                        "predicates": 10,
                         "functions": 11,
                         "actions": 0,
-                        "axioms": 4
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 7,
@@ -16314,10 +16314,10 @@
                     },
                     "translated_domain": {
                         "types": 0,
-                        "predicates": 17,
+                        "predicates": 11,
                         "functions": 11,
                         "actions": 0,
-                        "axioms": 32
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 7,
@@ -16339,10 +16339,10 @@
                     },
                     "translated_domain": {
                         "types": 8,
-                        "predicates": 12,
+                        "predicates": 10,
                         "functions": 11,
                         "actions": 0,
-                        "axioms": 4
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 7,
@@ -16364,10 +16364,10 @@
                     },
                     "translated_domain": {
                         "types": 0,
-                        "predicates": 17,
+                        "predicates": 11,
                         "functions": 11,
                         "actions": 0,
-                        "axioms": 32
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 7,
@@ -16389,10 +16389,10 @@
                     },
                     "translated_domain": {
                         "types": 8,
-                        "predicates": 12,
+                        "predicates": 10,
                         "functions": 11,
                         "actions": 0,
-                        "axioms": 4
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 7,
@@ -16414,10 +16414,10 @@
                     },
                     "translated_domain": {
                         "types": 0,
-                        "predicates": 17,
+                        "predicates": 11,
                         "functions": 11,
                         "actions": 0,
-                        "axioms": 32
+                        "axioms": 0
                     },
                     "translated_task": {
                         "objects": 7,

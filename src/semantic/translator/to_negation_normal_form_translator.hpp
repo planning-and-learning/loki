@@ -130,7 +130,7 @@ formalism::ConditionView ToNegationNormalFormTranslator<Derived>::negate_conditi
     auto data = formalism::checkout<formalism::Condition<Dual>>(this->copy_context().builder);
     for (auto parameter : parameter_views)
         data->parameters.push_back(parameter.index());
-    data->condition = condition;
+    urd::assign(data->condition, condition);
     return this->self().flatten_condition(
         formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first));
 }
@@ -144,8 +144,8 @@ ToNegationNormalFormTranslator<Derived>::negate_condition_node(formalism::Entity
     const auto right = this->self().copy(source.right());
     auto result = formalism::checkout<formalism::Condition<formalism::NumericConstraintTag>>(this->copy_context().builder);
     result->comparator = comparator;
-    result->left = left;
-    result->right = right;
+    urd::assign(result->left, left);
+    urd::assign(result->right, right);
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*result, this->copy_context().storage->builder).first);
 }
 
@@ -178,7 +178,7 @@ formalism::ConditionView ToNegationNormalFormTranslator<Derived>::negate_conditi
         throw ygg::diagnostics::SemanticError("an over all condition cannot be negated");
     auto data = formalism::checkout<formalism::Condition<formalism::TimedTag>>(this->copy_context().builder);
     data->time = source.time();
-    data->condition = this->self().negate_condition(source.condition());
+    urd::assign(data->condition, this->self().negate_condition(source.condition()));
     return formalism::ConditionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 

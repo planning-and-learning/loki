@@ -19,56 +19,67 @@ namespace loki::formalism
 struct Requirement
 {
     static constexpr std::string_view name = "Requirement";
+    using storage = urd::interned;
 };
 
 struct Type
 {
     static constexpr std::string_view name = "Type";
+    using storage = urd::interned;
 };
 
 struct Object
 {
     static constexpr std::string_view name = "Object";
+    using storage = urd::interned;
 };
 
 struct Variable
 {
     static constexpr std::string_view name = "Variable";
+    using storage = urd::interned;
 };
 
 struct Parameter
 {
     static constexpr std::string_view name = "Parameter";
+    using storage = urd::interned;
 };
 
 struct Predicate
 {
     static constexpr std::string_view name = "Predicate";
+    using storage = urd::interned;
 };
 
 struct FunctionSkeleton
 {
     static constexpr std::string_view name = "FunctionSkeleton";
+    using storage = urd::interned;
 };
 
 struct Atom
 {
     static constexpr std::string_view name = "Atom";
+    using storage = urd::interned;
 };
 
 struct Literal
 {
     static constexpr std::string_view name = "Literal";
+    using storage = urd::interned;
 };
 
 struct FunctionTerm
 {
     static constexpr std::string_view name = "FunctionTerm";
+    using storage = urd::interned;
 };
 
 struct EffectProbabilisticAlternative
 {
     static constexpr std::string_view name = "EffectProbabilisticAlternative";
+    using storage = urd::interned;
 };
 
 // Shared tags
@@ -201,6 +212,7 @@ template<typename Tag>
 struct FunctionExpression
 {
     static constexpr std::string_view name = urd::joined_name<"FunctionExpression", Tag::name>;
+    using storage = urd::interned;
 };
 
 template<typename Tag>
@@ -208,6 +220,7 @@ template<typename Tag>
 struct Condition
 {
     static constexpr std::string_view name = urd::joined_name<"Condition", Tag::name>;
+    using storage = urd::interned;
 };
 
 template<typename Tag>
@@ -215,6 +228,7 @@ template<typename Tag>
 struct Effect
 {
     static constexpr std::string_view name = urd::joined_name<"Effect", Tag::name>;
+    using storage = urd::interned;
 };
 
 template<typename Tag>
@@ -222,6 +236,7 @@ template<typename Tag>
 struct Constraint
 {
     static constexpr std::string_view name = urd::joined_name<"Constraint", Tag::name>;
+    using storage = urd::interned;
 };
 
 using FunctionExpressionTypes =
@@ -231,41 +246,49 @@ using FunctionExpressionTypes =
 struct Action
 {
     static constexpr std::string_view name = "Action";
+    using storage = urd::interned;
 };
 
 struct DurativeAction
 {
     static constexpr std::string_view name = "DurativeAction";
+    using storage = urd::interned;
 };
 
 struct Axiom
 {
     static constexpr std::string_view name = "Axiom";
+    using storage = urd::interned;
 };
 
 struct Metric
 {
     static constexpr std::string_view name = "Metric";
+    using storage = urd::interned;
 };
 
 struct InitialFunctionValue
 {
     static constexpr std::string_view name = "InitialFunctionValue";
+    using storage = urd::interned;
 };
 
 struct TimedInitialLiteral
 {
     static constexpr std::string_view name = "TimedInitialLiteral";
+    using storage = urd::interned;
 };
 
 struct Domain
 {
     static constexpr std::string_view name = "Domain";
+    using storage = urd::interned;
 };
 
 struct Task
 {
     static constexpr std::string_view name = "Task";
+    using storage = urd::interned;
 };
 
 using SymbolRepositoryTypes =

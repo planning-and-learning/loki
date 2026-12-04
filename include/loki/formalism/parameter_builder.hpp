@@ -6,19 +6,19 @@
 
 #include "loki/formalism/parameter_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Parameter: its record's members, each in its built form (urd::built_t).
+/// The builder of Parameter: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Parameter, C>
 {
     urd::key<::loki::formalism::Parameter> index;
-    urd::built_t<urd::index<::loki::formalism::Variable>, C> variable;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Type>>, C> types;
+    urd::child<::loki::formalism::Variable, C> variable;
+    std::vector<urd::child<::loki::formalism::Type, C>> types;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variable", &builder::variable>, urd::field<"types", &builder::types>> {}; }
 

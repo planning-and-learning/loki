@@ -66,8 +66,8 @@ TEST(LokiTests, FunctionExpressionMultiBreaksEqualRenderTiesByIndex)
                                                                                                      {
                                                                                                          data.operation =
                                                                                                              loki::formalism::BinaryArithmeticOperator::Add;
-                                                                                                         urd::store(data.left, one);
-                                                                                                         urd::store(data.right, two);
+                                                                                                         urd::assign(data.left, one);
+                                                                                                         urd::assign(data.right, two);
                                                                                                      }));
     const auto multi = wrap(intern<loki::formalism::FunctionExpression<loki::formalism::MultiTag>>(repository,
                                                                                                    builder,

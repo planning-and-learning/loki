@@ -6,18 +6,18 @@
 
 #include "loki/formalism/requirement_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Requirement: its record's members, each in its built form (urd::built_t).
+/// The builder of Requirement: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Requirement, C>
 {
     urd::key<::loki::formalism::Requirement> index;
-    urd::built_t<::loki::formalism::RequirementKind, C> kind {};
+    ::loki::formalism::RequirementKind kind {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"kind", &builder::kind>> {}; }
 

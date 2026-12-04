@@ -6,18 +6,18 @@
 
 #include "loki/formalism/function_expression_number_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of FunctionExpression<NumberTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of FunctionExpression<NumberTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>, C>
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>> index;
-    urd::built_t<double, C> value = 0.0;
+    double value = 0.0;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
 

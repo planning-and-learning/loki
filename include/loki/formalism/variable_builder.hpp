@@ -6,18 +6,18 @@
 
 #include "loki/formalism/variable_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Variable: its record's members, each in its built form (urd::built_t).
+/// The builder of Variable: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Variable, C>
 {
     urd::key<::loki::formalism::Variable> index;
-    urd::built_t<urd::flat_string, C> name;
+    urd::flat_string name;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
 

@@ -6,19 +6,19 @@
 
 #include "loki/formalism/condition_imply_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Condition<ImplyTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Condition<ImplyTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Condition<::loki::formalism::ImplyTag>, C>
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::ImplyTag>> index;
-    urd::built_t<::loki::formalism::ConditionVariant, C> left;
-    urd::built_t<::loki::formalism::ConditionVariant, C> right;
+    urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> left;
+    urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> right;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"left", &builder::left>, urd::field<"right", &builder::right>> {}; }
 

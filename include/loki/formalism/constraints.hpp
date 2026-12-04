@@ -7,7 +7,7 @@
 #include "loki/formalism/declarations.hpp"
 
 #include <boost/mp11.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <variant>
 

@@ -6,6 +6,8 @@
 
 #include "copy_translator_component.hpp"
 
+#include <optional>
+
 namespace loki::semantic::detail
 {
 
@@ -65,9 +67,9 @@ formalism::ActionView TopLevelTranslator<Derived>::copy(formalism::ActionView so
                         }
                         if (this->copy_context().phase == TranslationPhase::CompileTyping)
                             this->self().prepend_type_conditions(precondition, source.parameters());
-                        auto effect = urd::flat_optional<formalism::EffectVariant> {};
+                        auto effect = std::optional<formalism::EffectView> {};
                         if (const auto effect_view = source.effect())
-                            urd::store(effect, this->self().copy(effect_view.value()));
+                            effect = this->self().copy(effect_view.value());
                         auto result = formalism::checkout<formalism::Action>(this->copy_context().builder);
                         result->name = source.name();
                         result->original_name = source.original_name();
@@ -78,8 +80,8 @@ formalism::ActionView TopLevelTranslator<Derived>::copy(formalism::ActionView so
                                 result->parameters.push_back(parameter.index());
                         result->original_arity = source.original_arity();
                         if (precondition)
-                            result->precondition = *precondition;
-                        result->effect = effect;
+                            urd::assign(result->precondition, *precondition);
+                        urd::assign(result->effect, effect);
                         auto out = this->copy_context().storage->repository.insert(*result, this->copy_context().storage->builder).first;
                         this->self().leave_scope();
                         return out;
@@ -130,11 +132,11 @@ formalism::DurativeActionView TopLevelTranslator<Derived>::copy(formalism::Durat
                                 result->parameters.push_back(parameter.index());
                         result->original_arity = source.original_arity();
                         if (duration)
-                            result->duration = *duration;
+                            urd::assign(result->duration, *duration);
                         if (condition)
-                            result->condition = *condition;
+                            urd::assign(result->condition, *condition);
                         if (effect)
-                            result->effect = *effect;
+                            urd::assign(result->effect, *effect);
                         auto out = this->copy_context().storage->repository.insert(*result, this->copy_context().storage->builder).first;
                         this->self().leave_scope();
                         return out;
@@ -175,7 +177,7 @@ formalism::AxiomView TopLevelTranslator<Derived>::copy(formalism::AxiomView sour
                                 result->parameters.push_back(parameter.index());
                         result->original_arity = source.original_arity();
                         result->head = head;
-                        result->condition = copied_condition;
+                        urd::assign(result->condition, copied_condition);
                         auto out = this->copy_context().storage->repository.insert(*result, this->copy_context().storage->builder).first;
                         this->self().leave_scope();
                         return out;
@@ -192,7 +194,7 @@ formalism::MetricView TopLevelTranslator<Derived>::copy(formalism::MetricView so
                         const auto expression = this->self().copy(source.expression());
                         auto data = formalism::checkout<formalism::Metric>(this->copy_context().builder);
                         data->optimization_direction = source.optimization_direction();
-                        data->expression = expression;
+                        urd::assign(data->expression, expression);
                         return this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first;
                     });
 }
@@ -208,7 +210,7 @@ formalism::InitialFunctionValueView TopLevelTranslator<Derived>::copy(formalism:
                         const auto value = this->self().copy(source.value());
                         auto data = formalism::checkout<formalism::InitialFunctionValue>(this->copy_context().builder);
                         data->function = function;
-                        data->value = value;
+                        urd::assign(data->value, value);
                         return this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first;
                     });
 }

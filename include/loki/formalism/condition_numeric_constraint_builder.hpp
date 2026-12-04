@@ -6,20 +6,20 @@
 
 #include "loki/formalism/condition_numeric_constraint_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Condition<NumericConstraintTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of Condition<NumericConstraintTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>, C>
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>> index;
-    urd::built_t<::loki::formalism::BinaryComparator, C> comparator {};
-    urd::built_t<::loki::formalism::FunctionExpressionVariant, C> left;
-    urd::built_t<::loki::formalism::FunctionExpressionVariant, C> right;
+    ::loki::formalism::BinaryComparator comparator {};
+    urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> left;
+    urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> right;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"comparator", &builder::comparator>, urd::field<"left", &builder::left>, urd::field<"right", &builder::right>> {}; }

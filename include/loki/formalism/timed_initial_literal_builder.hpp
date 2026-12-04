@@ -6,19 +6,19 @@
 
 #include "loki/formalism/timed_initial_literal_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of TimedInitialLiteral: its record's members, each in its built form (urd::built_t).
+/// The builder of TimedInitialLiteral: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::TimedInitialLiteral, C>
 {
     urd::key<::loki::formalism::TimedInitialLiteral> index;
-    urd::built_t<double, C> time = 0.0;
-    urd::built_t<urd::index<::loki::formalism::Literal>, C> literal;
+    double time = 0.0;
+    urd::child<::loki::formalism::Literal, C> literal;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"time", &builder::time>, urd::field<"literal", &builder::literal>> {}; }
 

@@ -6,20 +6,20 @@
 
 #include "loki/formalism/binary_function_expression_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of FunctionExpression<BinaryTag>: its record's members, each in its built form (urd::built_t).
+/// The builder of FunctionExpression<BinaryTag>: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>, C>
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>> index;
-    urd::built_t<::loki::formalism::BinaryArithmeticOperator, C> operation {};
-    urd::built_t<::loki::formalism::FunctionExpressionVariant, C> left;
-    urd::built_t<::loki::formalism::FunctionExpressionVariant, C> right;
+    ::loki::formalism::BinaryArithmeticOperator operation {};
+    urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> left;
+    urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> right;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"left", &builder::left>, urd::field<"right", &builder::right>> {}; }

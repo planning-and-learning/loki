@@ -41,11 +41,11 @@ private:
     formalism::FunctionExpressionView normalize_associative(formalism::MultiArithmeticOperator op, const Range& source_operands);
     void append_source_operand(formalism::MultiArithmeticOperator op,
                                formalism::FunctionExpressionView source,
-                               urd::built_t<formalism::FunctionExpressionList, formalism::Repository>& operands,
+                               std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
                                std::optional<formalism::FunctionExpressionView>& first_operand);
     void append_normalized_operand(formalism::MultiArithmeticOperator op,
                                    formalism::FunctionExpressionView source,
-                                   urd::built_t<formalism::FunctionExpressionList, formalism::Repository>& operands,
+                                   std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
                                    std::optional<formalism::FunctionExpressionView>& first_operand);
     [[nodiscard]] bool is_unit(formalism::MultiArithmeticOperator op, formalism::FunctionExpressionView expression) const;
 };
@@ -82,7 +82,7 @@ NormalizeArithmeticExpressionsTranslator<Derived>::normalize_node(formalism::Ent
     const auto expression = normalize_arithmetic_expression(source.expression());
     auto data = formalism::checkout<formalism::FunctionExpression<formalism::UnaryTag>>(this->copy_context().builder);
     data->operation = source.operation();
-    data->expression = expression;
+    urd::assign(data->expression, expression);
     return formalism::FunctionExpressionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
 }
 
@@ -103,8 +103,8 @@ NormalizeArithmeticExpressionsTranslator<Derived>::normalize_node(formalism::Ent
             const auto right = normalize_arithmetic_expression(source.right());
             auto data = formalism::checkout<formalism::FunctionExpression<formalism::BinaryTag>>(this->copy_context().builder);
             data->operation = source.operation();
-            data->left = left;
-            data->right = right;
+            urd::assign(data->left, left);
+            urd::assign(data->right, right);
             return formalism::FunctionExpressionView(this->copy_context().storage->repository.insert(*data, this->copy_context().storage->builder).first);
         }
     }
@@ -149,7 +149,7 @@ formalism::FunctionExpressionView NormalizeArithmeticExpressionsTranslator<Deriv
 template<typename Derived>
 void NormalizeArithmeticExpressionsTranslator<Derived>::append_source_operand(formalism::MultiArithmeticOperator op,
                                                                               formalism::FunctionExpressionView source,
-                                                                              urd::built_t<formalism::FunctionExpressionList, formalism::Repository>& operands,
+                                                                              std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
                                                                               std::optional<formalism::FunctionExpressionView>& first_operand)
 {
     if (std::holds_alternative<formalism::EntityView<formalism::FunctionExpression<formalism::BinaryTag>>>(source))
@@ -180,7 +180,7 @@ template<typename Derived>
 void NormalizeArithmeticExpressionsTranslator<Derived>::append_normalized_operand(
     formalism::MultiArithmeticOperator op,
     formalism::FunctionExpressionView source,
-    urd::built_t<formalism::FunctionExpressionList, formalism::Repository>& operands,
+    std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
     std::optional<formalism::FunctionExpressionView>& first_operand)
 {
     const auto normalized = normalize_arithmetic_expression(source);

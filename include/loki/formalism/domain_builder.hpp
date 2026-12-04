@@ -6,27 +6,27 @@
 
 #include "loki/formalism/domain_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 
 namespace urd
 {
 
-/// The builder of Domain: its record's members, each in its built form (urd::built_t).
+/// The builder of Domain: its record's members, each the counterpart of its record's.
 template<typename C>
 struct builder<::loki::formalism::Domain, C>
 {
     urd::key<::loki::formalism::Domain> index;
-    urd::built_t<urd::flat_string, C> name;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Requirement>>, C> requirements;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Type>>, C> types;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Object>>, C> constants;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Predicate>>, C> predicates;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::FunctionSkeleton>>, C> functions;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Action>>, C> actions;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::DurativeAction>>, C> durative_actions;
-    urd::built_t<urd::flat_vector<urd::index<::loki::formalism::Axiom>>, C> axioms;
-    urd::built_t<urd::flat_optional<::loki::formalism::ConstraintVariant>, C> constraints;
+    urd::flat_string name;
+    std::vector<urd::child<::loki::formalism::Requirement, C>> requirements;
+    std::vector<urd::child<::loki::formalism::Type, C>> types;
+    std::vector<urd::child<::loki::formalism::Object, C>> constants;
+    std::vector<urd::child<::loki::formalism::Predicate, C>> predicates;
+    std::vector<urd::child<::loki::formalism::FunctionSkeleton, C>> functions;
+    std::vector<urd::child<::loki::formalism::Action, C>> actions;
+    std::vector<urd::child<::loki::formalism::DurativeAction, C>> durative_actions;
+    std::vector<urd::child<::loki::formalism::Axiom, C>> axioms;
+    std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     static constexpr auto fields() noexcept
     {

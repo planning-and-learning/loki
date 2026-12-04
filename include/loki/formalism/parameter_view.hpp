@@ -8,7 +8,7 @@
 #include "loki/formalism/parameter_data.hpp"
 
 #include <fmt/base.h>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 

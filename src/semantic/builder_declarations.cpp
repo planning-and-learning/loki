@@ -335,7 +335,7 @@ urd::Store<urd::sequence<formalism::ObjectView>> AstBuilder::parse_objects(const
             auto types = group.type ? parse_type_expression(*group.type) : urd::Store<urd::sequence<formalism::TypeView>> { m_domain_context.object_type };
             auto data = formalism::checkout<formalism::Object>(m_builder);
             data->name = urd::flat_string(name);
-            data->types = types;
+            urd::assign(data->types, types);
             auto view = repo().insert(*data, m_builder).first;
             table.emplace(name, view);
             result.push_back(view);
@@ -367,7 +367,7 @@ urd::Store<urd::sequence<formalism::ParameterView>> AstBuilder::parse_parameters
             if (const auto union_view = alternatives ? union_type(*alternatives, identifier) : std::nullopt)
                 parameter_data->types.emplace_back(union_view->index());
             else
-                parameter_data->types = types;
+                urd::assign(parameter_data->types, types);
             m_parse_context.variable_types.insert_or_assign(variable, std::move(types));
             result.push_back(repo().insert(*parameter_data, m_builder).first);
         }
@@ -390,7 +390,7 @@ urd::Store<urd::sequence<formalism::PredicateView>> AstBuilder::parse_predicates
             m_diagnostics.throw_at(node.name, DuplicatePredicateError(name));
         auto data = formalism::checkout<formalism::Predicate>(m_builder);
         data->name = urd::flat_string(name);
-        data->parameters = parameters;
+        urd::assign(data->parameters, parameters);
         auto view = repo().insert(*data, m_builder).first;
         m_domain_context.predicates.emplace(name, view);
         result.push_back(view);
@@ -417,7 +417,7 @@ urd::Store<urd::sequence<formalism::FunctionSkeletonView>> AstBuilder::parse_fun
         auto type = node.type ? parse_type_expression(*node.type).front().index() : m_domain_context.number_type.index();
         auto data = formalism::checkout<formalism::FunctionSkeleton>(m_builder);
         data->name = urd::flat_string(name);
-        data->parameters = parameters;
+        urd::assign(data->parameters, parameters);
         data->type = type;
         auto view = repo().insert(*data, m_builder).first;
         m_domain_context.functions.emplace(name, view);

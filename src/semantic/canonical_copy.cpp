@@ -32,7 +32,7 @@ std::pair<formalism::EntityView<T>, bool> CanonicalCopyTranslator::copy_root(for
         return { source, false };
     }
     auto scratch = m_storage->builder.template scratch<T>();
-    auto& data = urd::map_children<formalism::SymbolRepositoryTypes, T>(source, *scratch, [&](auto child) { return copy_child(child); });
+    auto& data = urd::map_children<T>(source, *scratch, [&](auto child) { return copy_child(child); });
     auto [view, inserted] = m_storage->repository.insert(data);
     remember(m_storage->maps, source, view);
     return { view, inserted };

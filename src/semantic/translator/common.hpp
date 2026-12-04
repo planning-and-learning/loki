@@ -127,7 +127,7 @@ template<typename T, typename F>
 formalism::EntityView<T> rebuild(TranslationStorage& storage, formalism::EntityView<T> source, F f)
 {
     auto scratch = storage.builder.template scratch<T>();
-    auto& data = urd::map_children<formalism::SymbolRepositoryTypes, T>(source, *scratch, [&](auto child) { return f(child); });
+    auto& data = urd::map_children<T>(source, *scratch, [&](auto child) { return f(child); });
     return storage.repository.insert(data).first;
 }
 

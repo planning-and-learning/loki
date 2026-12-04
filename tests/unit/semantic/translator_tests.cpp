@@ -87,8 +87,8 @@ formalism::FunctionExpressionView binary_expression(formalism::Repository& repos
                                                                        [&](auto& data)
                                                                        {
                                                                            data.operation = op;
-                                                                           urd::store(data.left, left);
-                                                                           urd::store(data.right, right);
+                                                                           urd::assign(data.left, left);
+                                                                           urd::assign(data.right, right);
                                                                        });
 }
 
@@ -883,8 +883,8 @@ TEST(LokiCanonicalization, SortsSemanticFreeListsLexicographicallyBeforeInternin
     { return formalism::ConditionView(intern<formalism::Condition<formalism::LiteralTag>>(repository, builder, [&](auto& data) { data.literal = literal; })); };
     const auto p_condition_view = make_condition(p_literal);
     const auto q_condition_view = make_condition(q_literal);
-    const auto p_condition = urd::as_member<formalism::ConditionVariant>(p_condition_view);
-    const auto q_condition = urd::as_member<formalism::ConditionVariant>(q_condition_view);
+    const auto p_condition = urd::detail::as_member<formalism::ConditionVariant>(p_condition_view);
+    const auto q_condition = urd::detail::as_member<formalism::ConditionVariant>(q_condition_view);
 
     const auto first = intern<formalism::Condition<formalism::AndTag>>(repository,
                                                                        builder,

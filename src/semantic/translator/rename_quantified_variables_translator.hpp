@@ -9,7 +9,7 @@
 #include "loki/formalism/preferences.hpp"
 
 #include <string>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <variant>
 
 namespace loki::semantic::detail
