@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -18,7 +20,7 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag>> index;
     ::loki::formalism::MultiArithmeticOperator operation {};
-    std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, C>> args;
+    urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, C>>> args;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"args", &builder::args>> {}; }
 

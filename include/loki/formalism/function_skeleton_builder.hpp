@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -18,7 +20,7 @@ struct builder<::loki::formalism::FunctionSkeleton, C>
 {
     urd::key<::loki::formalism::FunctionSkeleton> index;
     urd::flat_string name;
-    std::vector<urd::child<::loki::formalism::Parameter, C>> parameters;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
     urd::child<::loki::formalism::Type, C> type;
 
     static constexpr auto fields() noexcept

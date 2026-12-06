@@ -11,6 +11,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -25,14 +26,14 @@ template<>
 struct data<::loki::formalism::Axiom>
 {
     urd::key<::loki::formalism::Axiom> index;
-    urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
     ygg::uint_t original_arity = 0;
     urd::index<::loki::formalism::Literal> head;
     ::loki::formalism::ConditionVariant condition;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters_,
+    data(urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_,
          ygg::uint_t original_arity_,
          urd::index<::loki::formalism::Literal> head_,
          ::loki::formalism::ConditionVariant condition_) :

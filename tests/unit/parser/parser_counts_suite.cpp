@@ -15,13 +15,12 @@
 #include <loki/parser/parser_def.hpp>
 #include <loki/semantic/options.hpp>
 #include <loki/semantic/parser.hpp>
-#include <set>
 #include <string>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 #include <yggdrasil/serialization/json_suite.hpp>
+#include <urd/repr/values/std_set.hpp>
 
 namespace loki::tests
 {
@@ -240,12 +239,12 @@ urd::Store<urd::sequence<ParserCountExpectation>> load_expectations()
 TEST(LokiParserCountsSuite, GeneratedSuiteCoversEveryBenchmarkProblem)
 {
     const auto benchmark_root = std::filesystem::path(std::string(BENCHMARKS_DIR));
-    auto listed = std::set<std::string> {};
+    auto listed = urd::Store<urd::set<std::string>, urd::sorted> {};
     for (const auto& item : load_expectations())
         listed.insert(std::filesystem::relative(item.domain_file, benchmark_root).generic_string() + "|"
                       + std::filesystem::relative(item.task_file, benchmark_root).generic_string());
 
-    auto discovered = std::set<std::string> {};
+    auto discovered = urd::Store<urd::set<std::string>, urd::sorted> {};
     for (const auto& tree : { benchmark_root / "classical" / "tests",
                               benchmark_root / "numeric" / "tests",
                               benchmark_root / "temporal" / "tests",

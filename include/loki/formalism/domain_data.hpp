@@ -12,6 +12,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -26,27 +27,27 @@ struct data<::loki::formalism::Domain>
 {
     urd::key<::loki::formalism::Domain> index;
     urd::flat_string name;
-    urd::flat_vector<urd::index<::loki::formalism::Requirement>> requirements;
-    urd::flat_vector<urd::index<::loki::formalism::Type>> types;
-    urd::flat_vector<urd::index<::loki::formalism::Object>> constants;
-    urd::flat_vector<urd::index<::loki::formalism::Predicate>> predicates;
-    urd::flat_vector<urd::index<::loki::formalism::FunctionSkeleton>> functions;
-    urd::flat_vector<urd::index<::loki::formalism::Action>> actions;
-    urd::flat_vector<urd::index<::loki::formalism::DurativeAction>> durative_actions;
-    urd::flat_vector<urd::index<::loki::formalism::Axiom>> axioms;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Requirement>>, urd::flat> requirements;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Object>>, urd::flat> constants;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Predicate>>, urd::flat> predicates;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::FunctionSkeleton>>, urd::flat> functions;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Action>>, urd::flat> actions;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::DurativeAction>>, urd::flat> durative_actions;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Axiom>>, urd::flat> axioms;
     urd::flat_optional<::loki::formalism::ConstraintVariant> constraints;
 
     data() = default;
 
     data(urd::flat_string name_,
-         urd::flat_vector<urd::index<::loki::formalism::Requirement>> requirements_,
-         urd::flat_vector<urd::index<::loki::formalism::Type>> types_,
-         urd::flat_vector<urd::index<::loki::formalism::Object>> constants_,
-         urd::flat_vector<urd::index<::loki::formalism::Predicate>> predicates_,
-         urd::flat_vector<urd::index<::loki::formalism::FunctionSkeleton>> functions_,
-         urd::flat_vector<urd::index<::loki::formalism::Action>> actions_,
-         urd::flat_vector<urd::index<::loki::formalism::DurativeAction>> durative_actions_,
-         urd::flat_vector<urd::index<::loki::formalism::Axiom>> axioms_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Requirement>>, urd::flat> requirements_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Object>>, urd::flat> constants_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Predicate>>, urd::flat> predicates_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::FunctionSkeleton>>, urd::flat> functions_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Action>>, urd::flat> actions_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::DurativeAction>>, urd::flat> durative_actions_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Axiom>>, urd::flat> axioms_,
          urd::flat_optional<::loki::formalism::ConstraintVariant> constraints_) :
         index(),
         name(std::move(name_)),

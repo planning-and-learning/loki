@@ -11,6 +11,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -24,12 +25,12 @@ template<>
 struct data<::loki::formalism::Effect<::loki::formalism::ForallTag>>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ForallTag>> index;
-    urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
     ::loki::formalism::EffectVariant effect;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters_, ::loki::formalism::EffectVariant effect_) :
+    data(urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_, ::loki::formalism::EffectVariant effect_) :
         index(),
         parameters(std::move(parameters_)),
         effect(std::move(effect_))

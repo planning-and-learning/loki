@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -18,8 +20,8 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::ModalTag>, C>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>> index;
     ::loki::formalism::ConstraintOperator operation {};
-    std::vector<double> numbers;
-    std::vector<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
+    urd::Store<urd::sequence<double>> numbers;
+    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>>> constraints;
 
     static constexpr auto fields() noexcept
     {

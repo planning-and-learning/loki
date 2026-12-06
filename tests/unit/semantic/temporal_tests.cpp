@@ -11,8 +11,9 @@
 #include <loki/semantic/parser.hpp>
 #include <loki/semantic/translator.hpp>
 #include <string>
-#include <vector>
 #include <yggdrasil/formatting/cista_formatters.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace loki::tests
 {
@@ -131,12 +132,12 @@ TEST(LokiSemanticTemporal, SplitsADurationInequalityIntoItsStrictVariants)
     const auto actions = translation.get_translated_domain().durative_actions();
     // Two != give the four combinations of < and >, the other bound kept in each.
     ASSERT_EQ(actions.size(), 4);
-    auto durations = std::vector<std::string>();
+    auto durations = urd::Store<urd::sequence<std::string>>();
     for (const auto action : actions)
         durations.push_back(fmt::format("{}", action.duration().value()));
     std::ranges::sort(durations);
     EXPECT_EQ(durations,
-              (std::vector<std::string> { "(and (< ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
+              (urd::Store<urd::sequence<std::string>> { "(and (< ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
                                           "(and (< ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))",
                                           "(and (> ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
                                           "(and (> ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))" }));

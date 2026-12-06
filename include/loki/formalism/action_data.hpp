@@ -14,6 +14,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -30,7 +31,7 @@ struct data<::loki::formalism::Action>
     urd::key<::loki::formalism::Action> index;
     urd::flat_string name;
     urd::flat_string original_name;
-    urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
     ygg::uint_t original_arity = 0;
     urd::flat_optional<::loki::formalism::ConditionVariant> precondition;
     urd::flat_optional<::loki::formalism::EffectVariant> effect;
@@ -39,7 +40,7 @@ struct data<::loki::formalism::Action>
 
     data(urd::flat_string name_,
          urd::flat_string original_name_,
-         urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_,
          ygg::uint_t original_arity_,
          urd::flat_optional<::loki::formalism::ConditionVariant> precondition_,
          urd::flat_optional<::loki::formalism::EffectVariant> effect_) :

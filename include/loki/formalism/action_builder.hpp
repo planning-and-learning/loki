@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -19,7 +21,7 @@ struct builder<::loki::formalism::Action, C>
     urd::key<::loki::formalism::Action> index;
     urd::flat_string name;
     urd::flat_string original_name;
-    std::vector<urd::child<::loki::formalism::Parameter, C>> parameters;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
     ygg::uint_t original_arity = 0;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> precondition;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C>> effect;

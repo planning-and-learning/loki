@@ -4,6 +4,7 @@
 #include "utils.hpp"
 
 #include <string>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -34,7 +35,7 @@ AtomList create_atoms(size_t num_objects, size_t num_predicates, formalism::Repo
         const auto variable = intern<formalism::Variable>(repository, builder, [&](auto& data) { data.name = name; });
         return intern<formalism::Parameter>(repository, builder, [&](auto& data) { data.variable = variable.index(); }).index();
     };
-    const auto parameters = urd::flat_vector<urd::index<formalism::Parameter>> { parameter("variable_left"), parameter("variable_right") };
+    const auto parameters = urd::Store<urd::sequence<urd::index<formalism::Parameter>>, urd::flat> { parameter("variable_left"), parameter("variable_right") };
 
     auto predicates = urd::Store<urd::sequence<formalism::PredicateView>> {};
     predicates.reserve(num_predicates);

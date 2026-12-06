@@ -11,6 +11,7 @@
 #include <urd/repr/values/indexed.hpp>
 #include <urd/store.hpp>
 #include <utility>
+#include <urd/repr/sequences/sequence.hpp>
 
 namespace loki::semantic::detail
 {
@@ -147,7 +148,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
     using NumericGroupKey = std::pair<formalism::NumericEffectOperator, urd::index<formalism::FunctionTerm>>;
 
     auto result = formalism::checkout<formalism::Effect<formalism::AndTag>>(this->copy_context().builder);
-    auto numeric_groups = urd::Store<urd::map<NumericGroupKey, std::vector<formalism::FunctionExpressionView>>, urd::insertion_ordered> {};
+    auto numeric_groups = urd::Store<urd::map<NumericGroupKey, urd::Store<urd::sequence<formalism::FunctionExpressionView>>>, urd::insertion_ordered> {};
 
     auto push_effect = [&](formalism::EffectView effect)
     {

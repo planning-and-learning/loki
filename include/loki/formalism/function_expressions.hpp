@@ -9,6 +9,8 @@
 #include <boost/mp11.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <variant>
 
 // Function expressions: one of the family's records, stored as it is, and read through the repository.
@@ -18,7 +20,7 @@ namespace loki::formalism
 
 /// A function expression: one of the family's records. Stored as it is, not interned.
 using FunctionExpressionVariant = urd::index_variant<FunctionExpressionTypes>;
-using FunctionExpressionList = urd::flat_vector<FunctionExpressionVariant>;
+using FunctionExpressionList = urd::Store<urd::sequence<FunctionExpressionVariant>, urd::flat>;
 /// A function expression read through the repository: the view of the record it holds.
 using FunctionExpressionView = boost::mp11::mp_apply<std::variant, boost::mp11::mp_transform<EntityView, FunctionExpressionTypes>>;
 using FunctionExpressionListView = urd::resolved_range<FunctionExpressionList, Repository>;

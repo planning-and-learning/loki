@@ -8,6 +8,8 @@
 #include "loki/formalism/declarations.hpp"
 
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 
 namespace urd
@@ -20,12 +22,12 @@ struct data<::loki::formalism::Constraint<::loki::formalism::ModalTag>>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>> index;
     ::loki::formalism::ConstraintOperator operation {};
-    urd::flat_vector<double> numbers;
+    urd::Store<urd::sequence<double>, urd::flat> numbers;
     ::loki::formalism::ConstraintList constraints;
 
     data() = default;
 
-    data(::loki::formalism::ConstraintOperator operation_, urd::flat_vector<double> numbers_, ::loki::formalism::ConstraintList constraints_) :
+    data(::loki::formalism::ConstraintOperator operation_, urd::Store<urd::sequence<double>, urd::flat> numbers_, ::loki::formalism::ConstraintList constraints_) :
         index(),
         operation(operation_),
         numbers(std::move(numbers_)),

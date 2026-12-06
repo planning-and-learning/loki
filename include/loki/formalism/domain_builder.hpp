@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -18,14 +20,14 @@ struct builder<::loki::formalism::Domain, C>
 {
     urd::key<::loki::formalism::Domain> index;
     urd::flat_string name;
-    std::vector<urd::child<::loki::formalism::Requirement, C>> requirements;
-    std::vector<urd::child<::loki::formalism::Type, C>> types;
-    std::vector<urd::child<::loki::formalism::Object, C>> constants;
-    std::vector<urd::child<::loki::formalism::Predicate, C>> predicates;
-    std::vector<urd::child<::loki::formalism::FunctionSkeleton, C>> functions;
-    std::vector<urd::child<::loki::formalism::Action, C>> actions;
-    std::vector<urd::child<::loki::formalism::DurativeAction, C>> durative_actions;
-    std::vector<urd::child<::loki::formalism::Axiom, C>> axioms;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Requirement, C>>> requirements;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> types;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Object, C>>> constants;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Predicate, C>>> predicates;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::FunctionSkeleton, C>>> functions;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Action, C>>> actions;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::DurativeAction, C>>> durative_actions;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Axiom, C>>> axioms;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     static constexpr auto fields() noexcept

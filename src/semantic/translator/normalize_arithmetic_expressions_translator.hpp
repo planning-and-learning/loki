@@ -12,6 +12,8 @@
 #include <type_traits>
 #include <urd/config.hpp>
 #include <utility>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace loki::semantic::detail
 {
@@ -41,11 +43,11 @@ private:
     formalism::FunctionExpressionView normalize_associative(formalism::MultiArithmeticOperator op, const Range& source_operands);
     void append_source_operand(formalism::MultiArithmeticOperator op,
                                formalism::FunctionExpressionView source,
-                               std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
+                               urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>>& operands,
                                std::optional<formalism::FunctionExpressionView>& first_operand);
     void append_normalized_operand(formalism::MultiArithmeticOperator op,
                                    formalism::FunctionExpressionView source,
-                                   std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
+                                   urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>>& operands,
                                    std::optional<formalism::FunctionExpressionView>& first_operand);
     [[nodiscard]] bool is_unit(formalism::MultiArithmeticOperator op, formalism::FunctionExpressionView expression) const;
 };
@@ -149,7 +151,7 @@ formalism::FunctionExpressionView NormalizeArithmeticExpressionsTranslator<Deriv
 template<typename Derived>
 void NormalizeArithmeticExpressionsTranslator<Derived>::append_source_operand(formalism::MultiArithmeticOperator op,
                                                                               formalism::FunctionExpressionView source,
-                                                                              std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
+                                                                              urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>>& operands,
                                                                               std::optional<formalism::FunctionExpressionView>& first_operand)
 {
     if (std::holds_alternative<formalism::EntityView<formalism::FunctionExpression<formalism::BinaryTag>>>(source))
@@ -180,7 +182,7 @@ template<typename Derived>
 void NormalizeArithmeticExpressionsTranslator<Derived>::append_normalized_operand(
     formalism::MultiArithmeticOperator op,
     formalism::FunctionExpressionView source,
-    std::vector<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>& operands,
+    urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>>& operands,
     std::optional<formalism::FunctionExpressionView>& first_operand)
 {
     const auto normalized = normalize_arithmetic_expression(source);

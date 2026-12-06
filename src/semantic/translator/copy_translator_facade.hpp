@@ -15,6 +15,7 @@
 #include <urd/repr/values/std_set.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 
 namespace loki::semantic::detail
 {
@@ -26,7 +27,7 @@ public:
     explicit CopyTranslatorFacade(CopyContext& context) : CopyTranslatorComponent<Derived, CopyTranslatorFacade<Derived>>(context) {}
 
     template<typename T>
-    void push_unique(std::vector<urd::child<T, formalism::Repository>>& list,
+    void push_unique(urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& list,
                      urd::Store<urd::set<formalism::EntityView<T>>>& seen,
                      formalism::EntityView<T> value);
 
@@ -41,7 +42,7 @@ public:
 
 template<typename Derived>
 template<typename T>
-void CopyTranslatorFacade<Derived>::push_unique(std::vector<urd::child<T, formalism::Repository>>& list,
+void CopyTranslatorFacade<Derived>::push_unique(urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& list,
                                                 urd::Store<urd::set<formalism::EntityView<T>>>& seen,
                                                 formalism::EntityView<T> value)
 {

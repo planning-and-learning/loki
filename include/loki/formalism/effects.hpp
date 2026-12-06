@@ -9,6 +9,8 @@
 #include <boost/mp11.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <variant>
 
 // Effects: one of the family's records, stored as it is, and read through the repository.
@@ -18,7 +20,7 @@ namespace loki::formalism
 
 /// An effect: one of the family's records. Stored as it is, not interned.
 using EffectVariant = urd::index_variant<boost::mp11::mp_transform<Effect, EffectTags>>;
-using EffectList = urd::flat_vector<EffectVariant>;
+using EffectList = urd::Store<urd::sequence<EffectVariant>, urd::flat>;
 /// An effect read through the repository: the view of the record it holds.
 using EffectView = boost::mp11::mp_apply<std::variant, boost::mp11::mp_transform<EntityView, boost::mp11::mp_transform<Effect, EffectTags>>>;
 using EffectListView = urd::resolved_range<EffectList, Repository>;

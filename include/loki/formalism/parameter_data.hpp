@@ -10,6 +10,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -24,11 +25,11 @@ struct data<::loki::formalism::Parameter>
 {
     urd::key<::loki::formalism::Parameter> index;
     urd::index<::loki::formalism::Variable> variable;
-    urd::flat_vector<urd::index<::loki::formalism::Type>> types;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types;
 
     data() = default;
 
-    data(urd::index<::loki::formalism::Variable> variable_, urd::flat_vector<urd::index<::loki::formalism::Type>> types_ = {}) :
+    data(urd::index<::loki::formalism::Variable> variable_, urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types_ = {}) :
         index(),
         variable(variable_),
         types(std::move(types_))

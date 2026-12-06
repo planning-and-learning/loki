@@ -58,12 +58,14 @@
 
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 
 namespace loki::formalism
 {
 /// The views of a list of indices of T, read through the repository.
 template<typename T>
-using EntityListView = urd::resolved_range<urd::flat_vector<urd::index<T>>, Repository>;
+using EntityListView = urd::resolved_range<urd::Store<urd::sequence<urd::index<T>>, urd::flat>, Repository>;
 }  // namespace loki::formalism
 
 #endif

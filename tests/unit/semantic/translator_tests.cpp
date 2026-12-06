@@ -29,7 +29,6 @@
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <vector>
 #include <yggdrasil/formatting/cista_formatters.hpp>
 
 namespace loki::tests
@@ -135,7 +134,7 @@ bool contains_binary_add_or_multiply(formalism::FunctionExpressionView expressio
 }
 
 /// Appends the variables the binders of a constraint (its universals and existentials) bind, in preorder.
-void collect_constraint_binders(formalism::ConstraintView constraint, std::vector<std::string>& out)
+void collect_constraint_binders(formalism::ConstraintView constraint, urd::Store<urd::sequence<std::string>>& out)
 {
     std::visit(
         [&](const auto& node)
@@ -163,7 +162,7 @@ void collect_constraint_binders(formalism::ConstraintView constraint, std::vecto
 }
 
 /// Appends the variables the universals of a condition that quantify a preference bind, in preorder.
-void collect_preference_binders(formalism::ConditionView condition, std::vector<std::string>& out)
+void collect_preference_binders(formalism::ConditionView condition, urd::Store<urd::sequence<std::string>>& out)
 {
     std::visit(
         [&](const auto& node)
@@ -690,7 +689,7 @@ TEST(LokiSemanticTranslator, UniquifiesConstraintVariablesByDefault)
 )");
     const auto binders = [](const auto& translated_domain, const auto& translated_task)
     {
-        auto names = std::vector<std::string>();
+        auto names = urd::Store<urd::sequence<std::string>>();
         collect_constraint_binders(translated_domain.constraints().value(), names);
         collect_constraint_binders(translated_task.constraints().value(), names);
         collect_preference_binders(translated_domain.actions().front().precondition().value(), names);
@@ -704,7 +703,7 @@ TEST(LokiSemanticTranslator, UniquifiesConstraintVariablesByDefault)
     const auto shared_domain = semantic::translate(parser.get_domain(), sharing);
     const auto shared_task = semantic::translate(parser.parse_task(task_source), shared_domain, sharing);
     EXPECT_EQ(binders(shared_domain.get_translated_domain(), shared_task.get_translated_task()),
-              (std::vector<std::string> { "?x", "?x", "?x", "?y", "?y" }));
+              (urd::Store<urd::sequence<std::string>> { "?x", "?x", "?x", "?y", "?y" }));
 
     // Uniquified (the default): the domain's constraints one naming scope, the task's after them, each action's
     // preferences one.
@@ -713,14 +712,14 @@ TEST(LokiSemanticTranslator, UniquifiesConstraintVariablesByDefault)
     const auto unique_domain = semantic::translate(parser.get_domain(), options);
     const auto unique_task = semantic::translate(parser.parse_task(task_source), unique_domain, options);
     EXPECT_EQ(binders(unique_domain.get_translated_domain(), unique_task.get_translated_task()),
-              (std::vector<std::string> { "?x", "?x_0", "?x_1", "?y", "?y_0" }));
+              (urd::Store<urd::sequence<std::string>> { "?x", "?x_0", "?x_1", "?y", "?y_0" }));
 
     // Idempotent: a second translation keeps the names.
     const auto again = semantic::translate(unique_domain.get_translated_domain(), options);
-    auto names = std::vector<std::string>();
+    auto names = urd::Store<urd::sequence<std::string>>();
     collect_constraint_binders(again.get_translated_domain().constraints().value(), names);
     collect_preference_binders(again.get_translated_domain().actions().front().precondition().value(), names);
-    EXPECT_EQ(names, (std::vector<std::string> { "?x", "?x_0", "?y", "?y_0" }));
+    EXPECT_EQ(names, (urd::Store<urd::sequence<std::string>> { "?x", "?x_0", "?y", "?y_0" }));
 }
 
 TEST(LokiSemanticTranslator, NormalizesArithmeticExpressionsModuloAcu)

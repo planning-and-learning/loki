@@ -19,7 +19,6 @@
 #include <urd/repr/values/std_set.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
-#include <vector>
 
 namespace loki::semantic::detail
 {
@@ -33,7 +32,7 @@ public:
     }
 
     void compile_conditional_effect_actions(formalism::EntityListView<formalism::Action> actions,
-                                            std::vector<urd::child<formalism::Action, formalism::Repository>>& result);
+                                            urd::Store<urd::sequence<urd::child<formalism::Action, formalism::Repository>>>& result);
 
     /// The conditional effects of an effect that holds a choice: those reachable through conjunctions and outcomes, each
     /// once. Their conditions read the state the action is applied in, whichever outcome is drawn.
@@ -134,7 +133,7 @@ formalism::EffectView CompileConditionalEffectsTranslator<Derived>::select_condi
 template<typename Derived>
 void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_actions(
     formalism::EntityListView<formalism::Action> actions,
-    std::vector<urd::child<formalism::Action, formalism::Repository>>& result)
+    urd::Store<urd::sequence<urd::child<formalism::Action, formalism::Repository>>>& result)
 {
     struct ConditionalEffect
     {
@@ -148,7 +147,7 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
 
     for (auto action : actions)
     {
-        auto unconditional = std::vector<formalism::EffectView> {};
+        auto unconditional = urd::Store<urd::sequence<formalism::EffectView>> {};
         auto conditional = urd::Store<urd::sequence<ConditionalEffect>> {};
 
         const auto effect_view = action.effect();

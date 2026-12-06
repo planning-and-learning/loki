@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -17,7 +19,7 @@ template<typename C>
 struct builder<::loki::formalism::Effect<::loki::formalism::AndTag>, C>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::AndTag>> index;
-    std::vector<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C>> effects;
+    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C>>> effects;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"effects", &builder::effects>> {}; }
 

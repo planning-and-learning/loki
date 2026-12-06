@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -17,7 +19,7 @@ template<typename C>
 struct builder<::loki::formalism::Condition<::loki::formalism::ExistsTag>, C>
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::ExistsTag>> index;
-    std::vector<urd::child<::loki::formalism::Parameter, C>> parameters;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
     static constexpr auto fields() noexcept

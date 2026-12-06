@@ -32,13 +32,13 @@ public:
     }
 
     void evaluate_initial_function_values(formalism::EntityListView<formalism::InitialFunctionValue> values,
-                                          std::vector<urd::child<formalism::InitialFunctionValue, formalism::Repository>>& result);
+                                          urd::Store<urd::sequence<urd::child<formalism::InitialFunctionValue, formalism::Repository>>>& result);
 };
 
 template<typename Derived>
 void EvaluateInitialFunctionValuesTranslator<Derived>::evaluate_initial_function_values(
     formalism::EntityListView<formalism::InitialFunctionValue> values,
-    std::vector<urd::child<formalism::InitialFunctionValue, formalism::Repository>>& result)
+    urd::Store<urd::sequence<urd::child<formalism::InitialFunctionValue, formalism::Repository>>>& result)
 {
     auto sources = urd::Store<urd::sequence<formalism::InitialFunctionValueView>> {};
     auto position_of = urd::Store<urd::map<formalism::FunctionTermView, std::size_t>> {};

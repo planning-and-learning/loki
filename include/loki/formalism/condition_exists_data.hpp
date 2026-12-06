@@ -11,6 +11,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -24,12 +25,12 @@ template<>
 struct data<::loki::formalism::Condition<::loki::formalism::ExistsTag>>
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::ExistsTag>> index;
-    urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
     ::loki::formalism::ConditionVariant condition;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters_, ::loki::formalism::ConditionVariant condition_) :
+    data(urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_, ::loki::formalism::ConditionVariant condition_) :
         index(),
         parameters(std::move(parameters_)),
         condition(std::move(condition_))

@@ -22,7 +22,7 @@ public:
     void increment_quantifications(formalism::EntityListView<formalism::Parameter> parameters);
 
     template<typename T>
-    void copy_list(formalism::EntityListView<T> source, std::vector<urd::child<T, formalism::Repository>>& result);
+    void copy_list(formalism::EntityListView<T> source, urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& result);
 
     urd::Store<urd::sequence<formalism::ParameterView>> copy_parameter_views(formalism::EntityListView<formalism::Parameter> source);
 
@@ -38,7 +38,7 @@ public:
     formalism::EntityView<T> copy_declaration(formalism::EntityView<T> source, Finish finish);
 
     void set_requirements(const urd::Store<urd::sequence<formalism::RequirementKind>>& kinds,
-                          std::vector<urd::child<formalism::Requirement, formalism::Repository>>& result);
+                          urd::Store<urd::sequence<urd::child<formalism::Requirement, formalism::Repository>>>& result);
 
     /// The entities without type-specific logic: their children copied through copy, a variant slot whole (so that
     /// the phase hooks on ConditionView, EffectView and FunctionExpressionView apply), the record rebuilt.
@@ -78,7 +78,7 @@ void BasicCopyTranslator<Derived>::increment_quantifications(formalism::EntityLi
 
 template<typename Derived>
 template<typename T>
-void BasicCopyTranslator<Derived>::copy_list(formalism::EntityListView<T> source, std::vector<urd::child<T, formalism::Repository>>& result)
+void BasicCopyTranslator<Derived>::copy_list(formalism::EntityListView<T> source, urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& result)
 {
     for (auto view : source)
         urd::append(result, this->self().copy(view));
@@ -125,7 +125,7 @@ void BasicCopyTranslator<Derived>::append_generated_domain_objects(urd::builder<
 
 template<typename Derived>
 void BasicCopyTranslator<Derived>::set_requirements(const urd::Store<urd::sequence<formalism::RequirementKind>>& kinds,
-                                                    std::vector<urd::child<formalism::Requirement, formalism::Repository>>& result)
+                                                    urd::Store<urd::sequence<urd::child<formalism::Requirement, formalism::Repository>>>& result)
 {
     result.clear();
     auto data = formalism::checkout<formalism::Requirement>(this->copy_context().builder);

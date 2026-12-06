@@ -10,6 +10,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -23,11 +24,11 @@ template<>
 struct data<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>> index;
-    urd::flat_vector<urd::index<::loki::formalism::EffectProbabilisticAlternative>> alternatives;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>>, urd::flat> alternatives;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<::loki::formalism::EffectProbabilisticAlternative>> alternatives_) : index(), alternatives(std::move(alternatives_)) {}
+    data(urd::Store<urd::sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>>, urd::flat> alternatives_) : index(), alternatives(std::move(alternatives_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

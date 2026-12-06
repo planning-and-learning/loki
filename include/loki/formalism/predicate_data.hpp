@@ -11,6 +11,7 @@
 #include <string>
 #include <tuple>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -25,11 +26,11 @@ struct data<::loki::formalism::Predicate>
 {
     urd::key<::loki::formalism::Predicate> index;
     urd::flat_string name;
-    urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
 
     data() = default;
 
-    data(urd::flat_string name_, urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters_ = {}) :
+    data(urd::flat_string name_, urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_ = {}) :
         index(),
         name(std::move(name_)),
         parameters(std::move(parameters_))

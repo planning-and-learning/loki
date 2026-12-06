@@ -8,6 +8,8 @@
 #include "loki/formalism/declarations.hpp"
 
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 
 namespace urd
@@ -18,12 +20,12 @@ template<>
 struct data<::loki::formalism::Constraint<::loki::formalism::ExistsTag>>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ExistsTag>> index;
-    urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters;
+    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
     ::loki::formalism::ConstraintVariant constraint;
 
     data() = default;
 
-    data(urd::flat_vector<urd::index<::loki::formalism::Parameter>> parameters_, ::loki::formalism::ConstraintVariant constraint_) :
+    data(urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_, ::loki::formalism::ConstraintVariant constraint_) :
         index(),
         parameters(std::move(parameters_)),
         constraint(std::move(constraint_))

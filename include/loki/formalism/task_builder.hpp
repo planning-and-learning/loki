@@ -8,6 +8,8 @@
 
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -19,18 +21,18 @@ struct builder<::loki::formalism::Task, C>
     urd::key<::loki::formalism::Task> index;
     urd::flat_string name;
     urd::child<::loki::formalism::Domain, C> domain;
-    std::vector<urd::child<::loki::formalism::Requirement, C>> requirements;
-    std::vector<urd::child<::loki::formalism::Type, C>> types;
-    std::vector<urd::child<::loki::formalism::Predicate, C>> predicates;
-    std::vector<urd::child<::loki::formalism::Object, C>> objects;
-    std::vector<urd::child<::loki::formalism::Literal, C>> initial_literals;
-    std::vector<urd::child<::loki::formalism::InitialFunctionValue, C>> initial_function_values;
-    std::vector<urd::child<::loki::formalism::TimedInitialLiteral, C>> timed_initial_literals;
-    std::vector<urd::child<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C>> initial_effects;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Requirement, C>>> requirements;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> types;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Predicate, C>>> predicates;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Object, C>>> objects;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Literal, C>>> initial_literals;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::InitialFunctionValue, C>>> initial_function_values;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::TimedInitialLiteral, C>>> timed_initial_literals;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C>>> initial_effects;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> goal;
     std::optional<double> goal_reward;
     std::optional<urd::child<::loki::formalism::Metric, C>> metric;
-    std::vector<urd::child<::loki::formalism::Axiom, C>> axioms;
+    urd::Store<urd::sequence<urd::child<::loki::formalism::Axiom, C>>> axioms;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     static constexpr auto fields() noexcept
