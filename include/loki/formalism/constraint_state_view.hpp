@@ -9,6 +9,7 @@
 
 #include <fmt/base.h>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/elements/view_decl.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 #include <yggdrasil/formatting/without_format_spec.hpp>
 
