@@ -207,9 +207,13 @@ using FunctionExpressionTags = boost::mp11::mp_list<NumberTag, UnaryTag, BinaryT
 using ConditionTags = boost::mp11::mp_list<LiteralTag, AndTag, OrTag, NotTag, ImplyTag, ExistsTag, ForallTag, NumericConstraintTag, TimedTag, PreferenceTag>;
 using ConstraintTags = boost::mp11::mp_list<StateTag, AndTag, OrTag, NotTag, ExistsTag, ForallTag, PreferenceTag, ModalTag>;
 using EffectTags = boost::mp11::mp_list<LiteralTag, AndTag, NumericTag, ForallTag, WhenTag, OneOfTag, ProbabilisticTag, TimedTag>;
+static_assert(boost::mp11::mp_is_set<FunctionExpressionTags>::value, "loki::FunctionExpressionTags: each tag once");
+static_assert(boost::mp11::mp_is_set<ConditionTags>::value, "loki::ConditionTags: each tag once");
+static_assert(boost::mp11::mp_is_set<ConstraintTags>::value, "loki::ConstraintTags: each tag once");
+static_assert(boost::mp11::mp_is_set<EffectTags>::value, "loki::EffectTags: each tag once");
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<FunctionExpressionTags, Tag>::value
+    requires boost::mp11::mp_set_contains<FunctionExpressionTags, Tag>::value
 struct FunctionExpression
 {
     static constexpr std::string_view name = urd::joined_name<"FunctionExpression", Tag::name>;
@@ -217,7 +221,7 @@ struct FunctionExpression
 };
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<ConditionTags, Tag>::value
+    requires boost::mp11::mp_set_contains<ConditionTags, Tag>::value
 struct Condition
 {
     static constexpr std::string_view name = urd::joined_name<"Condition", Tag::name>;
@@ -225,7 +229,7 @@ struct Condition
 };
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<EffectTags, Tag>::value
+    requires boost::mp11::mp_set_contains<EffectTags, Tag>::value
 struct Effect
 {
     static constexpr std::string_view name = urd::joined_name<"Effect", Tag::name>;
@@ -233,7 +237,7 @@ struct Effect
 };
 
 template<typename Tag>
-    requires boost::mp11::mp_contains<ConstraintTags, Tag>::value
+    requires boost::mp11::mp_set_contains<ConstraintTags, Tag>::value
 struct Constraint
 {
     static constexpr std::string_view name = urd::joined_name<"Constraint", Tag::name>;

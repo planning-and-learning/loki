@@ -94,7 +94,7 @@ struct RequirementCollector
     /// A formula over the state trajectory: beyond PDDL 3 (:trajectory-formulas) a goal description outside an operand
     /// of a PDDL 3 operator, anything else inside one, disjunction, negation, existentials and the trajectory operators.
     template<typename Tag>
-        requires boost::mp11::mp_contains<ConstraintTags, Tag>::value
+        requires boost::mp11::mp_set_contains<ConstraintTags, Tag>::value
     void visit(EntityView<Constraint<Tag>> node)
     {
         const auto operand = std::exchange(pddl3_operand, false);
