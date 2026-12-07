@@ -10,6 +10,7 @@
 #include <string_view>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/index.hpp>
+#include <urd/elements/out_of_line.hpp>
 #include <urd/tags.hpp>
 #include <yggdrasil/formalism/declarations.hpp>
 
@@ -359,5 +360,14 @@ using DomainView = EntityView<Domain>;
 using TaskView = EntityView<Task>;
 
 }
+
+/// The repository's builders, of its kinds, are written (as are their views), compared and hashed out of line, in
+/// src/formalism/formatter.cpp: a source writing or comparing a record calls them instead of compiling them for every record
+/// below it (urd/elements/out_of_line.hpp).
+template<>
+struct urd::out_of_line<loki::formalism::Repository>
+{
+    using kinds = loki::formalism::SymbolRepositoryTypes;
+};
 
 #endif

@@ -6,6 +6,7 @@
 
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/constraints.hpp"
+#include "loki/formalism/declarations_instantiations.hpp"
 #include "loki/formalism/effects.hpp"
 #include "loki/formalism/function_expressions.hpp"
 #include "loki/formalism/repository.hpp"
@@ -19,6 +20,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <urd/out_of_line_instantiations.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -517,3 +519,7 @@ Out fmt::formatter<lf::TaskView>::format(const lf::TaskView& value, fmt::format_
     os << "\n)";
     return fmt::format_to(ctx.out(), "{}", os.view());
 }
+
+// The writers of loki::formalism::Repository's builders and their views, and the comparisons and hashes of the builders
+// (urd::out_of_line: loki/formalism/declarations.hpp).
+URD_OUT_OF_LINE(loki::formalism::Repository, 51)
