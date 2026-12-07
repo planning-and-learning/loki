@@ -6,8 +6,8 @@
 
 #include "loki/formalism/task_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -52,25 +52,6 @@ struct builder<::loki::formalism::Task, C>
                            urd::field<"metric", &builder::metric>,
                            urd::field<"axioms", &builder::axioms>,
                            urd::field<"constraints", &builder::constraints>> {};
-    }
-
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&builder::name,
-                            &builder::domain,
-                            &builder::requirements,
-                            &builder::types,
-                            &builder::predicates,
-                            &builder::objects,
-                            &builder::initial_literals,
-                            &builder::initial_function_values,
-                            &builder::timed_initial_literals,
-                            &builder::initial_effects,
-                            &builder::goal,
-                            &builder::goal_reward,
-                            &builder::metric,
-                            &builder::axioms,
-                            &builder::constraints> {};
     }
 };
 

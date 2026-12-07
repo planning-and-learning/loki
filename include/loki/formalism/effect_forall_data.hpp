@@ -45,9 +45,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::ForallTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"parameters", &data::parameters>, urd::field<"effect", &data::effect>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::parameters, &data::effect> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::parameters, &data::effect> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::ForallTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::ForallTag>>(index); }

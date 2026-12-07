@@ -6,8 +6,8 @@
 
 #include "loki/formalism/condition_numeric_constraint_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -23,8 +23,6 @@ struct builder<::loki::formalism::Condition<::loki::formalism::NumericConstraint
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"comparator", &builder::comparator>, urd::field<"left", &builder::left>, urd::field<"right", &builder::right>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::comparator, &builder::left, &builder::right> {}; }
 };
 
 }

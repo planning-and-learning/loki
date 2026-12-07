@@ -85,13 +85,13 @@ DomainTranslationResult::DomainTranslationResult(formalism::DomainView original_
 {
 }
 
-formalism::DomainView DomainTranslationResult::get_original_domain() const noexcept { return m_original_domain; }
+formalism::DomainView DomainTranslationResult::original_domain() const noexcept { return m_original_domain; }
 
-formalism::DomainView DomainTranslationResult::get_translated_domain() const noexcept { return m_storage->translated(); }
+formalism::DomainView DomainTranslationResult::translated_domain() const noexcept { return m_storage->translated(); }
 
-const formalism::Repository& DomainTranslationResult::get_repository() const noexcept { return m_storage->repository; }
+const formalism::Repository& DomainTranslationResult::repository() const noexcept { return m_storage->repository; }
 
-formalism::Repository& DomainTranslationResult::get_repository() noexcept { return m_storage->repository; }
+formalism::Repository& DomainTranslationResult::repository() noexcept { return m_storage->repository; }
 
 ProblemTranslationResult::ProblemTranslationResult(formalism::TaskView original_task_,
                                                    std::shared_ptr<detail::TranslationStorage> storage_,
@@ -102,13 +102,13 @@ ProblemTranslationResult::ProblemTranslationResult(formalism::TaskView original_
 {
 }
 
-formalism::TaskView ProblemTranslationResult::get_original_task() const noexcept { return m_original_task; }
+formalism::TaskView ProblemTranslationResult::original_task() const noexcept { return m_original_task; }
 
-formalism::TaskView ProblemTranslationResult::get_translated_task() const noexcept { return m_translated_task; }
+formalism::TaskView ProblemTranslationResult::translated_task() const noexcept { return m_translated_task; }
 
-const formalism::Repository& ProblemTranslationResult::get_repository() const noexcept { return m_storage->repository; }
+const formalism::Repository& ProblemTranslationResult::repository() const noexcept { return m_storage->repository; }
 
-formalism::Repository& ProblemTranslationResult::get_repository() noexcept { return m_storage->repository; }
+formalism::Repository& ProblemTranslationResult::repository() noexcept { return m_storage->repository; }
 
 DomainTranslationResult translate(formalism::DomainView domain, const TranslatorOptions& options)
 {
@@ -137,7 +137,7 @@ DomainTranslationResult translate(formalism::DomainView domain, const Translator
 
 ProblemTranslationResult translate(formalism::TaskView task, const DomainTranslationResult& result, const TranslatorOptions& options)
 {
-    const auto expected_domain = result.get_original_domain();
+    const auto expected_domain = result.original_domain();
     const auto task_domain = task.domain();
     if (task_domain != expected_domain)
         throw MismatchedDomainError(std::string(expected_domain.name()), std::string(task_domain.name()));

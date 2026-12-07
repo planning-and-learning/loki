@@ -28,7 +28,11 @@ struct data<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>>, urd::flat> alternatives_) : index(), alternatives(std::move(alternatives_)) {}
+    data(urd::Store<urd::sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>>, urd::flat> alternatives_) :
+        index(),
+        alternatives(std::move(alternatives_))
+    {
+    }
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -38,9 +42,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"alternatives", &data::alternatives>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::alternatives> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::alternatives> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>(index); }

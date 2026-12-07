@@ -14,13 +14,13 @@
 #include <loki/semantic/translator.hpp>
 #include <string>
 #include <type_traits>
+#include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
+#include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <variant>
 #include <yggdrasil/formatting/cista_formatters.hpp>
-#include <urd/repr/maps/std_map.hpp>
-#include <urd/repr/values/std_set.hpp>
 
 namespace loki::tests
 {
@@ -29,7 +29,7 @@ TEST(LokiSemanticParser, AllowsDuplicateActionNamesAndInternsIdenticalBodies)
 {
     auto parser = semantic::Parser(fixture_path("duplicate_action_name"));
 
-    EXPECT_EQ(parser.get_domain().actions().size(), 2);
+    EXPECT_EQ(parser.domain().actions().size(), 2);
 }
 
 TEST(LokiSemanticParser, LowercasesSourceBeforeParsing)
@@ -38,9 +38,9 @@ TEST(LokiSemanticParser, LowercasesSourceBeforeParsing)
     options.add_action_costs = false;
     auto parser = semantic::Parser(ygg::common::read_file(fixture_path("mixed_case")), options);
 
-    EXPECT_EQ(parser.get_domain().name(), "mixed-domain");
-    ASSERT_EQ(parser.get_domain().predicates().size(), 1);
-    EXPECT_EQ(parser.get_domain().predicates()[0].name(), "ready");
+    EXPECT_EQ(parser.domain().name(), "mixed-domain");
+    ASSERT_EQ(parser.domain().predicates().size(), 1);
+    EXPECT_EQ(parser.domain().predicates()[0].name(), "ready");
 
     const auto task = parser.parse_task(ygg::common::read_file(fixture_path("mixed_case", "task.pddl")));
     EXPECT_EQ(task.name(), "mixed-task");
@@ -57,7 +57,7 @@ TEST(LokiSemanticParser, ReturnedRequirementsAreDeclaredVerbatim)
     // Permissive mode neither validates nor rewrites requirements: the domain
     // declares :adl, so :adl is what comes back.
     auto kinds = urd::Store<urd::set<formalism::RequirementKind>, urd::sorted> {};
-    for (const auto requirement : parser.get_domain().requirements())
+    for (const auto requirement : parser.domain().requirements())
         kinds.insert(requirement.kind());
 
     const auto expected = urd::Store<urd::set<formalism::RequirementKind>, urd::sorted> { formalism::RequirementKind::Adl };
@@ -73,7 +73,7 @@ TEST(LokiSemanticParser, StrictModeAllowsForwardTypeReferences)
 
     auto saw_child = false;
     auto saw_parent = false;
-    for (const auto type : parser.get_domain().types())
+    for (const auto type : parser.domain().types())
     {
         if (type.name() == "child")
         {
@@ -107,7 +107,7 @@ TEST(LokiSemanticParser, PreservesComplementaryLiteralsInConjunctions)
     auto options = semantic::ParserOptions {};
     options.add_action_costs = false;
     auto parser = semantic::Parser(fixture_path("complementary_literals"), options);
-    const auto action = parser.get_domain().actions()[0];
+    const auto action = parser.domain().actions()[0];
     ASSERT_TRUE(action.precondition().has_value());
     auto conjuncts = std::size_t { 0 };
     std::visit(
@@ -138,7 +138,7 @@ TEST(LokiSemanticParser, NormalizesMultiExpressionArityAndSortsOperandsWithoutDe
     auto options = semantic::ParserOptions {};
     options.add_action_costs = false;
     const auto parser = semantic::Parser(std::string(source), options);
-    const auto text = fmt::format("{}", parser.get_domain());
+    const auto text = fmt::format("{}", parser.domain());
 
     EXPECT_NE(text.find("(assign (empty-add) 0)"), std::string::npos);
     EXPECT_NE(text.find("(assign (empty-mul) 1)"), std::string::npos);
@@ -151,15 +151,15 @@ TEST(LokiSemanticParser, ParsesAndTranslatesDistinctTasksAfterOneDomain)
 {
     semantic::Parser parser(fixture_path("many_tasks"));
 
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     const auto translation = semantic::translate(domain);
 
     const auto first_task = parser.parse_task(fixture_path("many_tasks", "task.pddl"));
     const auto first_translated_result = semantic::translate(first_task, translation);
-    const auto first_translated = first_translated_result.get_translated_task();
+    const auto first_translated = first_translated_result.translated_task();
     const auto second_task = parser.parse_task(fixture_path("many_tasks", "task2.pddl"));
     const auto second_translated_result = semantic::translate(second_task, translation);
-    const auto second_translated = second_translated_result.get_translated_task();
+    const auto second_translated = second_translated_result.translated_task();
 
     auto has_object = [](formalism::TaskView task, const std::string& name)
     {
@@ -169,10 +169,10 @@ TEST(LokiSemanticParser, ParsesAndTranslatesDistinctTasksAfterOneDomain)
         return false;
     };
 
-    EXPECT_NE(first_translated.context().layer(), translation.get_translated_domain().context().layer());
-    EXPECT_NE(second_translated.context().layer(), translation.get_translated_domain().context().layer());
-    EXPECT_TRUE(first_translated.domain().context().contains(translation.get_translated_domain()));
-    EXPECT_TRUE(second_translated.domain().context().contains(translation.get_translated_domain()));
+    EXPECT_NE(first_translated.context().layer(), translation.translated_domain().context().layer());
+    EXPECT_NE(second_translated.context().layer(), translation.translated_domain().context().layer());
+    EXPECT_TRUE(first_translated.domain().context().contains(translation.translated_domain()));
+    EXPECT_TRUE(second_translated.domain().context().contains(translation.translated_domain()));
     EXPECT_TRUE(has_object(first_translated, "a"));
     EXPECT_TRUE(has_object(second_translated, "b"));
     EXPECT_NE(&first_translated.context(), &second_translated.context());
@@ -207,7 +207,7 @@ TEST(LokiSemanticParser, FlattensTypedGroupsAndInterleavedDeclarations)
   (:derived (r ?x - parent) (and))))");
     const auto options = semantic::ParserOptions { .strict = true, .add_action_costs = false };
     auto parser = semantic::Parser(source, options);
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     ASSERT_EQ(domain.actions().size(), 2);
     ASSERT_EQ(domain.axioms().size(), 2);
     const auto object_types = [](const auto& objects)
@@ -218,7 +218,10 @@ TEST(LokiSemanticParser, FlattensTypedGroupsAndInterleavedDeclarations)
                 result[std::string(object.name())].insert(std::string(type.name()));
         return result;
     };
-    const auto expected_constants = urd::Store<urd::map<std::string, urd::Store<urd::set<std::string>, urd::sorted>>, urd::sorted> { { "one", { "child" } }, { "two", { "child" } }, { "loose", { "object" } } };
+    const auto expected_constants =
+        urd::Store<urd::map<std::string, urd::Store<urd::set<std::string>, urd::sorted>>, urd::sorted> { { "one", { "child" } },
+                                                                                                         { "two", { "child" } },
+                                                                                                         { "loose", { "object" } } };
     EXPECT_EQ(object_types(domain.constants()), expected_constants);
     auto type_bases = urd::Store<urd::map<std::string, std::string>> {};
     for (const auto type : domain.types())
@@ -257,7 +260,9 @@ TEST(LokiSemanticParser, FlattensTypedGroupsAndInterleavedDeclarations)
     EXPECT_TRUE(found_grouped_axiom);
     const auto task = parser.parse_task(std::string("(define (problem grouped-task) (:domain grouped) "
                                                     "(:objects a b - child tail) (:init) (:goal (q a b)))"));
-    const auto expected_objects = urd::Store<urd::map<std::string, urd::Store<urd::set<std::string>, urd::sorted>>, urd::sorted> { { "a", { "child" } }, { "b", { "child" } }, { "tail", { "object" } } };
+    const auto expected_objects = urd::Store<urd::map<std::string, urd::Store<urd::set<std::string>, urd::sorted>>, urd::sorted> { { "a", { "child" } },
+                                                                                                                                   { "b", { "child" } },
+                                                                                                                                   { "tail", { "object" } } };
     EXPECT_EQ(object_types(task.objects()), expected_objects);
 }
 
@@ -311,10 +316,10 @@ urd::Store<urd::map<std::string, double>, urd::sorted> evaluated_initial_values(
   (:action go :parameters () :precondition (>= (fuel) 1) :effect (and (p) (decrease (fuel) 1)))))"),
                             semantic::ParserOptions { .add_action_costs = false });
     const auto task = parser.parse_task("(define (problem t) (:domain d) (:init " + init + ") (:goal (p)))");
-    const auto translation = semantic::translate(parser.get_domain());
+    const auto translation = semantic::translate(parser.domain());
     const auto task_translation = semantic::translate(task, translation);
     auto values = urd::Store<urd::map<std::string, double>, urd::sorted>();
-    for (const auto value : task_translation.get_translated_task().initial_function_values())
+    for (const auto value : task_translation.translated_task().initial_function_values())
     {
         const auto expression = value.value();
         const auto* number = std::get_if<formalism::EntityView<formalism::FunctionExpression<formalism::NumberTag>>>(&expression);

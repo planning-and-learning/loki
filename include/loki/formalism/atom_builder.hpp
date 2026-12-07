@@ -6,8 +6,8 @@
 
 #include "loki/formalism/atom_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -23,8 +23,6 @@ struct builder<::loki::formalism::Atom, C>
     urd::Store<urd::sequence<std::variant<urd::child<::loki::formalism::Variable, C>, urd::child<::loki::formalism::Object, C>>>> terms;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"terms", &builder::terms>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::predicate, &builder::terms> {}; }
 };
 
 }

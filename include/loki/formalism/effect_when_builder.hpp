@@ -6,8 +6,8 @@
 
 #include "loki/formalism/effect_when_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -21,8 +21,6 @@ struct builder<::loki::formalism::Effect<::loki::formalism::WhenTag>, C>
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"condition", &builder::condition>, urd::field<"effect", &builder::effect>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::condition, &builder::effect> {}; }
 };
 
 }

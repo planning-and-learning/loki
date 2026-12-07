@@ -8,10 +8,10 @@
 
 #include <optional>
 #include <urd/repr/maps/ordered_map.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/indexed.hpp>
 #include <urd/store.hpp>
 #include <utility>
-#include <urd/repr/sequences/sequence.hpp>
 
 namespace loki::semantic::detail
 {

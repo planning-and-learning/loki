@@ -6,8 +6,8 @@
 
 #include "loki/formalism/effect_probabilistic_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -22,8 +22,6 @@ struct builder<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C
     urd::Store<urd::sequence<urd::child<::loki::formalism::EffectProbabilisticAlternative, C>>> alternatives;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"alternatives", &builder::alternatives>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::alternatives> {}; }
 };
 
 }

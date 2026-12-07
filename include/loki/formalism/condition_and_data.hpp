@@ -38,9 +38,7 @@ struct data<::loki::formalism::Condition<::loki::formalism::AndTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"conditions", &data::conditions>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::conditions> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::conditions> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Condition<::loki::formalism::AndTag>> key() const noexcept
     { return urd::key<::loki::formalism::Condition<::loki::formalism::AndTag>>(index); }

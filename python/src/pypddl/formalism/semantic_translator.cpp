@@ -32,14 +32,14 @@ void bind_semantic_translator(nb::module_& m)
                 "Give every binder of the constraints and of actions' preferences a variable of its own.");
 
     nb::class_<semantic::DomainTranslationResult>(m, "DomainTranslationResult", "Owns the original and translated domain views produced by translate_domain.")
-        .def_prop_ro("original_domain", &semantic::DomainTranslationResult::get_original_domain)
-        .def_prop_ro("translated_domain", &semantic::DomainTranslationResult::get_translated_domain)
-        .def("repository", nb::overload_cast<>(&semantic::DomainTranslationResult::get_repository), nb::rv_policy::reference_internal);
+        .def_prop_ro("original_domain", &semantic::DomainTranslationResult::original_domain)
+        .def_prop_ro("translated_domain", &semantic::DomainTranslationResult::translated_domain)
+        .def("repository", nb::overload_cast<>(&semantic::DomainTranslationResult::repository), nb::rv_policy::reference_internal);
 
     nb::class_<semantic::ProblemTranslationResult>(m, "ProblemTranslationResult", "Owns the original and translated task views produced by translate_task.")
-        .def_prop_ro("original_task", &semantic::ProblemTranslationResult::get_original_task)
-        .def_prop_ro("translated_task", &semantic::ProblemTranslationResult::get_translated_task)
-        .def("repository", nb::overload_cast<>(&semantic::ProblemTranslationResult::get_repository), nb::rv_policy::reference_internal);
+        .def_prop_ro("original_task", &semantic::ProblemTranslationResult::original_task)
+        .def_prop_ro("translated_task", &semantic::ProblemTranslationResult::translated_task)
+        .def("repository", nb::overload_cast<>(&semantic::ProblemTranslationResult::repository), nb::rv_policy::reference_internal);
 
     m.def(
         "translate_domain",

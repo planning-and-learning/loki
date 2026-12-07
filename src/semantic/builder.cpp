@@ -140,7 +140,7 @@ formalism::TaskView AstBuilder::build_task(const ast::Task& task)
         for (const auto& node : task.requirements)
         {
             const auto kind = requirement_kind(node, m_diagnostics);
-            for (const auto domain_requirement : m_domain_context.get_domain().requirements())
+            for (const auto domain_requirement : m_domain_context.domain().requirements())
                 if (domain_requirement.kind() == kind)
                     m_diagnostics.throw_at(node.name, RedundantRequirementError(node.name.text));
         }
@@ -181,7 +181,7 @@ formalism::TaskView AstBuilder::build_task(const ast::Task& task)
 
     auto data = formalism::checkout<formalism::Task>(m_builder);
     data->name = urd::flat_string(task.name.text);
-    data->domain = m_domain_context.get_domain().index();
+    data->domain = m_domain_context.domain().index();
     urd::assign(data->requirements, requirements);
     urd::assign(data->types, types);
     urd::assign(data->predicates, predicates);

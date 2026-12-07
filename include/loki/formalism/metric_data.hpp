@@ -40,9 +40,7 @@ struct data<::loki::formalism::Metric>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"optimization_direction", &data::optimization_direction>, urd::field<"expression", &data::expression>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::optimization_direction, &data::expression> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::optimization_direction, &data::expression> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Metric> key() const noexcept { return urd::key<::loki::formalism::Metric>(index); }
 };

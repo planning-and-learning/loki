@@ -6,8 +6,8 @@
 
 #include "loki/formalism/constraint_exists_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -24,8 +24,6 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::ExistsTag>, C>
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"constraint", &builder::constraint>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::parameters, &builder::constraint> {}; }
 };
 
 }

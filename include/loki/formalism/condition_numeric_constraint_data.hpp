@@ -47,9 +47,7 @@ struct data<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"comparator", &data::comparator>, urd::field<"left", &data::left>, urd::field<"right", &data::right>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::comparator, &data::left, &data::right> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::comparator, &data::left, &data::right> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>> key() const noexcept
     { return urd::key<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>>(index); }

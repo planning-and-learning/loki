@@ -26,10 +26,10 @@ class DomainTranslationResult
 public:
     DomainTranslationResult(formalism::DomainView original_domain_, std::shared_ptr<detail::TranslationStorage> storage_);
 
-    [[nodiscard]] formalism::DomainView get_original_domain() const noexcept;
-    [[nodiscard]] formalism::DomainView get_translated_domain() const noexcept;
-    [[nodiscard]] const formalism::Repository& get_repository() const noexcept;
-    formalism::Repository& get_repository() noexcept;
+    [[nodiscard]] formalism::DomainView original_domain() const noexcept;
+    [[nodiscard]] formalism::DomainView translated_domain() const noexcept;
+    [[nodiscard]] const formalism::Repository& repository() const noexcept;
+    formalism::Repository& repository() noexcept;
 
 private:
     friend class ProblemTranslationResult;
@@ -44,10 +44,10 @@ class ProblemTranslationResult
 public:
     ProblemTranslationResult(formalism::TaskView original_task_, std::shared_ptr<detail::TranslationStorage> storage_, formalism::TaskView translated_task_);
 
-    [[nodiscard]] formalism::TaskView get_original_task() const noexcept;
-    [[nodiscard]] formalism::TaskView get_translated_task() const noexcept;
-    [[nodiscard]] const formalism::Repository& get_repository() const noexcept;
-    formalism::Repository& get_repository() noexcept;
+    [[nodiscard]] formalism::TaskView original_task() const noexcept;
+    [[nodiscard]] formalism::TaskView translated_task() const noexcept;
+    [[nodiscard]] const formalism::Repository& repository() const noexcept;
+    formalism::Repository& repository() noexcept;
 
 private:
     formalism::TaskView m_original_task;

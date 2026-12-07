@@ -17,7 +17,7 @@ TEST(LokiPublicFacade, ExposesParserAndTranslator)
 {
     auto parser = loki::semantic::Parser(fixture_path("facade"), loki::semantic::ParserOptions { .strict = false, .add_action_costs = false });
 
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
 
     const auto task = parser.parse_task(fixture_path("facade", "task.pddl"));
 
@@ -37,16 +37,16 @@ TEST(LokiPublicFacade, ExposesParserAndTranslator)
     EXPECT_TRUE(task.goal().has_value());
     EXPECT_FALSE(task.metric().has_value());
 
-    EXPECT_EQ(domain_translation.get_original_domain().name(), domain.name());
-    EXPECT_EQ(task_translation.get_original_task().name(), task.name());
-    EXPECT_EQ(task_translation.get_translated_task().domain().name(), domain_translation.get_translated_domain().name());
+    EXPECT_EQ(domain_translation.original_domain().name(), domain.name());
+    EXPECT_EQ(task_translation.original_task().name(), task.name());
+    EXPECT_EQ(task_translation.translated_task().domain().name(), domain_translation.translated_domain().name());
 }
 
 TEST(LokiPublicFacade, ViewConvenienceMethodsCoverTypedSymbolsAndLiterals)
 {
     auto parser = loki::semantic::Parser(fixture_path("typed_facade"));
 
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     const auto task = parser.parse_task(fixture_path("typed_facade", "task.pddl"));
 
     ASSERT_GE(domain.types().size(), 2);
@@ -87,7 +87,7 @@ TEST(LokiPublicFacade, ViewConvenienceMethodsCoverNumericEffectsAndMetrics)
 {
     auto parser = loki::semantic::Parser(fixture_path("numeric_facade"));
 
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     const auto task = parser.parse_task(fixture_path("numeric_facade", "task.pddl"));
 
     ASSERT_EQ(domain.functions().size(), 1);
@@ -159,7 +159,7 @@ TEST(LokiPublicFacade, FormatsSemanticDomainAndTaskAsReparseablePddl)
 {
     auto parser = loki::semantic::Parser(fixture_path("facade_format"));
 
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     const auto task = parser.parse_task(fixture_path("facade_format", "task.pddl"));
 
     const auto domain_text = fmt::format("{}", domain);
@@ -167,7 +167,7 @@ TEST(LokiPublicFacade, FormatsSemanticDomainAndTaskAsReparseablePddl)
 
     auto reparsed = loki::semantic::Parser(domain_text);
 
-    const auto reparsed_domain = reparsed.get_domain();
+    const auto reparsed_domain = reparsed.domain();
     const auto reparsed_task = reparsed.parse_task(task_text);
 
     EXPECT_EQ(reparsed_domain.name(), domain.name());
@@ -179,11 +179,11 @@ TEST(LokiPublicFacade, FormatsAlternativeEffectsAsReparseablePddl)
 {
     auto parser = loki::semantic::Parser(fixture_path("alternative_effects"), loki::semantic::ParserOptions { .strict = false, .add_action_costs = false });
 
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     const auto domain_text = fmt::format("{}", domain);
 
     auto reparsed = loki::semantic::Parser(domain_text, loki::semantic::ParserOptions { .strict = false, .add_action_costs = false });
-    const auto reparsed_domain = reparsed.get_domain();
+    const auto reparsed_domain = reparsed.domain();
 
     EXPECT_EQ(reparsed_domain.name(), domain.name());
     ASSERT_EQ(reparsed_domain.actions().size(), 2);
@@ -209,7 +209,7 @@ TEST(LokiPublicFacade, FormatsTypedNumericTaskSectionsAsReparseablePddl)
 {
     auto parser = loki::semantic::Parser(fixture_path("facade_format_numeric"), loki::semantic::ParserOptions { .strict = false, .add_action_costs = false });
 
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     const auto task = parser.parse_task(fixture_path("facade_format_numeric", "task.pddl"));
 
     const auto domain_text = fmt::format("{}", domain);
@@ -226,7 +226,7 @@ TEST(LokiPublicFacade, FormatsTypedNumericTaskSectionsAsReparseablePddl)
     EXPECT_NE(task_text.find("(:metric minimize (cost package))"), std::string::npos);
 
     auto reparsed = loki::semantic::Parser(domain_text, loki::semantic::ParserOptions { .strict = false, .add_action_costs = false });
-    const auto reparsed_domain = reparsed.get_domain();
+    const auto reparsed_domain = reparsed.domain();
     const auto reparsed_task = reparsed.parse_task(task_text);
 
     EXPECT_EQ(reparsed_domain.name(), domain.name());

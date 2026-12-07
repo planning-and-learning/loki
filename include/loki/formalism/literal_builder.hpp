@@ -6,8 +6,8 @@
 
 #include "loki/formalism/literal_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -18,11 +18,9 @@ struct builder<::loki::formalism::Literal, C>
 {
     urd::key<::loki::formalism::Literal> index;
     urd::child<::loki::formalism::Atom, C> atom;
-    bool polarity = true;
+    bool polarity {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"atom", &builder::atom>, urd::field<"polarity", &builder::polarity>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::atom, &builder::polarity> {}; }
 };
 
 }

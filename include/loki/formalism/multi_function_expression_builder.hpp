@@ -6,8 +6,8 @@
 
 #include "loki/formalism/multi_function_expression_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -23,8 +23,6 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag
     urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, C>>> args;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"args", &builder::args>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::operation, &builder::args> {}; }
 };
 
 }

@@ -31,13 +31,17 @@ public:
     /// Every entity below an action, an axiom, a goal or a constraint: its children renamed in a scope of its own, so that
     /// the parameters of a binder (its first children) bind their variables for its other children only.
     template<typename T>
-    formalism::EntityView<T> rename_variables(formalism::EntityView<T> source) { return rename_children(source); }
+    formalism::EntityView<T> rename_variables(formalism::EntityView<T> source)
+    { return rename_children(source); }
+
     /// A universal condition: its binders uniquified where it quantifies a preference (uniquify_constraint_variables), as a
     /// constraint's are; renamed as any other otherwise.
-    formalism::EntityView<formalism::Condition<formalism::ForallTag>> rename_variables(formalism::EntityView<formalism::Condition<formalism::ForallTag>> source);
+    formalism::EntityView<formalism::Condition<formalism::ForallTag>>
+    rename_variables(formalism::EntityView<formalism::Condition<formalism::ForallTag>> source);
     /// A preference of a condition: the binders of its condition are not uniquified (they become the body of a generated
     /// axiom). A state formula of a constraint's are: its existentials become the constraint's own.
-    formalism::EntityView<formalism::Condition<formalism::PreferenceTag>> rename_variables(formalism::EntityView<formalism::Condition<formalism::PreferenceTag>> source);
+    formalism::EntityView<formalism::Condition<formalism::PreferenceTag>>
+    rename_variables(formalism::EntityView<formalism::Condition<formalism::PreferenceTag>> source);
     template<typename... Vs>
     std::variant<Vs...> rename_variables(const std::variant<Vs...>& source);
     /// A bound variable is renamed to its binding's target, a free one copied.

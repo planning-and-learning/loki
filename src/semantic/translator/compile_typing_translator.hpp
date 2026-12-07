@@ -43,8 +43,7 @@ public:
     /// A durative action's condition with the type conditions of its parameters added to its at start condition.
     std::optional<formalism::ConditionView> prepend_start_type_conditions(std::optional<formalism::ConditionView> condition,
                                                                           formalism::EntityListView<formalism::Parameter> parameters);
-    void add_type_literals_for_object(urd::Store<urd::sequence<urd::child<formalism::Literal, formalism::Repository>>>& literals,
-                                      formalism::ObjectView object);
+    void add_type_literals_for_object(urd::Store<urd::sequence<urd::child<formalism::Literal, formalism::Repository>>>& literals, formalism::ObjectView object);
     void initialize_type_literals(urd::builder<formalism::Task, formalism::Repository>& data, formalism::TaskView task);
 };
 
@@ -85,9 +84,8 @@ void CompileTypingTranslator<Derived>::copy_type_hierarchy(formalism::EntityList
 }
 
 template<typename Derived>
-void CompileTypingTranslator<Derived>::copy_parameters_without_types(
-    formalism::EntityListView<formalism::Parameter> parameters,
-    urd::Store<urd::sequence<urd::child<formalism::Parameter, formalism::Repository>>>& result)
+void CompileTypingTranslator<Derived>::copy_parameters_without_types(formalism::EntityListView<formalism::Parameter> parameters,
+                                                                     urd::Store<urd::sequence<urd::child<formalism::Parameter, formalism::Repository>>>& result)
 {
     for (auto parameter : parameters)
     {
@@ -360,9 +358,8 @@ void CompileTypingTranslator<Derived>::compile_typing_to_domain(urd::builder<for
 }
 
 template<typename Derived>
-void CompileTypingTranslator<Derived>::add_type_literals_for_object(
-    urd::Store<urd::sequence<urd::child<formalism::Literal, formalism::Repository>>>& literals,
-    formalism::ObjectView object)
+void CompileTypingTranslator<Derived>::add_type_literals_for_object(urd::Store<urd::sequence<urd::child<formalism::Literal, formalism::Repository>>>& literals,
+                                                                    formalism::ObjectView object)
 {
     const auto copied_object = this->self().copy(object);
     auto add_literal = [&](auto&& self, formalism::TypeView type) -> void

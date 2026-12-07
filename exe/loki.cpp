@@ -54,10 +54,10 @@ static int run(const argparse::ArgumentParser& program)
     translator_options.uniquify_constraint_variables = program.get<bool>("--uniquify-constraint-variables");
 
     auto parser = loki::semantic::Parser(domain_filepath, parser_options);
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
 
     const auto domain_translation_result = loki::semantic::translate(domain, translator_options);
-    const auto translated_domain_text = fmt::format("{}", domain_translation_result.get_translated_domain());
+    const auto translated_domain_text = fmt::format("{}", domain_translation_result.translated_domain());
     if (verbose)
         std::cout << translated_domain_text << '\n';
 
@@ -69,7 +69,7 @@ static int run(const argparse::ArgumentParser& program)
         auto task = parser.parse_task(problem_filepath);
 
         const auto translated_task_result = loki::semantic::translate(task, domain_translation_result, translator_options);
-        const auto translated_task_text = fmt::format("{}", translated_task_result.get_translated_task());
+        const auto translated_task_text = fmt::format("{}", translated_task_result.translated_task());
         if (verbose)
             std::cout << translated_task_text << '\n';
 

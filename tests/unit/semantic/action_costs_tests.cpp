@@ -58,7 +58,7 @@ TEST(LokiSemanticActionCosts, AddActionCostsOptionInjectsUnitCosts)
     options.add_action_costs = true;
     auto parser = semantic::Parser(fixture_path("unit_cost_injection"), options);
 
-    const auto domain_text = fmt::format("{}", parser.get_domain());
+    const auto domain_text = fmt::format("{}", parser.domain());
     EXPECT_NE(domain_text.find(":action-costs"), std::string::npos);
     EXPECT_NE(domain_text.find("(total-cost)"), std::string::npos);
     EXPECT_NE(domain_text.find("(increase (total-cost) 1)"), std::string::npos);
@@ -76,7 +76,7 @@ TEST(LokiSemanticActionCosts, AddActionCostsOptionSkipsActionsAlreadyWritingTota
     options.add_action_costs = true;
     auto parser = semantic::Parser(fixture_path("mixed_costs"), options);
 
-    const auto domain_text = fmt::format("{}", parser.get_domain());
+    const auto domain_text = fmt::format("{}", parser.domain());
     const auto count = [&](const std::string& needle)
     {
         auto occurrences = 0;
@@ -112,8 +112,8 @@ TEST(LokiSemanticActionCosts, NumericFluentsTaskWithoutMetricKeepsMetricAbsent)
             options.strict = strict;
             options.add_action_costs = add_action_costs;
             auto parser = semantic::Parser(fixture_path("numeric_fluents"), options);
-            EXPECT_FALSE(has_function_named(parser.get_domain(), "total-cost"));
-            EXPECT_FALSE(has_requirement_kind(parser.get_domain(), formalism::RequirementKind::ActionCosts));
+            EXPECT_FALSE(has_function_named(parser.domain(), "total-cost"));
+            EXPECT_FALSE(has_requirement_kind(parser.domain(), formalism::RequirementKind::ActionCosts));
             const auto parsed_task = parser.parse_task(fixture_path("numeric_fluents", "task.pddl"));
             EXPECT_FALSE(parsed_task.metric().has_value());
             ASSERT_EQ(parsed_task.initial_function_values().size(), 1);

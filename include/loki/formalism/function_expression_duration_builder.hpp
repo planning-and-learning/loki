@@ -6,8 +6,8 @@
 
 #include "loki/formalism/function_expression_duration_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -19,8 +19,6 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::Duration
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag>> index;
 
     static constexpr auto fields() noexcept { return urd::Fields<> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
 };
 
 }

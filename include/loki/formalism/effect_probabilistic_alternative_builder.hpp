@@ -6,8 +6,8 @@
 
 #include "loki/formalism/effect_probabilistic_alternative_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -17,12 +17,10 @@ template<typename C>
 struct builder<::loki::formalism::EffectProbabilisticAlternative, C>
 {
     urd::key<::loki::formalism::EffectProbabilisticAlternative> index;
-    double probability = 0.0;
+    double probability {};
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"probability", &builder::probability>, urd::field<"effect", &builder::effect>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::probability, &builder::effect> {}; }
 };
 
 }

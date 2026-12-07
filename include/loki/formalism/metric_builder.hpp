@@ -6,8 +6,8 @@
 
 #include "loki/formalism/metric_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -17,13 +17,11 @@ template<typename C>
 struct builder<::loki::formalism::Metric, C>
 {
     urd::key<::loki::formalism::Metric> index;
-    ::loki::formalism::OptimizationDirection optimization_direction = ::loki::formalism::OptimizationDirection::Minimize;
+    ::loki::formalism::OptimizationDirection optimization_direction {};
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> expression;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"optimization_direction", &builder::optimization_direction>, urd::field<"expression", &builder::expression>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::optimization_direction, &builder::expression> {}; }
 };
 
 }

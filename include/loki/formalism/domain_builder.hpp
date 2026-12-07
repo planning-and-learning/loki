@@ -6,8 +6,8 @@
 
 #include "loki/formalism/domain_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -42,20 +42,6 @@ struct builder<::loki::formalism::Domain, C>
                            urd::field<"durative_actions", &builder::durative_actions>,
                            urd::field<"axioms", &builder::axioms>,
                            urd::field<"constraints", &builder::constraints>> {};
-    }
-
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&builder::name,
-                            &builder::requirements,
-                            &builder::types,
-                            &builder::constants,
-                            &builder::predicates,
-                            &builder::functions,
-                            &builder::actions,
-                            &builder::durative_actions,
-                            &builder::axioms,
-                            &builder::constraints> {};
     }
 };
 

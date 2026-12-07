@@ -6,8 +6,8 @@
 
 #include "loki/formalism/function_expression_number_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -17,11 +17,9 @@ template<typename C>
 struct builder<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>, C>
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>> index;
-    double value = 0.0;
+    double value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::value> {}; }
 };
 
 }

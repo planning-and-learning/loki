@@ -12,10 +12,10 @@
 #include <limits>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/maps/unordered_flat_map.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/std_set.hpp>
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
-#include <urd/repr/sequences/sequence.hpp>
 
 namespace loki::semantic::detail
 {

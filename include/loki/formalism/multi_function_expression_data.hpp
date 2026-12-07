@@ -44,9 +44,7 @@ struct data<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operation", &data::operation>, urd::field<"args", &data::args>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operation, &data::args> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operation, &data::args> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag>> key() const noexcept
     { return urd::key<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag>>(index); }

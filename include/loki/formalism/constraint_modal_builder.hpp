@@ -6,8 +6,8 @@
 
 #include "loki/formalism/constraint_modal_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -28,8 +28,6 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::ModalTag>, C>
         return urd::
             Fields<urd::field<"operation", &builder::operation>, urd::field<"numbers", &builder::numbers>, urd::field<"constraints", &builder::constraints>> {};
     }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::operation, &builder::numbers, &builder::constraints> {}; }
 };
 
 }

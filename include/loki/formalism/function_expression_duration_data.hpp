@@ -28,9 +28,7 @@ struct data<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag
 
     static constexpr auto fields() noexcept { return urd::Fields<> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag>> key() const noexcept
     { return urd::key<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag>>(index); }

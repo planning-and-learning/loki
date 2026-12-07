@@ -181,10 +181,10 @@ formalism::ConditionView
 RemoveUniversalQuantifiersTranslator<Derived>::remove_universal_quantifiers_node(formalism::EntityView<formalism::Condition<Tag>> source)
 {
     auto scratch = this->copy_context().builder.template scratch<formalism::Condition<Tag>>();
-    auto& data = urd::map_variant_children<formalism::Condition<Tag>>(
-        source,
-        *scratch,
-        [&](formalism::ConditionView condition) { return this->self().remove_universal_quantifiers(condition); });
+    auto& data = urd::map_variant_children<formalism::Condition<Tag>>(source,
+                                                                      *scratch,
+                                                                      [&](formalism::ConditionView condition)
+                                                                      { return this->self().remove_universal_quantifiers(condition); });
     return formalism::ConditionView(this->copy_context().storage->repository.insert(data).first);
 }
 

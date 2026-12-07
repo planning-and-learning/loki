@@ -47,9 +47,7 @@ struct data<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &data::operation>, urd::field<"left", &data::left>, urd::field<"right", &data::right>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operation, &data::left, &data::right> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operation, &data::left, &data::right> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>> key() const noexcept
     { return urd::key<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>>(index); }

@@ -45,14 +45,14 @@ struct DomainContext
     explicit DomainContext(std::shared_ptr<detail::TranslationStorage> storage);
 
     std::shared_ptr<detail::TranslationStorage> storage;
-    std::optional<formalism::DomainView> domain;
+    std::optional<formalism::DomainView> parsed_domain;
     std::string domain_name;
 
     /// The domain built from the domain file; a problem is built only after it (asserted in Debug).
-    [[nodiscard]] formalism::DomainView get_domain() const noexcept
+    [[nodiscard]] formalism::DomainView domain() const noexcept
     {
-        URD_ASSUME(domain.has_value());
-        return *domain;
+        URD_ASSUME(parsed_domain.has_value());
+        return *parsed_domain;
     }
 
     formalism::TypeView object_type;
@@ -131,7 +131,7 @@ formalism::TypeView intern_type(DomainContext& domain_context,
                                 const std::string& name,
                                 const urd::Store<urd::sequence<formalism::TypeView>>& bases);
 
-// Repopulates the symbol tables from domain_context.domain after canonicalization.
+// Repopulates the symbol tables from domain_context.parsed_domain after canonicalization.
 void rebuild_domain_symbols(DomainContext& domain_context, formalism::Repository& repository);
 
 }  // namespace loki::semantic

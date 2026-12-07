@@ -38,9 +38,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::OneOfTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"effects", &data::effects>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::effects> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::effects> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::OneOfTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::OneOfTag>>(index); }

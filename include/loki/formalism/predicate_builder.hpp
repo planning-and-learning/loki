@@ -6,8 +6,8 @@
 
 #include "loki/formalism/predicate_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -23,8 +23,6 @@ struct builder<::loki::formalism::Predicate, C>
     urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::name, &builder::parameters> {}; }
 };
 
 }

@@ -33,9 +33,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::TimedTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"time", &data::time>, urd::field<"effect", &data::effect>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::time, &data::effect> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::time, &data::effect> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::TimedTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::TimedTag>>(index); }

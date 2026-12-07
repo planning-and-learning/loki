@@ -36,9 +36,7 @@ struct data<::loki::formalism::Condition<::loki::formalism::NotTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"condition", &data::condition>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::condition> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::condition> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Condition<::loki::formalism::NotTag>> key() const noexcept
     { return urd::key<::loki::formalism::Condition<::loki::formalism::NotTag>>(index); }

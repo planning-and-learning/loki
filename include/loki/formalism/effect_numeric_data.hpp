@@ -47,9 +47,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::NumericTag>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &data::operation>, urd::field<"function", &data::function>, urd::field<"expression", &data::expression>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operation, &data::function, &data::expression> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operation, &data::function, &data::expression> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::NumericTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::NumericTag>>(index); }

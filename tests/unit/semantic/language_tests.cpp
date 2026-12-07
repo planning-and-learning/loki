@@ -30,7 +30,7 @@ std::string domain_with(const std::string& requirements, const std::string& body
 TEST(LokiSemanticLanguage, ParsesPpddlRewardsAndFractions)
 {
     semantic::Parser parser(fixture_path("ppddl_rewards"), strict);
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     ASSERT_EQ(domain.actions().size(), 1);
     // :parameters is optional; 1/3 is a probability; (reward) is declared by :rewards.
     EXPECT_EQ(fmt::format("{}", domain.actions()[0].effect().value()),
@@ -38,11 +38,11 @@ TEST(LokiSemanticLanguage, ParsesPpddlRewardsAndFractions)
     const auto task = parser.parse_task(fixture_path("ppddl_rewards", "problem.pddl"));
     ASSERT_TRUE(task.goal_reward().has_value());
     EXPECT_EQ(task.goal_reward().value(), 500.0);
-    const auto translation = semantic::translate(parser.get_domain());
+    const auto translation = semantic::translate(parser.domain());
     const auto task_translation = semantic::translate(task, translation);
     // The strict parser reads the translation back.
-    semantic::Parser reparsed(fmt::format("{}", translation.get_translated_domain()), strict);
-    EXPECT_EQ(reparsed.parse_task(fmt::format("{}", task_translation.get_translated_task())).goal_reward().value(), 500.0);
+    semantic::Parser reparsed(fmt::format("{}", translation.translated_domain()), strict);
+    EXPECT_EQ(reparsed.parse_task(fmt::format("{}", task_translation.translated_task())).goal_reward().value(), 500.0);
 }
 
 TEST(LokiSemanticLanguage, RejectsAZeroDenominator)
@@ -54,7 +54,7 @@ TEST(LokiSemanticLanguage, RejectsAZeroDenominator)
 TEST(LokiSemanticLanguage, WritesABareZeroAryFunction)
 {
     semantic::Parser parser(domain_with(":numeric-fluents", "(:functions (fuel)) (:action a :parameters () :effect (increase fuel 2))"), strict);
-    EXPECT_EQ(fmt::format("{}", parser.get_domain().actions()[0].effect().value()), "(increase (fuel) 2)");
+    EXPECT_EQ(fmt::format("{}", parser.domain().actions()[0].effect().value()), "(increase (fuel) 2)");
 }
 
 TEST(LokiSemanticLanguage, ReadsSectionsInAnyOrder)
@@ -63,21 +63,21 @@ TEST(LokiSemanticLanguage, ReadsSectionsInAnyOrder)
   (:functions (f ?x - t)) (:types t) (:predicates (p ?x - t)) (:constants c - t)
   (:action a :parameters () :precondition (p c) :effect (increase (f c) 1))))"),
                             strict);
-    EXPECT_EQ(parser.get_domain().constants().size(), 1);
-    EXPECT_EQ(parser.get_domain().functions().size(), 1);
+    EXPECT_EQ(parser.domain().constants().size(), 1);
+    EXPECT_EQ(parser.domain().functions().size(), 1);
 }
 
 TEST(LokiSemanticLanguage, ParsesAndTranslatesConstraintsAndPreferences)
 {
     semantic::Parser parser(fixture_path("pddl3_basic"), strict);
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     ASSERT_TRUE(domain.constraints().has_value());
     const auto task = parser.parse_task(fixture_path("pddl3_basic", "problem.pddl"));
     ASSERT_TRUE(task.constraints().has_value());
     EXPECT_EQ(fmt::format("{}", task.constraints().value()), "(and (always-within 2 (held a) (clear table)) (hold-during 1 3 (clear b)) (within 5 (held a)))");
 
     const auto translation = semantic::translate(domain, semantic::TranslatorOptions { .compile_typing = false });
-    const auto translated = translation.get_translated_domain();
+    const auto translated = translation.translated_domain();
     // The disjunction of the preference is a derived predicate, not a split: one preference, one count.
     ASSERT_EQ(translated.actions().size(), 1);
     EXPECT_NE(fmt::format("{}", translated.actions()[0].precondition().value()).find("(preference careful (loki-preference-"), std::string::npos);
@@ -88,7 +88,7 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesConstraintsAndPreferences)
     EXPECT_EQ(constraints.find("loki-constraint-"), std::string::npos);
 
     const auto task_translation = semantic::translate(task, translation, semantic::TranslatorOptions { .compile_typing = false });
-    const auto goal = fmt::format("{}", task_translation.get_translated_task().goal().value());
+    const auto goal = fmt::format("{}", task_translation.translated_task().goal().value());
     // The goal's preferences share one naming scope with the constraints (uniquify_constraint_variables): the domain's
     // constraint binds ?x, so the goal's universal binds ?x_0.
     EXPECT_NE(goal.find("(forall (?x_0 - block) (preference all-held "), std::string::npos);
@@ -97,7 +97,7 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesConstraintsAndPreferences)
 
     // The strict parser reads the translation back.
     semantic::Parser reparsed(fmt::format("{}", translated), strict);
-    const auto reparsed_task = reparsed.parse_task(fmt::format("{}", task_translation.get_translated_task()));
+    const auto reparsed_task = reparsed.parse_task(fmt::format("{}", task_translation.translated_task()));
     EXPECT_TRUE(reparsed_task.constraints().has_value());
 }
 
@@ -123,7 +123,7 @@ TEST(LokiSemanticLanguage, RejectsMalformedConstraintsAndPreferences)
 TEST(LokiSemanticLanguage, ParsesAndTranslatesTrajectoryFormulas)
 {
     semantic::Parser parser(fixture_path("trajectory_formulas"), strict);
-    const auto domain = parser.get_domain();
+    const auto domain = parser.domain();
     ASSERT_TRUE(domain.constraints().has_value());
     const auto constraints = fmt::format("{}", domain.constraints().value());
     // Nesting, metric intervals (an upper bound inf), past operators; imply as (or (not a) b); a goal description's not
@@ -146,7 +146,7 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesTrajectoryFormulas)
         SCOPED_TRACE(compile_typing);
         const auto options = semantic::TranslatorOptions { .compile_typing = compile_typing };
         const auto translation = semantic::translate(domain, options);
-        const auto translated = fmt::format("{}", translation.get_translated_domain().constraints().value());
+        const auto translated = fmt::format("{}", translation.translated_domain().constraints().value());
         // Negation normal form: through the duals, into the goal descriptions.
         EXPECT_NE(translated.find("(always (or (not (door-open)) (weak-next (door-open))))"), std::string::npos);
         // Compiling typing guards the universal formula by its negated type conditions beside it, the existential one by
@@ -158,13 +158,13 @@ TEST(LokiSemanticLanguage, ParsesAndTranslatesTrajectoryFormulas)
 
         // The strict parser reads the translation back, and translating it again changes nothing.
         const auto task_translation = semantic::translate(task, translation, options);
-        const auto domain_text = fmt::format("{}", translation.get_translated_domain());
-        const auto task_text = fmt::format("{}", task_translation.get_translated_task());
+        const auto domain_text = fmt::format("{}", translation.translated_domain());
+        const auto task_text = fmt::format("{}", task_translation.translated_task());
         semantic::Parser reparsed(domain_text, strict);
         const auto reparsed_task = reparsed.parse_task(task_text);
-        const auto retranslation = semantic::translate(reparsed.get_domain(), options);
-        EXPECT_EQ(fmt::format("{}", retranslation.get_translated_domain()), domain_text);
-        EXPECT_EQ(fmt::format("{}", semantic::translate(reparsed_task, retranslation, options).get_translated_task()), task_text);
+        const auto retranslation = semantic::translate(reparsed.domain(), options);
+        EXPECT_EQ(fmt::format("{}", retranslation.translated_domain()), domain_text);
+        EXPECT_EQ(fmt::format("{}", semantic::translate(reparsed_task, retranslation, options).translated_task()), task_text);
     }
 }
 
@@ -173,8 +173,8 @@ TEST(LokiSemanticLanguage, NegatesTrajectoryFormulasThroughTheirDuals)
     const auto negated = [](const std::string& formula)
     {
         semantic::Parser parser(domain_with(":negative-preconditions :trajectory-formulas", "(:constraints (not " + formula + "))"), permissive);
-        const auto translation = semantic::translate(parser.get_domain());
-        return fmt::format("{}", translation.get_translated_domain().constraints().value());
+        const auto translation = semantic::translate(parser.domain());
+        return fmt::format("{}", translation.translated_domain().constraints().value());
     };
     EXPECT_EQ(negated("(next (p))"), "(weak-next (not (p)))");
     EXPECT_EQ(negated("(weak-yesterday (p))"), "(yesterday (not (p)))");

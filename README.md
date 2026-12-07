@@ -170,10 +170,10 @@ The umbrella header includes the semantic parser (`loki::semantic`) and translat
 int main()
 {
     auto parser = loki::semantic::Parser(std::string { "(define (domain ready-domain) (:predicates (ready)))" });
-    const auto translation = loki::semantic::translate(parser.get_domain());
-    const auto domain_text = fmt::format("{}", translation.get_translated_domain());
+    const auto translation = loki::semantic::translate(parser.domain());
+    const auto domain_text = fmt::format("{}", translation.translated_domain());
     auto reparsed = loki::semantic::Parser(domain_text);
-    return reparsed.get_domain().name() == "ready-domain" ? 0 : 1;
+    return reparsed.domain().name() == "ready-domain" ? 0 : 1;
 }
 ```
 

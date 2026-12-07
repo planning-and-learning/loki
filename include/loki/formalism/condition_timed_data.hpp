@@ -33,9 +33,7 @@ struct data<::loki::formalism::Condition<::loki::formalism::TimedTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"time", &data::time>, urd::field<"condition", &data::condition>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::time, &data::condition> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::time, &data::condition> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Condition<::loki::formalism::TimedTag>> key() const noexcept
     { return urd::key<::loki::formalism::Condition<::loki::formalism::TimedTag>>(index); }

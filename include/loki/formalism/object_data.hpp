@@ -30,7 +30,10 @@ struct data<::loki::formalism::Object>
 
     data() = default;
 
-    data(urd::flat_string name_, urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types_ = {}) : index(), name(std::move(name_)), types(std::move(types_))
+    data(urd::flat_string name_, urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types_ = {}) :
+        index(),
+        name(std::move(name_)),
+        types(std::move(types_))
     {
     }
 
@@ -42,9 +45,7 @@ struct data<::loki::formalism::Object>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"types", &data::types>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::name, &data::types> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::name, &data::types> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Object> key() const noexcept { return urd::key<::loki::formalism::Object>(index); }
 };

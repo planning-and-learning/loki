@@ -27,7 +27,9 @@ struct data<::loki::formalism::Constraint<::loki::formalism::ModalTag>>
 
     data() = default;
 
-    data(::loki::formalism::ConstraintOperator operation_, urd::Store<urd::sequence<double>, urd::flat> numbers_, ::loki::formalism::ConstraintList constraints_) :
+    data(::loki::formalism::ConstraintOperator operation_,
+         urd::Store<urd::sequence<double>, urd::flat> numbers_,
+         ::loki::formalism::ConstraintList constraints_) :
         index(),
         operation(operation_),
         numbers(std::move(numbers_)),
@@ -44,9 +46,7 @@ struct data<::loki::formalism::Constraint<::loki::formalism::ModalTag>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"operation", &data::operation>, urd::field<"numbers", &data::numbers>, urd::field<"constraints", &data::constraints>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::operation, &data::numbers, &data::constraints> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::operation, &data::numbers, &data::constraints> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>> key() const noexcept
     { return urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>>(index); }

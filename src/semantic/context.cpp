@@ -75,7 +75,7 @@ void rebuild_domain_symbols(DomainContext& domain_context, formalism::Repository
     domain_context.requirement_kinds.clear();
     domain_context.action_costs = false;
     domain_context.numeric_fluents = false;
-    if (!domain_context.domain)
+    if (!domain_context.parsed_domain)
         return;
 
     auto builder = formalism::Builder {};
@@ -89,25 +89,25 @@ void rebuild_domain_symbols(DomainContext& domain_context, formalism::Repository
     };
 
     auto parse_context = ParseContext {};
-    for (auto requirement : domain_context.get_domain().requirements())
+    for (auto requirement : domain_context.domain().requirements())
         remember_requirement(parse_context, requirement.kind());
     domain_context.requirement_kinds = parse_context.active_requirements;
-    for (auto type : domain_context.get_domain().types())
+    for (auto type : domain_context.domain().types())
         remember_type(remember_type, type);
-    for (auto object : domain_context.get_domain().constants())
+    for (auto object : domain_context.domain().constants())
     {
         domain_context.objects.emplace(std::string(object.name()), object);
         domain_context.declared_objects.insert(std::string(object.name()));
         for (auto type : object.types())
             remember_type(remember_type, type);
     }
-    for (auto predicate : domain_context.get_domain().predicates())
+    for (auto predicate : domain_context.domain().predicates())
     {
         const auto name = std::string(predicate.name());
         domain_context.predicates.emplace(name, predicate);
         domain_context.declared_predicates.insert(name);
     }
-    for (auto function : domain_context.get_domain().functions())
+    for (auto function : domain_context.domain().functions())
     {
         domain_context.functions.emplace(std::string(function.name()), function);
         domain_context.declared_functions.insert(std::string(function.name()));

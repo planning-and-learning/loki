@@ -28,9 +28,9 @@ urd::Store<urd::map<std::string, std::string>> translated_effects(std::string_vi
                                                                   const semantic::TranslatorOptions& options = { .compile_typing = false })
 {
     semantic::Parser parser(fixture_path(std::string(fixture)), parser_options);
-    const auto translation = semantic::translate(parser.get_domain(), options);
+    const auto translation = semantic::translate(parser.domain(), options);
     auto result = urd::Store<urd::map<std::string, std::string>> {};
-    for (auto action : translation.get_translated_domain().actions())
+    for (auto action : translation.translated_domain().actions())
         result[std::string(action.name())] = action.effect() ? fmt::format("{}", action.effect().value()) : "";
     return result;
 }
@@ -53,8 +53,8 @@ TEST(LokiSemanticChoices, GuardsNonConjunctiveConditionsOfChoicesWithDerivedPred
 {
     const auto options = semantic::TranslatorOptions { .compile_typing = false };
     semantic::Parser parser(fixture_path("choice_conditions"), parser_options);
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    const auto domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), options);
+    const auto domain = translation.translated_domain();
 
     auto effects = urd::Store<urd::map<std::string, std::string>> {};
     for (auto action : domain.actions())
@@ -107,7 +107,7 @@ TEST(LokiSemanticChoices, CompilesConditionalEffectsInsideOutcomes)
 TEST(LokiSemanticChoices, DetectsChoices)
 {
     semantic::Parser parser(fixture_path("choice_nested"), parser_options);
-    for (auto action : parser.get_domain().actions())
+    for (auto action : parser.domain().actions())
         EXPECT_TRUE(formalism::contains_choice(action.effect().value()));
 }
 

@@ -35,9 +35,7 @@ struct data<::loki::formalism::Requirement>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"kind", &data::kind>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::kind> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::kind> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Requirement> key() const noexcept { return urd::key<::loki::formalism::Requirement>(index); }
 };

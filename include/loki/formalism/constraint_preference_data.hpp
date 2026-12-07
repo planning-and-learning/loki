@@ -33,9 +33,7 @@ struct data<::loki::formalism::Constraint<::loki::formalism::PreferenceTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"constraint", &data::constraint>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::name, &data::constraint> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::name, &data::constraint> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Constraint<::loki::formalism::PreferenceTag>> key() const noexcept
     { return urd::key<::loki::formalism::Constraint<::loki::formalism::PreferenceTag>>(index); }

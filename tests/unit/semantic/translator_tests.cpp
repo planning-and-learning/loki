@@ -190,8 +190,8 @@ TEST(LokiSemanticTranslator, RenamesQuantifiedVariablesDeterministically)
 {
     semantic::Parser parser(fixture_path("rename_exists"));
 
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain());
+    const auto translated_domain = translation.translated_domain();
     ASSERT_EQ(translated_domain.actions().size(), 1);
     const auto action = translated_domain.actions()[0];
     ASSERT_EQ(action.parameters().size(), 2);
@@ -204,8 +204,8 @@ TEST(LokiSemanticTranslator, RenamesQuantifiedVariablesDeterministically)
 TEST(LokiSemanticTranslator, SeparatesSiblingExistentialsOverSameVariable)
 {
     semantic::Parser parser(fixture_path("sibling_exists"));
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto action = translation.get_translated_domain().actions()[0];
+    const auto translation = semantic::translate(parser.domain());
+    const auto action = translation.translated_domain().actions()[0];
 
     // Both existentials are lifted; the sibling scopes must stay independent bindings.
     ASSERT_EQ(action.parameters().size(), 2);
@@ -228,8 +228,8 @@ TEST(LokiSemanticTranslator, LiftedParameterAvoidsFreeVariablesWhenRenaming)
     // The second sibling collides on ?p; its fresh name must avoid the action parameter ?p_0,
     // which occurs free in the sibling body.
     semantic::Parser parser(fixture_path("lift_capture"));
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto action = translation.get_translated_domain().actions()[0];
+    const auto translation = semantic::translate(parser.domain());
+    const auto action = translation.translated_domain().actions()[0];
 
     ASSERT_EQ(action.parameters().size(), 3);
     auto names = urd::Store<urd::sequence<std::string>> {};
@@ -249,8 +249,8 @@ TEST(LokiSemanticTranslator, RenamesBeforeNegationNormalFormOnlyOnce)
 {
     semantic::Parser parser(fixture_path("rename_once"));
 
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain());
+    const auto translated_domain = translation.translated_domain();
     ASSERT_EQ(translated_domain.axioms().size(), 1);
     const auto axiom = translated_domain.axioms()[0];
     ASSERT_EQ(axiom.parameters().size(), 1);
@@ -266,8 +266,8 @@ TEST(LokiSemanticTranslator, LowersNegatedExistsWithoutNegatingInnerCondition)
 {
     semantic::Parser parser(fixture_path("negated_exists"));
 
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain());
+    const auto translated_domain = translation.translated_domain();
     ASSERT_EQ(translated_domain.axioms().size(), 1);
     const auto axiom = translated_domain.axioms()[0];
     EXPECT_TRUE(condition_mentions_predicate(axiom.condition(), "p"));
@@ -282,8 +282,8 @@ TEST(LokiSemanticTranslator, GeneratesFreshAxiomsForIdenticalUniversalConditions
 {
     semantic::Parser parser(fixture_path("universal_cache"));
 
-    const auto translation = semantic::translate(parser.get_domain(), semantic::TranslatorOptions { .compile_typing = false });
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), semantic::TranslatorOptions { .compile_typing = false });
+    const auto translated_domain = translation.translated_domain();
 
     auto generated_predicates = std::size_t {};
     auto generated_parameter_types = urd::Store<urd::set<std::string>> {};
@@ -315,8 +315,8 @@ TEST(LokiSemanticTranslator, MovesExistentialPreconditionVariablesToActionParame
 {
     semantic::Parser parser(fixture_path("exists_precondition"));
 
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain());
+    const auto translated_domain = translation.translated_domain();
     ASSERT_EQ(translated_domain.actions().size(), 1);
     const auto action = translated_domain.actions()[0];
     EXPECT_EQ(action.arity(), 2);
@@ -331,8 +331,8 @@ TEST(LokiSemanticTranslator, CompilesTypingWhenEnabled)
     semantic::Parser parser(fixture_path("compile_typing"));
 
     const auto options = semantic::TranslatorOptions { .compile_typing = true };
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), options);
+    const auto translated_domain = translation.translated_domain();
 
     EXPECT_TRUE(has_predicate_named(translated_domain, "thing"));
     EXPECT_TRUE(has_predicate_named(translated_domain, "object"));
@@ -347,7 +347,7 @@ TEST(LokiSemanticTranslator, CompilesTypingWhenEnabled)
 
     const auto task = parser.parse_task(fixture_path("compile_typing", "task.pddl"));
     const auto translated_task_result = semantic::translate(task, translation, options);
-    const auto translated_task = translated_task_result.get_translated_task();
+    const auto translated_task = translated_task_result.translated_task();
     EXPECT_GE(count_initial_literals_for_predicate(translated_task.initial_literals(), "thing"), 2);
     EXPECT_GE(count_initial_literals_for_predicate(translated_task.initial_literals(), "object"), 2);
 
@@ -361,8 +361,8 @@ TEST(LokiSemanticTranslator, CompilesEitherTypesIntoUnionTypes)
     semantic::Parser parser(fixture_path("either_typing"));
 
     const auto options = semantic::TranslatorOptions { .compile_typing = true };
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), options);
+    const auto translated_domain = translation.translated_domain();
 
     // (either a b) and (either b a) share one union type predicate.
     EXPECT_TRUE(has_predicate_named(translated_domain, "either_a_b"));
@@ -378,7 +378,7 @@ TEST(LokiSemanticTranslator, CompilesEitherTypesIntoUnionTypes)
 
     const auto task = parser.parse_task(fixture_path("either_typing", "task.pddl"));
     const auto translated_task_result = semantic::translate(task, translation, options);
-    const auto translated_task = translated_task_result.get_translated_task();
+    const auto translated_task = translated_task_result.translated_task();
     // oa - a, ob - b, oc - c and the constant k - c, with c a subtype of a; ou - u is in neither.
     EXPECT_EQ(count_initial_literals_for_predicate(translated_task.initial_literals(), "either_a_b"), 4);
 }
@@ -389,8 +389,8 @@ TEST(LokiSemanticTranslator, UnionTypeNamesAvoidDeclaredTypes)
         std::string("(define (domain d) (:requirements :strips :typing) (:types a b either_a_b - object)"
                     " (:predicates (p ?x - (either a b))) (:action act :parameters (?x - (either a b)) :precondition (p ?x) :effect (not (p ?x))))");
     semantic::Parser parser(domain_source);
-    const auto translation = semantic::translate(parser.get_domain(), semantic::TranslatorOptions { .compile_typing = true });
-    const auto translated_domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), semantic::TranslatorOptions { .compile_typing = true });
+    const auto translated_domain = translation.translated_domain();
     EXPECT_TRUE(has_predicate_named(translated_domain, "either_a_b"));
     EXPECT_TRUE(has_predicate_named(translated_domain, "either_a_b_2"));
     const auto precondition = translated_domain.actions().front().precondition();
@@ -401,7 +401,7 @@ TEST(LokiSemanticTranslator, UnionTypeNamesAvoidDeclaredTypes)
     // The declared type either_a_b is unrelated to the union of a and b.
     const auto task = parser.parse_task(std::string("(define (problem q) (:domain d) (:objects oa - a ox - either_a_b) (:init) (:goal (p oa)))"));
     const auto task_translation = semantic::translate(task, translation, semantic::TranslatorOptions { .compile_typing = true });
-    const auto literals = task_translation.get_translated_task().initial_literals();
+    const auto literals = task_translation.translated_task().initial_literals();
     EXPECT_EQ(count_initial_literals_for_predicate(literals, "either_a_b_2"), 1);
     EXPECT_EQ(count_initial_literals_for_predicate(literals, "either_a_b"), 1);
 }
@@ -413,14 +413,14 @@ TEST(LokiSemanticTranslator, DeclaresTypesInTask)
         SCOPED_TRACE("compile_typing=" + std::to_string(compile_typing));
         semantic::Parser parser(fixture_path("either_typing"));
         const auto options = semantic::TranslatorOptions { .compile_typing = compile_typing };
-        const auto domain_translation = semantic::translate(parser.get_domain(), options);
+        const auto domain_translation = semantic::translate(parser.domain(), options);
 
         // The task declares special and vip below the domain type u, and its goal uses (either special vip).
         const auto task = parser.parse_task(fixture_path("either_typing", "task-extension.pddl"));
         ASSERT_EQ(task.predicates().size(), 1);
         EXPECT_EQ(std::string(task.predicates().front().name()), "marked");
         const auto task_translation = semantic::translate(task, domain_translation, options);
-        const auto translated_task = task_translation.get_translated_task();
+        const auto translated_task = task_translation.translated_task();
         const auto literals = translated_task.initial_literals();
 
         EXPECT_EQ(count_initial_literals_for_predicate(literals, "special"), 1);
@@ -430,14 +430,14 @@ TEST(LokiSemanticTranslator, DeclaresTypesInTask)
         EXPECT_EQ(count_initial_literals_for_predicate(literals, "either_a_b"), 4);
 
         // The printed translation reparses in strict mode and retranslates to the same text.
-        const auto domain_text = fmt::format("{}", domain_translation.get_translated_domain());
+        const auto domain_text = fmt::format("{}", domain_translation.translated_domain());
         const auto task_text = fmt::format("{}", translated_task);
         auto reparsed = semantic::Parser(domain_text, semantic::ParserOptions { .strict = true });
         const auto reparsed_task = reparsed.parse_task(task_text);
-        const auto retranslation = semantic::translate(reparsed.get_domain(), options);
+        const auto retranslation = semantic::translate(reparsed.domain(), options);
         const auto task_retranslation = semantic::translate(reparsed_task, retranslation, options);
-        EXPECT_EQ(fmt::format("{}", retranslation.get_translated_domain()), domain_text);
-        EXPECT_EQ(fmt::format("{}", task_retranslation.get_translated_task()), task_text);
+        EXPECT_EQ(fmt::format("{}", retranslation.translated_domain()), domain_text);
+        EXPECT_EQ(fmt::format("{}", task_retranslation.translated_task()), task_text);
     }
 }
 
@@ -449,11 +449,11 @@ TEST(LokiSemanticTranslator, ConstantMetricUsesNumericFluents)
         parser.parse_task(std::string("(define (problem q) (:domain d) (:requirements :numeric-fluents) (:init) (:goal (p)) (:metric minimize 5))"));
 
     // The translated task declares :numeric-fluents for its metric, so it reparses in strict mode.
-    const auto domain_translation = semantic::translate(parser.get_domain());
+    const auto domain_translation = semantic::translate(parser.domain());
     const auto task_translation = semantic::translate(task, domain_translation);
-    const auto task_text = fmt::format("{}", task_translation.get_translated_task());
-    EXPECT_TRUE(has_requirement_kind(task_translation.get_translated_task().requirements(), formalism::RequirementKind::NumericFluents));
-    auto reparsed = semantic::Parser(fmt::format("{}", domain_translation.get_translated_domain()), strict);
+    const auto task_text = fmt::format("{}", task_translation.translated_task());
+    EXPECT_TRUE(has_requirement_kind(task_translation.translated_task().requirements(), formalism::RequirementKind::NumericFluents));
+    auto reparsed = semantic::Parser(fmt::format("{}", domain_translation.translated_domain()), strict);
     EXPECT_NO_THROW(static_cast<void>(reparsed.parse_task(task_text)));
 }
 
@@ -551,10 +551,10 @@ TEST(LokiSemanticTranslator, ProblemTranslationRetainsDomainStorage)
     const auto task = parser.parse_task(fixture_path("task_object_types", "task.pddl"));
     const auto translated_result = [&]
     {
-        const auto domain_translation = semantic::translate(parser.get_domain());
+        const auto domain_translation = semantic::translate(parser.domain());
         return semantic::translate(task, domain_translation);
     }();
-    const auto translated = translated_result.get_translated_task();
+    const auto translated = translated_result.translated_task();
     const auto domain = translated.domain();
 
     EXPECT_EQ(std::string(domain.name()), "task-object-types");
@@ -567,9 +567,9 @@ TEST(LokiSemanticTranslator, ProblemTranslationRetainsDomainStorage)
 TEST(LokiSemanticTranslator, PreservesTaskObjectTypesAfterDomainCanonicalization)
 {
     semantic::Parser parser(fixture_path("task_object_types"));
-    const auto domain_translation = semantic::translate(parser.get_domain());
+    const auto domain_translation = semantic::translate(parser.domain());
     const auto translated_result = semantic::translate(parser.parse_task(fixture_path("task_object_types", "task.pddl")), domain_translation);
-    const auto translated = translated_result.get_translated_task();
+    const auto translated = translated_result.translated_task();
 
     EXPECT_TRUE(has_initial_unary_literal(translated.initial_literals(), "bread-portion", "bread1"));
     EXPECT_TRUE(has_initial_unary_literal(translated.initial_literals(), "content-portion", "content1"));
@@ -581,13 +581,13 @@ TEST(LokiSemanticTranslator, AddsEqualityPredicateWhenAdlDomainUsesEquality)
 {
     semantic::Parser parser(fixture_path("adl_equality"));
     const auto options = semantic::TranslatorOptions { .materialize_equality = true };
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    EXPECT_TRUE(has_equality_predicate(translation.get_translated_domain()));
+    const auto translation = semantic::translate(parser.domain(), options);
+    EXPECT_TRUE(has_equality_predicate(translation.translated_domain()));
 
     const auto translated_result = semantic::translate(parser.parse_task(fixture_path("adl_equality", "task.pddl")), translation, options);
-    const auto translated = translated_result.get_translated_task();
+    const auto translated = translated_result.translated_task();
     EXPECT_TRUE(has_equality_predicate(translated.domain()));
-    EXPECT_EQ(count_equality_literals(translated.initial_literals()), count_unique_object_names(translation.get_translated_domain(), translated));
+    EXPECT_EQ(count_equality_literals(translated.initial_literals()), count_unique_object_names(translation.translated_domain(), translated));
 }
 
 TEST(LokiSemanticTranslator, InitializesEqualityForConstantsAndTaskObjects)
@@ -595,16 +595,16 @@ TEST(LokiSemanticTranslator, InitializesEqualityForConstantsAndTaskObjects)
     semantic::Parser parser(fixture_path("equality_constants"));
 
     const auto options = semantic::TranslatorOptions { .materialize_equality = true };
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    EXPECT_TRUE(has_equality_predicate(translation.get_translated_domain()));
+    const auto translation = semantic::translate(parser.domain(), options);
+    EXPECT_TRUE(has_equality_predicate(translation.translated_domain()));
 
     const auto task = parser.parse_task(fixture_path("equality_constants", "task.pddl"));
     const auto translated_result = semantic::translate(task, translation, options);
-    const auto translated = translated_result.get_translated_task();
+    const auto translated = translated_result.translated_task();
 
     EXPECT_TRUE(has_equality_predicate(translated.domain()));
-    EXPECT_EQ(count_equality_literals(translated.initial_literals()), count_unique_object_names(translation.get_translated_domain(), translated));
-    EXPECT_TRUE(translated.domain().context().contains(translation.get_translated_domain()));
+    EXPECT_EQ(count_equality_literals(translated.initial_literals()), count_unique_object_names(translation.translated_domain(), translated));
+    EXPECT_TRUE(translated.domain().context().contains(translation.translated_domain()));
 }
 
 TEST(LokiSemanticTranslator, SkipsEqualityInitializationWhenDisabled)
@@ -613,11 +613,11 @@ TEST(LokiSemanticTranslator, SkipsEqualityInitializationWhenDisabled)
 
     auto options = semantic::TranslatorOptions {};
     options.materialize_equality = false;
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    EXPECT_FALSE(has_equality_predicate(translation.get_translated_domain()));
+    const auto translation = semantic::translate(parser.domain(), options);
+    EXPECT_FALSE(has_equality_predicate(translation.translated_domain()));
 
     const auto translated_result = semantic::translate(parser.parse_task(fixture_path("equality_negated", "task.pddl")), translation, options);
-    const auto translated = translated_result.get_translated_task();
+    const auto translated = translated_result.translated_task();
     EXPECT_FALSE(has_equality_predicate(translated.domain()));
     EXPECT_EQ(count_equality_literals(translated.initial_literals()), 0);
 }
@@ -627,7 +627,7 @@ TEST(LokiSemanticTranslator, RejectsTaskFromDifferentDomainTranslationRepository
     auto first_parser = semantic::Parser(fixture_path("nnf"));
     auto second_parser = semantic::Parser(fixture_path("repo_mismatch"));
 
-    const auto first_translation = semantic::translate(first_parser.get_domain());
+    const auto first_translation = semantic::translate(first_parser.domain());
     const auto second_task = second_parser.parse_task(fixture_path("repo_mismatch", "task.pddl"));
 
     try
@@ -647,8 +647,8 @@ TEST(LokiSemanticTranslator, TaskEqualityRequiresTranslatedDomainEqualityPredica
 {
     semantic::Parser parser(fixture_path("task_only_equality"));
     const auto options = semantic::TranslatorOptions { .materialize_equality = true };
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    ASSERT_FALSE(has_equality_predicate(translation.get_translated_domain()));
+    const auto translation = semantic::translate(parser.domain(), options);
+    ASSERT_FALSE(has_equality_predicate(translation.translated_domain()));
 
     const auto task = parser.parse_task(fixture_path("task_only_equality", "task.pddl"));
     EXPECT_THROW(static_cast<void>(semantic::translate(task, translation, options)), semantic::InvalidEqualityError);
@@ -657,9 +657,9 @@ TEST(LokiSemanticTranslator, TaskEqualityRequiresTranslatedDomainEqualityPredica
 TEST(LokiSemanticTranslator, RenamesTaskGoalVariablesBeforeGoalSimplificationOnlyOnce)
 {
     semantic::Parser parser(fixture_path("task_rename_once"));
-    const auto domain_translation = semantic::translate(parser.get_domain());
+    const auto domain_translation = semantic::translate(parser.domain());
     const auto translated_result = semantic::translate(parser.parse_task(fixture_path("task_rename_once", "task.pddl")), domain_translation);
-    const auto translated = translated_result.get_translated_task();
+    const auto translated = translated_result.translated_task();
     ASSERT_EQ(translated.axioms().size(), 1);
     const auto axiom = translated.axioms().front();
     ASSERT_EQ(axiom.parameters().size(), 1);
@@ -700,25 +700,25 @@ TEST(LokiSemanticTranslator, UniquifiesConstraintVariablesByDefault)
     // Without uniquifying, sibling binders share their variables.
     auto sharing = semantic::TranslatorOptions {};
     sharing.uniquify_constraint_variables = false;
-    const auto shared_domain = semantic::translate(parser.get_domain(), sharing);
+    const auto shared_domain = semantic::translate(parser.domain(), sharing);
     const auto shared_task = semantic::translate(parser.parse_task(task_source), shared_domain, sharing);
-    EXPECT_EQ(binders(shared_domain.get_translated_domain(), shared_task.get_translated_task()),
+    EXPECT_EQ(binders(shared_domain.translated_domain(), shared_task.translated_task()),
               (urd::Store<urd::sequence<std::string>> { "?x", "?x", "?x", "?y", "?y" }));
 
     // Uniquified (the default): the domain's constraints one naming scope, the task's after them, each action's
     // preferences one.
     const auto options = semantic::TranslatorOptions {};
     ASSERT_TRUE(options.uniquify_constraint_variables);
-    const auto unique_domain = semantic::translate(parser.get_domain(), options);
+    const auto unique_domain = semantic::translate(parser.domain(), options);
     const auto unique_task = semantic::translate(parser.parse_task(task_source), unique_domain, options);
-    EXPECT_EQ(binders(unique_domain.get_translated_domain(), unique_task.get_translated_task()),
+    EXPECT_EQ(binders(unique_domain.translated_domain(), unique_task.translated_task()),
               (urd::Store<urd::sequence<std::string>> { "?x", "?x_0", "?x_1", "?y", "?y_0" }));
 
     // Idempotent: a second translation keeps the names.
-    const auto again = semantic::translate(unique_domain.get_translated_domain(), options);
+    const auto again = semantic::translate(unique_domain.translated_domain(), options);
     auto names = urd::Store<urd::sequence<std::string>>();
-    collect_constraint_binders(again.get_translated_domain().constraints().value(), names);
-    collect_preference_binders(again.get_translated_domain().actions().front().precondition().value(), names);
+    collect_constraint_binders(again.translated_domain().constraints().value(), names);
+    collect_preference_binders(again.translated_domain().actions().front().precondition().value(), names);
     EXPECT_EQ(names, (urd::Store<urd::sequence<std::string>> { "?x", "?x_0", "?y", "?y_0" }));
 }
 
@@ -830,25 +830,25 @@ TEST(LokiSemanticTranslator, AppliesArithmeticNormalizationAfterEffectNormalForm
 
     const auto defaults = semantic::TranslatorOptions {};
     ASSERT_FALSE(defaults.normalize_arithmetic_expressions);
-    const auto unnormalized_domain = semantic::translate(parser.get_domain(), defaults);
+    const auto unnormalized_domain = semantic::translate(parser.domain(), defaults);
     const auto unnormalized_task = semantic::translate(parser.parse_task(task_source), unnormalized_domain, defaults);
-    EXPECT_NE(fmt::format("{}", unnormalized_domain.get_translated_domain()).find("(+ (+ (x) (y) 0) (x))"), std::string::npos);
-    ASSERT_TRUE(unnormalized_task.get_translated_task().metric().has_value());
-    EXPECT_EQ(fmt::format("{}", unnormalized_task.get_translated_task().metric().value().expression()), "(+ (+ (x) 0) (x) (y))");
+    EXPECT_NE(fmt::format("{}", unnormalized_domain.translated_domain()).find("(+ (+ (x) (y) 0) (x))"), std::string::npos);
+    ASSERT_TRUE(unnormalized_task.translated_task().metric().has_value());
+    EXPECT_EQ(fmt::format("{}", unnormalized_task.translated_task().metric().value().expression()), "(+ (+ (x) 0) (x) (y))");
 
     auto options = semantic::TranslatorOptions {};
     options.normalize_arithmetic_expressions = true;
-    const auto normalized_domain = semantic::translate(parser.get_domain(), options);
+    const auto normalized_domain = semantic::translate(parser.domain(), options);
     const auto normalized_task = semantic::translate(parser.parse_task(task_source), normalized_domain, options);
-    const auto normalized_domain_text = fmt::format("{}", normalized_domain.get_translated_domain());
+    const auto normalized_domain_text = fmt::format("{}", normalized_domain.translated_domain());
     EXPECT_NE(normalized_domain_text.find("(increase (f) (+ (x) (x) (y)))"), std::string::npos);
-    ASSERT_TRUE(normalized_task.get_translated_task().goal().has_value());
-    EXPECT_EQ(fmt::format("{}", normalized_task.get_translated_task().goal().value()), "(> (+ (x) (x) (y)) 0)");
-    ASSERT_TRUE(normalized_task.get_translated_task().metric().has_value());
-    EXPECT_EQ(fmt::format("{}", normalized_task.get_translated_task().metric().value().expression()), "(+ (x) (x) (y))");
+    ASSERT_TRUE(normalized_task.translated_task().goal().has_value());
+    EXPECT_EQ(fmt::format("{}", normalized_task.translated_task().goal().value()), "(> (+ (x) (x) (y)) 0)");
+    ASSERT_TRUE(normalized_task.translated_task().metric().has_value());
+    EXPECT_EQ(fmt::format("{}", normalized_task.translated_task().metric().value().expression()), "(+ (x) (x) (y))");
 
-    const auto normalized_again = semantic::translate(normalized_domain.get_translated_domain(), options);
-    EXPECT_EQ(fmt::format("{}", normalized_again.get_translated_domain()), normalized_domain_text);
+    const auto normalized_again = semantic::translate(normalized_domain.translated_domain(), options);
+    EXPECT_EQ(fmt::format("{}", normalized_again.translated_domain()), normalized_domain_text);
 }
 
 TEST(LokiCanonicalization, SortsSemanticFreeListsLexicographicallyBeforeInterning)

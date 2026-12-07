@@ -6,8 +6,8 @@
 
 #include "loki/formalism/axiom_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Axiom, C>
 {
     urd::key<::loki::formalism::Axiom> index;
     urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
-    ygg::uint_t original_arity = 0;
+    ygg::uint_t original_arity {};
     urd::child<::loki::formalism::Literal, C> head;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
@@ -31,9 +31,6 @@ struct builder<::loki::formalism::Axiom, C>
                            urd::field<"head", &builder::head>,
                            urd::field<"condition", &builder::condition>> {};
     }
-
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&builder::parameters, &builder::original_arity, &builder::head, &builder::condition> {}; }
 };
 
 }

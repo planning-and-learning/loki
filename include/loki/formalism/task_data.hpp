@@ -106,44 +106,7 @@ struct data<::loki::formalism::Task>
                            urd::field<"constraints", &data::constraints>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&data::name,
-                            &data::domain,
-                            &data::requirements,
-                            &data::types,
-                            &data::predicates,
-                            &data::objects,
-                            &data::initial_literals,
-                            &data::initial_function_values,
-                            &data::timed_initial_literals,
-                            &data::initial_effects,
-                            &data::goal,
-                            &data::goal_reward,
-                            &data::metric,
-                            &data::axioms,
-                            &data::constraints> {};
-    }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::index,
-                            &data::name,
-                            &data::domain,
-                            &data::requirements,
-                            &data::types,
-                            &data::predicates,
-                            &data::objects,
-                            &data::initial_literals,
-                            &data::initial_function_values,
-                            &data::timed_initial_literals,
-                            &data::initial_effects,
-                            &data::goal,
-                            &data::goal_reward,
-                            &data::metric,
-                            &data::axioms,
-                            &data::constraints> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Task> key() const noexcept { return urd::key<::loki::formalism::Task>(index); }
 };

@@ -6,8 +6,8 @@
 
 #include "loki/formalism/constraint_preference_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -21,8 +21,6 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::PreferenceTag>, 
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C> constraint;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"constraint", &builder::constraint>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::name, &builder::constraint> {}; }
 };
 
 }

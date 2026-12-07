@@ -71,17 +71,7 @@ struct data<::loki::formalism::DurativeAction>
     static constexpr auto identifying_members() noexcept
     { return urd::Members<&data::original_name, &data::parameters, &data::original_arity, &data::duration, &data::condition, &data::effect> {}; }
 
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::index,
-                            &data::name,
-                            &data::original_name,
-                            &data::parameters,
-                            &data::original_arity,
-                            &data::duration,
-                            &data::condition,
-                            &data::effect> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::DurativeAction> key() const noexcept { return urd::key<::loki::formalism::DurativeAction>(index); }
 };

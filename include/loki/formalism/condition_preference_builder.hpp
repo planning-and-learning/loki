@@ -6,8 +6,8 @@
 
 #include "loki/formalism/condition_preference_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -21,8 +21,6 @@ struct builder<::loki::formalism::Condition<::loki::formalism::PreferenceTag>, C
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"condition", &builder::condition>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::name, &builder::condition> {}; }
 };
 
 }

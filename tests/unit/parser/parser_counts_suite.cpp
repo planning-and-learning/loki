@@ -17,10 +17,10 @@
 #include <loki/semantic/parser.hpp>
 #include <string>
 #include <urd/repr/sequences/sequence.hpp>
+#include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
 #include <yggdrasil/serialization/json_suite.hpp>
-#include <urd/repr/values/std_set.hpp>
 
 namespace loki::tests
 {
@@ -317,7 +317,7 @@ TEST(LokiParserCountsSuite, SemanticBenchmarkCountsStayStable)
         {
             SCOPED_TRACE("strict=" + std::to_string(expected.options.strict) + " add_action_costs=" + std::to_string(expected.options.add_action_costs));
             auto semantic_parser = semantic::Parser(item.domain_file, expected.options);
-            const auto domain = semantic_parser.get_domain();
+            const auto domain = semantic_parser.domain();
             const auto task = semantic_parser.parse_task(item.task_file);
             expect_counts(domain, task, expected);
         }

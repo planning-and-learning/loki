@@ -44,9 +44,7 @@ struct data<::loki::formalism::Parameter>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variable", &data::variable>, urd::field<"types", &data::types>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::variable, &data::types> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::variable, &data::types> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Parameter> key() const noexcept { return urd::key<::loki::formalism::Parameter>(index); }
 };

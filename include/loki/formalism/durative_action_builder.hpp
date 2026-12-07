@@ -6,8 +6,8 @@
 
 #include "loki/formalism/durative_action_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -22,7 +22,7 @@ struct builder<::loki::formalism::DurativeAction, C>
     urd::flat_string name;
     urd::flat_string original_name;
     urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
-    ygg::uint_t original_arity = 0;
+    ygg::uint_t original_arity {};
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> duration;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> condition;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C>> effect;

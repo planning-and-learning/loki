@@ -32,9 +32,7 @@ struct data<::loki::formalism::Constraint<::loki::formalism::NotTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"constraint", &data::constraint>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::constraint> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::constraint> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Constraint<::loki::formalism::NotTag>> key() const noexcept
     { return urd::key<::loki::formalism::Constraint<::loki::formalism::NotTag>>(index); }

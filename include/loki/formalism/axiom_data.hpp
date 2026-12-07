@@ -59,10 +59,7 @@ struct data<::loki::formalism::Axiom>
                            urd::field<"condition", &data::condition>> {};
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::parameters, &data::original_arity, &data::head, &data::condition> {}; }
-
-    static constexpr auto cista_members() noexcept
-    { return urd::Members<&data::index, &data::parameters, &data::original_arity, &data::head, &data::condition> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Axiom> key() const noexcept { return urd::key<::loki::formalism::Axiom>(index); }
 };

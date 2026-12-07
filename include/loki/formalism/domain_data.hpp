@@ -83,34 +83,7 @@ struct data<::loki::formalism::Domain>
                            urd::field<"constraints", &data::constraints>> {};
     }
 
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::Members<&data::name,
-                            &data::requirements,
-                            &data::types,
-                            &data::constants,
-                            &data::predicates,
-                            &data::functions,
-                            &data::actions,
-                            &data::durative_actions,
-                            &data::axioms,
-                            &data::constraints> {};
-    }
-
-    static constexpr auto cista_members() noexcept
-    {
-        return urd::Members<&data::index,
-                            &data::name,
-                            &data::requirements,
-                            &data::types,
-                            &data::constants,
-                            &data::predicates,
-                            &data::functions,
-                            &data::actions,
-                            &data::durative_actions,
-                            &data::axioms,
-                            &data::constraints> {};
-    }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Domain> key() const noexcept { return urd::key<::loki::formalism::Domain>(index); }
 };

@@ -44,9 +44,7 @@ struct data<::loki::formalism::FunctionTerm>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"function", &data::function>, urd::field<"terms", &data::terms>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::function, &data::terms> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::function, &data::terms> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionTerm> key() const noexcept { return urd::key<::loki::formalism::FunctionTerm>(index); }
 };

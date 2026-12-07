@@ -73,8 +73,8 @@ TEST(LokiTests, CopyRootsRetainCanonicalValuesAndReportInsertion)
 TEST(LokiTests, GeneratedUniversalPredicateKeepsNumericFreeVariables)
 {
     auto parser = semantic::Parser(fixture_path("numeric_universal"));
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain());
+    const auto domain = translation.translated_domain();
 
     auto found = false;
     for (auto predicate : domain.predicates())
@@ -95,8 +95,8 @@ TEST(LokiTests, CompileConditionalEffectsSplitsActions)
     auto options = semantic::TranslatorOptions {};
     options.compile_conditional_effects = true;
 
-    const auto translation = semantic::translate(parser.get_domain(), options);
-    const auto domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), options);
+    const auto domain = translation.translated_domain();
 
     EXPECT_FALSE(has_requirement_kind(domain, formalism::RequirementKind::ConditionalEffects));
 
@@ -120,14 +120,14 @@ TEST(LokiTests, CompileConditionalEffectsThrowsOnOverflow)
     auto options = semantic::TranslatorOptions {};
     options.compile_conditional_effects = true;
 
-    EXPECT_THROW(semantic::translate(parser.get_domain(), options), ygg::diagnostics::SemanticError);
+    EXPECT_THROW(semantic::translate(parser.domain(), options), ygg::diagnostics::SemanticError);
 }
 
 TEST(LokiTests, ExistentialConditionalEffectBecomesUniversalEffect)
 {
     auto parser = semantic::Parser(fixture_path("conditional_exists"));
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain());
+    const auto domain = translation.translated_domain();
 
     for (auto predicate : domain.predicates())
         EXPECT_FALSE(std::string_view(predicate.name()).starts_with("_condition_"));
@@ -148,7 +148,7 @@ TEST(LokiTests, DnfDistributesUniversalOverDisjunction)
     auto parser = semantic::Parser(fixture_path("dnf_forall"));
     auto storage = std::make_shared<semantic::detail::TranslationStorage>();
     auto translator = semantic::detail::CopyTranslator(storage, true, semantic::TranslationPhase::ToDisjunctiveNormalForm);
-    const auto domain = semantic::detail::copy(parser.get_domain(), translator).first;
+    const auto domain = semantic::detail::copy(parser.domain(), translator).first;
 
     ASSERT_FALSE(domain.actions().empty());
     const auto action = domain.actions().front();
@@ -171,8 +171,8 @@ TEST(LokiTests, DnfDistributesUniversalOverDisjunction)
 TEST(LokiTests, UntypedUniversalEffectKeepsEmptyGuardWhen)
 {
     auto parser = semantic::Parser(fixture_path("untyped_universal_effect"));
-    const auto translation = semantic::translate(parser.get_domain());
-    const auto domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain());
+    const auto domain = translation.translated_domain();
 
     ASSERT_FALSE(domain.actions().empty());
     const auto action = domain.actions().front();
@@ -184,8 +184,8 @@ TEST(LokiTests, UntypedUniversalEffectKeepsEmptyGuardWhen)
 TEST(LokiTests, KeepTypingPreservesPersistentParameters)
 {
     auto parser = semantic::Parser(fixture_path("typed_signatures"));
-    const auto translation = semantic::translate(parser.get_domain(), semantic::TranslatorOptions { .compile_typing = false });
-    const auto domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), semantic::TranslatorOptions { .compile_typing = false });
+    const auto domain = translation.translated_domain();
 
     ASSERT_FALSE(domain.types().empty());
 
@@ -217,8 +217,8 @@ TEST(LokiTests, KeepTypingPreservesPersistentParameters)
 TEST(LokiTests, RemoveTypingStripsPersistentParameters)
 {
     auto parser = semantic::Parser(fixture_path("typed_signatures"));
-    const auto translation = semantic::translate(parser.get_domain(), semantic::TranslatorOptions { .compile_typing = true });
-    const auto domain = translation.get_translated_domain();
+    const auto translation = semantic::translate(parser.domain(), semantic::TranslatorOptions { .compile_typing = true });
+    const auto domain = translation.translated_domain();
     EXPECT_TRUE(domain.types().empty());
 
     for (auto predicate : domain.predicates())
@@ -245,7 +245,7 @@ TEST(LokiTests, RenameQuantifiedVariablesSeparatesNestedBinders)
     auto parser = semantic::Parser(fixture_path("variable_renaming"));
     auto storage = std::make_shared<semantic::detail::TranslationStorage>();
     auto translator = semantic::detail::CopyTranslator(storage, true, semantic::TranslationPhase::RenameQuantifiedVariables);
-    const auto domain = semantic::detail::copy(parser.get_domain(), translator).first;
+    const auto domain = semantic::detail::copy(parser.domain(), translator).first;
     const auto variable_name = [](formalism::ParameterView parameter) { return std::string(parameter.variable().name()); };
 
     ASSERT_FALSE(domain.actions().empty());

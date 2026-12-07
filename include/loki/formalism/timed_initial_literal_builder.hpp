@@ -6,8 +6,8 @@
 
 #include "loki/formalism/timed_initial_literal_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -17,12 +17,10 @@ template<typename C>
 struct builder<::loki::formalism::TimedInitialLiteral, C>
 {
     urd::key<::loki::formalism::TimedInitialLiteral> index;
-    double time = 0.0;
+    double time {};
     urd::child<::loki::formalism::Literal, C> literal;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"time", &builder::time>, urd::field<"literal", &builder::literal>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::time, &builder::literal> {}; }
 };
 
 }

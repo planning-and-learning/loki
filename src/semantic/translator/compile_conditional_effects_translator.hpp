@@ -220,7 +220,8 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
                 urd::append(effect_data->effects, this->self().select_conditional_effects(effect_view.value(), selected_whens));
 
             // In the action builder's form: a single conjunct is moved over as it is held.
-            auto precondition = std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, formalism::Repository>> {};
+            auto precondition = std::optional<
+                urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, formalism::Repository>> {};
             if (condition_data->conditions.size() == 1)
                 precondition = std::move(condition_data->conditions.front());
             else if (!condition_data->conditions.empty())
@@ -228,7 +229,8 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
 
             // In effect normal form again: two selected conditional effects may write one numeric target, whose effects
             // the normal form aggregates.
-            auto effect = std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, formalism::Repository>> {};
+            auto effect = std::optional<
+                urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, formalism::Repository>> {};
             if (effect_data->effects.size() == 1 && !has_choice)
                 effect = std::move(effect_data->effects.front());
             else if (!effect_data->effects.empty())

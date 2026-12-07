@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <fmt/format.h>
 #include <string>
+#include <urd/elements/canonical.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -16,7 +17,6 @@
 #include <yggdrasil/formalism/repository.hpp>
 #include <yggdrasil/formalism/symbol_repository.hpp>
 #include <yggdrasil/formatting/cista_formatters.hpp>
-#include <urd/elements/canonical.hpp>
 
 namespace loki::formalism
 {

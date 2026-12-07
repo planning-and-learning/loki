@@ -335,8 +335,8 @@ TEST(LokiSemanticInvariantSuite, TranslatorOptionCombinationsKeepInvariants)
                     options.compile_conditional_effects = compile_conditional_effects;
                     options.materialize_equality = materialize_equality;
 
-                    const auto domain_translation = semantic::translate(parser.get_domain(), options);
-                    const auto translated_domain = domain_translation.get_translated_domain();
+                    const auto domain_translation = semantic::translate(parser.domain(), options);
+                    const auto translated_domain = domain_translation.translated_domain();
 
                     expect_domain_invariants(translated_domain);
 
@@ -366,12 +366,12 @@ TEST(LokiSemanticInvariantSuite, TranslatorOptionCombinationsKeepInvariants)
                     {
                         const auto domain_text = fmt::format("{}", translated_domain);
                         auto reparsed = semantic::Parser(domain_text);
-                        EXPECT_EQ(reparsed.get_domain().name(), translated_domain.name());
+                        EXPECT_EQ(reparsed.domain().name(), translated_domain.name());
                         continue;
                     }
 
                     const auto task_translation = semantic::translate(*task, domain_translation, options);
-                    const auto translated_task = task_translation.get_translated_task();
+                    const auto translated_task = task_translation.translated_task();
 
                     EXPECT_TRUE(translated_task.domain().context().contains(translated_domain));
                     expect_task_invariants(translated_domain, translated_task);
@@ -394,7 +394,7 @@ TEST(LokiSemanticInvariantSuite, TranslatorOptionCombinationsKeepInvariants)
                     const auto task_text = fmt::format("{}", translated_task);
                     auto reparsed = semantic::Parser(domain_text);
                     const auto reparsed_task = reparsed.parse_task(task_text);
-                    EXPECT_EQ(reparsed.get_domain().name(), translated_domain.name());
+                    EXPECT_EQ(reparsed.domain().name(), translated_domain.name());
                     EXPECT_EQ(reparsed_task.name(), translated_task.name());
                 }
             }
@@ -413,7 +413,7 @@ TEST(LokiSemanticInvariantSuite, ParsesAllCasesWithContiguousTopLevelIndices)
         SCOPED_TRACE(item.name);
 
         semantic::Parser parser(item.domain_file);
-        const auto domain = parser.get_domain();
+        const auto domain = parser.domain();
         expect_contiguous_domain_indices(domain);
         if (item.task_file)
         {
@@ -436,7 +436,7 @@ TEST(LokiSemanticInvariantSuite, AddActionCostsOptionHoldsAcrossFixtures)
         auto baseline_options = semantic::ParserOptions {};
         baseline_options.add_action_costs = false;
         auto baseline_parser = semantic::Parser(item.domain_file, baseline_options);
-        const auto baseline_domain = baseline_parser.get_domain();
+        const auto baseline_domain = baseline_parser.domain();
         const auto declares_action_costs = has_requirement_kind(baseline_domain, formalism::RequirementKind::ActionCosts);
         // A PPDDL domain with :rewards has its own objective, (reward), as a numeric domain has.
         const auto declares_numeric_fluents = has_requirement_kind(baseline_domain, formalism::RequirementKind::Fluents)
@@ -446,7 +446,7 @@ TEST(LokiSemanticInvariantSuite, AddActionCostsOptionHoldsAcrossFixtures)
         auto options = semantic::ParserOptions {};
         options.add_action_costs = true;
         auto parser = semantic::Parser(item.domain_file, options);
-        const auto domain = parser.get_domain();
+        const auto domain = parser.domain();
 
         // Three regimes: action-cost domains get missing artifacts completed; genuine numeric
         // domains are left untouched (absent metric means unit costs); plain domains get

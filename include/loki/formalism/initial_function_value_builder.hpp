@@ -6,8 +6,8 @@
 
 #include "loki/formalism/initial_function_value_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 
 namespace urd
 {
@@ -21,8 +21,6 @@ struct builder<::loki::formalism::InitialFunctionValue, C>
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> value;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"function", &builder::function>, urd::field<"value", &builder::value>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::function, &builder::value> {}; }
 };
 
 }

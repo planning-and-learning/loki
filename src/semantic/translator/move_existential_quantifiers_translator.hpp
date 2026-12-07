@@ -6,11 +6,10 @@
 
 #include "copy_translator_component.hpp"
 
+#include <concepts>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
-
-#include <concepts>
 
 namespace loki::semantic::detail
 {

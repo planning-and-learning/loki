@@ -133,10 +133,10 @@ TEST(LokiSemanticTranslationCountsSuite, TranslatedBenchmarkCountsStayStable)
                          + " materialize_equality=" + std::to_string(configuration.options.materialize_equality));
             auto parser = semantic::Parser(item.domain_file, configuration.parser_options);
             const auto task = parser.parse_task(item.task_file);
-            const auto domain_translation = semantic::translate(parser.get_domain(), configuration.options);
-            const auto translated_domain = domain_translation.get_translated_domain();
+            const auto domain_translation = semantic::translate(parser.domain(), configuration.options);
+            const auto translated_domain = domain_translation.translated_domain();
             const auto task_translation = semantic::translate(task, domain_translation, configuration.options);
-            const auto translated_task = task_translation.get_translated_task();
+            const auto translated_task = task_translation.translated_task();
 
             EXPECT_EQ(translated_domain.types().size(), configuration.domain_types);
             EXPECT_EQ(translated_domain.predicates().size(), configuration.domain_predicates);
@@ -156,7 +156,7 @@ TEST(LokiSemanticTranslationCountsSuite, TranslatedBenchmarkCountsStayStable)
             auto strict_options = configuration.parser_options;
             strict_options.strict = true;
             auto reparsed = semantic::Parser(domain_text, strict_options);
-            const auto reparsed_domain = reparsed.get_domain();
+            const auto reparsed_domain = reparsed.domain();
             const auto reparsed_task = reparsed.parse_task(task_text);
             EXPECT_EQ(reparsed_domain.name(), translated_domain.name());
             EXPECT_EQ(reparsed_task.name(), translated_task.name());
@@ -176,9 +176,9 @@ TEST(LokiSemanticTranslationCountsSuite, TranslatedBenchmarkCountsStayStable)
 
             // Retranslating the reparsed output must be a fixpoint: same counts as the first translation.
             const auto retranslation = semantic::translate(reparsed_domain, configuration.options);
-            const auto retranslated_domain = retranslation.get_translated_domain();
+            const auto retranslated_domain = retranslation.translated_domain();
             const auto task_retranslation = semantic::translate(reparsed_task, retranslation, configuration.options);
-            const auto retranslated_task = task_retranslation.get_translated_task();
+            const auto retranslated_task = task_retranslation.translated_task();
 
             EXPECT_EQ(retranslated_domain.types().size(), configuration.domain_types);
             EXPECT_EQ(retranslated_domain.predicates().size(), configuration.domain_predicates);

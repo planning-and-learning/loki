@@ -6,8 +6,8 @@
 
 #include "loki/formalism/parameter_data.hpp"
 
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 
@@ -23,8 +23,6 @@ struct builder<::loki::formalism::Parameter, C>
     urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> types;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variable", &builder::variable>, urd::field<"types", &builder::types>> {}; }
-
-    static constexpr auto identifying_members() noexcept { return urd::Members<&builder::variable, &builder::types> {}; }
 };
 
 }

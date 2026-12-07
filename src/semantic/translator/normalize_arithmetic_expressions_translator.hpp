@@ -11,9 +11,9 @@
 #include <stdexcept>
 #include <type_traits>
 #include <urd/config.hpp>
-#include <utility>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <utility>
 
 namespace loki::semantic::detail
 {
@@ -149,10 +149,11 @@ formalism::FunctionExpressionView NormalizeArithmeticExpressionsTranslator<Deriv
 }
 
 template<typename Derived>
-void NormalizeArithmeticExpressionsTranslator<Derived>::append_source_operand(formalism::MultiArithmeticOperator op,
-                                                                              formalism::FunctionExpressionView source,
-                                                                              urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>>& operands,
-                                                                              std::optional<formalism::FunctionExpressionView>& first_operand)
+void NormalizeArithmeticExpressionsTranslator<Derived>::append_source_operand(
+    formalism::MultiArithmeticOperator op,
+    formalism::FunctionExpressionView source,
+    urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, formalism::Repository>>>& operands,
+    std::optional<formalism::FunctionExpressionView>& first_operand)
 {
     if (std::holds_alternative<formalism::EntityView<formalism::FunctionExpression<formalism::BinaryTag>>>(source))
     {

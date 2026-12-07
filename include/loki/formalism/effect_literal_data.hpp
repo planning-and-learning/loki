@@ -35,9 +35,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::LiteralTag>>
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"literal", &data::literal>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::literal> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::literal> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::LiteralTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::LiteralTag>>(index); }

@@ -31,7 +31,9 @@ struct data<::loki::formalism::FunctionSkeleton>
 
     data() = default;
 
-    data(urd::flat_string name_, urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_, urd::index<::loki::formalism::Type> type_) :
+    data(urd::flat_string name_,
+         urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_,
+         urd::index<::loki::formalism::Type> type_) :
         index(),
         name(std::move(name_)),
         parameters(std::move(parameters_)),
@@ -48,9 +50,7 @@ struct data<::loki::formalism::FunctionSkeleton>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"name", &data::name>, urd::field<"parameters", &data::parameters>, urd::field<"type", &data::type>> {}; }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::name, &data::parameters, &data::type> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&data::index, &data::name, &data::parameters, &data::type> {}; }
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionSkeleton> key() const noexcept { return urd::key<::loki::formalism::FunctionSkeleton>(index); }
 };
