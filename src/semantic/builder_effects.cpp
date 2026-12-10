@@ -14,19 +14,113 @@
 #include "loki/semantic/errors.hpp"
 #include "mappings.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <fmt/format.h>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <urd/elements/children.hpp>
 #include <urd/repr/maps/std_map.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
+#include <variant>
 
 namespace loki::semantic
 {
+namespace
+{
+/// Its value, if the expression is a number.
+std::optional<double> number_of(formalism::FunctionExpressionView expression)
+{
+    if (const auto* number = std::get_if<formalism::EntityView<formalism::FunctionExpression<formalism::NumberTag>>>(&expression))
+        return number->value();
+    else
+        return std::nullopt;
+}
+
+/// Whether the expression is a number no less than 0.
+bool is_nonnegative_number(formalism::FunctionExpressionView expression)
+{
+    const auto number = number_of(expression);
+    return number && *number >= 0;
+}
+
+/// Whether the expression is the 0-ary function term `name`.
+bool is_term(formalism::FunctionExpressionView expression, std::string_view name)
+{
+    const auto* term = std::get_if<formalism::FunctionTermView>(&expression);
+    return term && std::string_view(term->function().name()) == name && term->terms().empty();
+}
+
+/// Whether the expression reads the 0-ary function term `name`.
+bool reads_term(formalism::FunctionExpressionView expression, std::string_view name)
+{
+    return std::visit(
+        [&]<typename Node>(const Node& node) -> bool
+        {
+            if constexpr (std::same_as<Node, formalism::FunctionTermView>)
+                return is_term(expression, name);
+            else if constexpr (std::same_as<Node, formalism::EntityView<formalism::FunctionExpression<formalism::UnaryTag>>>)
+                return reads_term(node.expression(), name);
+            else if constexpr (std::same_as<Node, formalism::EntityView<formalism::FunctionExpression<formalism::BinaryTag>>>)
+                return reads_term(node.left(), name) || reads_term(node.right(), name);
+            else if constexpr (std::same_as<Node, formalism::EntityView<formalism::FunctionExpression<formalism::MultiTag>>>)
+                return std::ranges::any_of(node.args(), [&](const auto argument) { return reads_term(argument, name); });
+            else
+                return false;
+        },
+        expression);
+}
+
+/// Whether the expression is what :action-costs lets a metric minimize: (total-cost) or, with :durative-actions, a
+/// linear combination of (total-cost) and (total-time) with weights no less than 0.
+bool is_action_costs_metric(formalism::FunctionExpressionView expression, bool durative)
+{
+    if (!durative)
+        return is_term(expression, "total-cost");
+    return std::visit(
+        [&]<typename Node>(const Node& node) -> bool
+        {
+            if constexpr (std::same_as<Node, formalism::FunctionTermView>)
+            {
+                return is_term(expression, "total-cost") || is_term(expression, "total-time");
+            }
+            else if constexpr (std::same_as<Node, formalism::EntityView<formalism::FunctionExpression<formalism::BinaryTag>>>)
+            {
+                if (node.operation() == formalism::BinaryArithmeticOperator::Add)
+                    return is_action_costs_metric(node.left(), durative) && is_action_costs_metric(node.right(), durative);
+                else if (node.operation() == formalism::BinaryArithmeticOperator::Mul)
+                    return (is_nonnegative_number(node.left()) && is_action_costs_metric(node.right(), durative))
+                           || (is_nonnegative_number(node.right()) && is_action_costs_metric(node.left(), durative));
+                else
+                    return false;
+            }
+            else if constexpr (std::same_as<Node, formalism::EntityView<formalism::FunctionExpression<formalism::MultiTag>>>)
+            {
+                auto combinations = std::size_t { 0 };
+                for (const auto argument : node.args())
+                {
+                    if (node.operation() == formalism::MultiArithmeticOperator::Mul && is_nonnegative_number(argument))
+                        continue;
+                    if (!is_action_costs_metric(argument, durative))
+                        return false;
+                    ++combinations;
+                }
+                return node.operation() == formalism::MultiArithmeticOperator::Add || combinations == 1;
+            }
+            else
+            {
+                return false;
+            }
+        },
+        expression);
+}
+}
 
 formalism::EffectView AstBuilder::parse_effect(const ast::Effect& effect)
 {
@@ -73,6 +167,10 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectNumeric& no
         urd::append(function_data->terms, parse_term(term));
     const auto function_term = repo().insert(*function_data, m_builder).first;
     const auto expression = parse_function_expression(node.expression.get());
+    // Bare :action-costs: an action's cost is a number no less than 0 or a function term (other than total-cost).
+    if (m_parse_context.active_action_costs && !m_parse_context.active_numeric_fluents && is_total_cost_increase && !is_nonnegative_number(expression)
+        && (!std::holds_alternative<formalism::FunctionTermView>(expression) || is_term(expression, "total-cost")))
+        m_diagnostics.throw_at(node.expression, ygg::diagnostics::SemanticError("A cost under :action-costs is not a number no less than 0 or a function term"));
     auto data = formalism::checkout<formalism::Effect<formalism::NumericTag>>(m_builder);
     data->operation = op;
     data->function = function_term.index();
@@ -201,6 +299,9 @@ void AstBuilder::parse_initial_element(const ast::InitialFunctionValue& value, I
 {
     const auto function = parse_function_term(value.function);
     const auto expression = parse_function_expression(value.value);
+    // Bare :action-costs: no function is initialized to a value below 0 (an action's cost is never negative).
+    if (const auto number = number_of(expression); m_parse_context.active_action_costs && !m_parse_context.active_numeric_fluents && number && *number < 0)
+        m_diagnostics.throw_at(value, ygg::diagnostics::SemanticError("A function under :action-costs is initialized to a value below 0"));
     auto data = formalism::checkout<formalism::InitialFunctionValue>(m_builder);
     data->function = function.index();
     urd::assign(data->value, expression);
@@ -359,6 +460,14 @@ formalism::MetricView AstBuilder::parse_metric(const ast::Metric& node)
         m_diagnostics.throw_at(node.optimization, InvalidMetricError(optimization));
     const auto optimization_direction = optimization == "minimize" ? formalism::OptimizationDirection::Minimize : formalism::OptimizationDirection::Maximize;
     const auto expression = parse_function_expression(node.expression);
+    // A metric that reads the action costs: a metric of its own (PPDDL's reward, violated preferences, the makespan),
+    // as a task of a domain the parser gave unit costs has, is not bound by :action-costs.
+    if (m_parse_context.active_action_costs && reads_term(expression, "total-cost")
+        && (optimization_direction != formalism::OptimizationDirection::Minimize
+            || !is_action_costs_metric(expression, m_parse_context.active_requirements.contains(formalism::RequirementKind::DurativeActions))))
+        m_diagnostics.throw_at(node,
+                               ygg::diagnostics::SemanticError("A metric reading (total-cost) under :action-costs does not minimize it or, with :durative-actions, a "
+                                                               "linear combination of (total-cost) and (total-time) with weights no less than 0"));
     auto data = formalism::checkout<formalism::Metric>(m_builder);
     data->optimization_direction = optimization_direction;
     urd::assign(data->expression, expression);

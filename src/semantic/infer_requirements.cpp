@@ -67,8 +67,10 @@ struct RequirementCollector
     /// source declared :durative-actions.
     bool rewards = false;
     bool durative = false;
+    /// Whether (total-cost) is the action cost: the source declared :action-costs (otherwise a numeric fluent).
+    bool action_costs = false;
 
-    static bool is_total_cost(FunctionSkeletonView function) { return std::string_view(function.name()) == "total-cost"; }
+    [[nodiscard]] bool is_total_cost(FunctionSkeletonView function) const { return action_costs && std::string_view(function.name()) == "total-cost"; }
 
     [[nodiscard]] bool is_reward(FunctionSkeletonView function) const { return rewards && std::string_view(function.name()) == "reward"; }
 
@@ -366,6 +368,7 @@ urd::Store<urd::sequence<RequirementKind>> infer_requirements(DomainView domain)
     auto collector = RequirementCollector {};
     collector.rewards = declares_rewards(domain.requirements());
     collector.durative = declares(domain.requirements(), DurativeActions);
+    collector.action_costs = declares(domain.requirements(), ActionCosts);
     // The strict parser demands :strips of every domain.
     collector.requirements.insert(Strips);
     collector.visit_all(domain.types());
@@ -385,6 +388,7 @@ urd::Store<urd::sequence<RequirementKind>> infer_requirements(TaskView task, Dom
     auto collector = RequirementCollector {};
     collector.rewards = declares_rewards(domain.requirements()) || declares_rewards(task.requirements());
     collector.durative = declares(domain.requirements(), DurativeActions);
+    collector.action_costs = declares(domain.requirements(), ActionCosts);
     if (task.goal_reward())
         collector.requirements.insert(Rewards);
     collector.visit_all(task.types());

@@ -200,6 +200,26 @@
             "strict": true,
             "domain_file": "strict_task_requirement_redundant_with_domain/domain.pddl",
             "task_file": "strict_task_requirement_redundant_with_domain/task.pddl"
+        },
+        {
+            "name": "action-costs metric not total-cost",
+            "expected_error": "SemanticError",
+            "expected_message": "A metric reading (total-cost) under :action-costs does not minimize it",
+            "domain_file": "action_costs_metric_not_total_cost/domain.pddl",
+            "task_file": "action_costs_metric_not_total_cost/task.pddl"
+        },
+        {
+            "name": "action-costs negative cost",
+            "expected_error": "SemanticError",
+            "expected_message": "A cost under :action-costs is not a number no less than 0 or a function term",
+            "domain_file": "action_costs_negative_cost/domain.pddl"
+        },
+        {
+            "name": "action-costs negative initial value",
+            "expected_error": "SemanticError",
+            "expected_message": "A function under :action-costs is initialized to a value below 0",
+            "domain_file": "action_costs_negative_initial_value/domain.pddl",
+            "task_file": "action_costs_negative_initial_value/task.pddl"
         }
     ]
 }

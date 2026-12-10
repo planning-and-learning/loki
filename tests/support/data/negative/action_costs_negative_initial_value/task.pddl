@@ -1,0 +1,6 @@
+(define (problem action-cost-task)
+  (:domain action-cost-domain)
+  (:init (= (total-cost) 0) (= (price) -1))
+  (:goal (and))
+  (:metric minimize (total-cost))
+)
