@@ -170,7 +170,8 @@ formalism::EffectView AstBuilder::parse_effect_node(const ast::EffectNumeric& no
     // Bare :action-costs: an action's cost is a number no less than 0 or a function term (other than total-cost).
     if (m_parse_context.active_action_costs && !m_parse_context.active_numeric_fluents && is_total_cost_increase && !is_nonnegative_number(expression)
         && (!std::holds_alternative<formalism::FunctionTermView>(expression) || is_term(expression, "total-cost")))
-        m_diagnostics.throw_at(node.expression, ygg::diagnostics::SemanticError("A cost under :action-costs is not a number no less than 0 or a function term"));
+        m_diagnostics.throw_at(node.expression,
+                               ygg::diagnostics::SemanticError("A cost under :action-costs is not a number no less than 0 or a function term"));
     auto data = formalism::checkout<formalism::Effect<formalism::NumericTag>>(m_builder);
     data->operation = op;
     data->function = function_term.index();
@@ -465,9 +466,10 @@ formalism::MetricView AstBuilder::parse_metric(const ast::Metric& node)
     if (m_parse_context.active_action_costs && reads_term(expression, "total-cost")
         && (optimization_direction != formalism::OptimizationDirection::Minimize
             || !is_action_costs_metric(expression, m_parse_context.active_requirements.contains(formalism::RequirementKind::DurativeActions))))
-        m_diagnostics.throw_at(node,
-                               ygg::diagnostics::SemanticError("A metric reading (total-cost) under :action-costs does not minimize it or, with :durative-actions, a "
-                                                               "linear combination of (total-cost) and (total-time) with weights no less than 0"));
+        m_diagnostics.throw_at(
+            node,
+            ygg::diagnostics::SemanticError("A metric reading (total-cost) under :action-costs does not minimize it or, with :durative-actions, a "
+                                            "linear combination of (total-cost) and (total-time) with weights no less than 0"));
     auto data = formalism::checkout<formalism::Metric>(m_builder);
     data->optimization_direction = optimization_direction;
     urd::assign(data->expression, expression);
