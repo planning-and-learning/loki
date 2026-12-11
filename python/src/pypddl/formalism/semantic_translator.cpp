@@ -43,15 +43,14 @@ void bind_semantic_translator(nb::module_& m)
 
     m.def(
         "translate_domain",
-        [](formalism::DomainView domain, const semantic::TranslatorOptions& options) { return semantic::translate(domain, options); },
+        nb::overload_cast<formalism::DomainView, const semantic::TranslatorOptions&>(&semantic::translate),
         "domain"_a,
         "options"_a,
         nb::keep_alive<0, 1>(),
         "Translate and normalize a parsed domain.");
     m.def(
         "translate_task",
-        [](formalism::TaskView task, const semantic::DomainTranslationResult& domain_translation, const semantic::TranslatorOptions& options)
-        { return semantic::translate(task, domain_translation, options); },
+        nb::overload_cast<formalism::TaskView, const semantic::DomainTranslationResult&, const semantic::TranslatorOptions&>(&semantic::translate),
         "task"_a,
         "domain_translation"_a,
         "options"_a,

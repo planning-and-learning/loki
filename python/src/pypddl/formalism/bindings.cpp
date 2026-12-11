@@ -14,6 +14,7 @@
 #include <urd/python/sequences/sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/python/bindings.hpp>
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -110,32 +111,16 @@ void bind_formalism_enums(nb::module_& m)
         .value("OverAll", formalism::TimeSpecifier::OverAll);
 }
 
-template<typename T>
-void bind_insert(RepositoryBinding& repository)
-{
-    // The record is canonicalized where it is (its lists sorted) and interned: records are not copied.
-    repository.def("insert", [](Repository& self, urd::data<T>& data) { return self.insert(data); }, nb::arg("data"));
-    // A builder is interned with its children, built ones first, through scratch records of a builder storage of its own;
-    // it is given its record's key (and, where the record was stored already, what does not identify it).
-    repository.def(
-        "insert",
-        [](Repository& self, urd::builder<T, Repository>& built)
-        {
-            auto storage = Builder {};
-            return self.insert(built, storage);
-        },
-        nb::arg("builder"));
-}
-
 /// Every record of SymbolRepositoryTypes, in its order: bind_record (<Name>Index, <Name>Data, <Name>Builder and the view
-/// <Name>), and Repository.insert of its data and of its builder.
+/// <Name>), and Repository.insert of its data and of its builder (through a Builder) and Repository.view of its key.
 void bind_records(nb::module_& m, RepositoryBinding& repository)
 {
     boost::mp11::mp_for_each<boost::mp11::mp_transform<boost::mp11::mp_identity, SymbolRepositoryTypes>>(
         [&]<typename T>(boost::mp11::mp_identity<T> /*kind*/)
         {
             urd::python::bind_record<T, Repository>(m);
-            bind_insert<T>(repository);
+            ygg::bind_insert<T>(repository);
+            ygg::bind_insert_builder<T, Builder>(repository);
         });
 }
 
