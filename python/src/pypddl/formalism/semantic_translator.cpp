@@ -41,22 +41,20 @@ void bind_semantic_translator(nb::module_& m)
         .def_prop_ro("translated_task", &semantic::ProblemTranslationResult::translated_task)
         .def("repository", nb::overload_cast<>(&semantic::ProblemTranslationResult::repository), nb::rv_policy::reference_internal);
 
-    m.def(
-        "translate_domain",
-        nb::overload_cast<formalism::DomainView, const semantic::TranslatorOptions&>(&semantic::translate),
-        "domain"_a,
-        "options"_a,
-        nb::keep_alive<0, 1>(),
-        "Translate and normalize a parsed domain.");
-    m.def(
-        "translate_task",
-        nb::overload_cast<formalism::TaskView, const semantic::DomainTranslationResult&, const semantic::TranslatorOptions&>(&semantic::translate),
-        "task"_a,
-        "domain_translation"_a,
-        "options"_a,
-        nb::keep_alive<0, 1>(),
-        nb::keep_alive<0, 2>(),
-        "Translate and normalize a parsed task with a matching domain translation.");
+    m.def("translate_domain",
+          nb::overload_cast<formalism::DomainView, const semantic::TranslatorOptions&>(&semantic::translate),
+          "domain"_a,
+          "options"_a,
+          nb::keep_alive<0, 1>(),
+          "Translate and normalize a parsed domain.");
+    m.def("translate_task",
+          nb::overload_cast<formalism::TaskView, const semantic::DomainTranslationResult&, const semantic::TranslatorOptions&>(&semantic::translate),
+          "task"_a,
+          "domain_translation"_a,
+          "options"_a,
+          nb::keep_alive<0, 1>(),
+          nb::keep_alive<0, 2>(),
+          "Translate and normalize a parsed task with a matching domain translation.");
 }
 
 }  // namespace loki::formalism
