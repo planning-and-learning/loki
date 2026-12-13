@@ -457,6 +457,26 @@ TEST(LokiSemanticTranslator, ConstantMetricUsesNumericFluents)
     EXPECT_NO_THROW(static_cast<void>(reparsed.parse_task(task_text)));
 }
 
+TEST(LokiSemanticTranslator, TaskRequirementsProvideTheMakespan)
+{
+    const auto strict = semantic::ParserOptions { .strict = true, .add_action_costs = false };
+    const auto domain = std::string("(define (domain d) (:requirements :strips) (:predicates (p)) (:action a :parameters () :effect (p)))");
+    const auto check = [&](const std::string& sections, formalism::RequirementKind expected)
+    {
+        auto parser = semantic::Parser(domain, strict);
+        const auto task = parser.parse_task("(define (problem q) (:domain d) " + sections + " (:goal (p)) (:metric minimize (total-time)))");
+        const auto domain_translation = semantic::translate(parser.domain());
+        const auto task_translation = semantic::translate(task, domain_translation);
+        const auto translated = task_translation.translated_task();
+        ASSERT_EQ(translated.requirements().size(), 1);
+        EXPECT_TRUE(has_requirement_kind(translated.requirements(), expected));
+        auto reparsed = semantic::Parser(fmt::format("{}", domain_translation.translated_domain()), strict);
+        EXPECT_NO_THROW(static_cast<void>(reparsed.parse_task(fmt::format("{}", translated))));
+    };
+    check("(:requirements :timed-initial-literals) (:init (at 4 (p)))", formalism::RequirementKind::TimedInitialLiterals);
+    check("(:requirements :durative-actions) (:init)", formalism::RequirementKind::DurativeActions);
+}
+
 TEST(LokiSemanticTranslator, TaskCannotChangeDomainTypes)
 {
     semantic::Parser parser(fixture_path("either_typing"));

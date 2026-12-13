@@ -63,8 +63,7 @@ struct RequirementCollector
 {
     urd::Store<urd::set<RequirementKind>, urd::sorted, urd::stable_refs> requirements;
 
-    /// Whether (reward) is PPDDL's reward fluent: the source declared :rewards; whether (total-time) is the makespan: the
-    /// source declared :durative-actions.
+    /// Capabilities provided by the source requirements before translation.
     bool rewards = false;
     bool durative = false;
     /// Whether (total-cost) is the action cost: the source declared :action-costs (otherwise a numeric fluent).
@@ -74,9 +73,8 @@ struct RequirementCollector
 
     [[nodiscard]] bool is_reward(FunctionSkeletonView function) const { return rewards && std::string_view(function.name()) == "reward"; }
 
-    /// What a function requires: :action-costs for (total-cost), :rewards for PPDDL's (reward), else :numeric-fluents.
     [[nodiscard]] bool is_total_time(FunctionSkeletonView function) const
-    { return durative && std::string_view(function.name()) == "total-time" && function.parameters().empty(); }
+    { return std::string_view(function.name()) == "total-time" && function.parameters().empty() && (durative || requirements.contains(TimedInitialLiterals)); }
 
     [[nodiscard]] RequirementKind function_requirement(FunctionSkeletonView function) const
     { return is_total_cost(function) ? ActionCosts : is_reward(function) ? Rewards : is_total_time(function) ? DurativeActions : NumericFluents; }
@@ -387,7 +385,7 @@ urd::Store<urd::sequence<RequirementKind>> infer_requirements(TaskView task, Dom
 {
     auto collector = RequirementCollector {};
     collector.rewards = declares_rewards(domain.requirements()) || declares_rewards(task.requirements());
-    collector.durative = declares(domain.requirements(), DurativeActions);
+    collector.durative = declares(domain.requirements(), DurativeActions) || declares(task.requirements(), DurativeActions);
     collector.action_costs = declares(domain.requirements(), ActionCosts);
     if (task.goal_reward())
         collector.requirements.insert(Rewards);
@@ -405,6 +403,10 @@ urd::Store<urd::sequence<RequirementKind>> infer_requirements(TaskView task, Dom
     collector.visit_all(task.axioms());
     if (const auto constraints = task.constraints())
         collector.visit(constraints.value());
+
+    // :timed-initial-literals already provides :durative-actions for (total-time).
+    if (collector.requirements.contains(TimedInitialLiterals))
+        collector.requirements.erase(DurativeActions);
 
     // What a domain requirement provides needs no declaration in the task, and declaring it again is redundant.
     collector.requirements.erase(Strips);
