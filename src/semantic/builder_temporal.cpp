@@ -4,7 +4,9 @@
 #include "builder.hpp"
 #include "checks.hpp"
 #include "context.hpp"
-#include "diagnostics.hpp"
+#include "loki/semantic/errors.hpp"
+
+#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/effects.hpp"

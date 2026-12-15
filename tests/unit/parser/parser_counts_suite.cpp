@@ -168,7 +168,7 @@ void expect_parse_format_reparse(const std::filesystem::path& path, ParseFn pars
     const auto source = ygg::common::read_file(path);
     auto first = source.cbegin();
     const auto last = source.cend();
-    parser::ErrorHandlerType error_handler(first, last, std::cerr);
+    ygg::diagnostics::StringErrorHandler error_handler(first, last, std::cerr);
 
     auto ast = Node {};
     ASSERT_TRUE(parse(source, ast, error_handler)) << path;
@@ -176,7 +176,7 @@ void expect_parse_format_reparse(const std::filesystem::path& path, ParseFn pars
     const auto printed = fmt::format("{}", ast);
     auto printed_first = printed.cbegin();
     const auto printed_last = printed.cend();
-    parser::ErrorHandlerType printed_error_handler(printed_first, printed_last, std::cerr);
+    ygg::diagnostics::StringErrorHandler printed_error_handler(printed_first, printed_last, std::cerr);
 
     auto reparsed = Node {};
     EXPECT_TRUE(parse(printed, reparsed, printed_error_handler)) << path << '\n' << printed;
@@ -293,7 +293,7 @@ TEST(LokiParserCountsSuite, RawArithmeticAstPreservesEmptyAndUnaryMultiExpressio
         const auto source = std::string(item.source);
         auto first = source.cbegin();
         const auto last = source.cend();
-        parser::ErrorHandlerType error_handler(first, last, std::cerr);
+        ygg::diagnostics::StringErrorHandler error_handler(first, last, std::cerr);
         auto expression = ast::FunctionExpression {};
 
         ASSERT_TRUE(ygg::diagnostics::parse_full(source, parser::function_expression(), expression, error_handler));
@@ -336,7 +336,7 @@ TEST(LokiParserCountsSuite, GroupedAstRetainsNamesTypesSpansAndDeclarationOrder)
   (:derived (q ?x ?y - child ?tail) (and))
   (:action second :parameters () :effect (and))
   (:derived (r ?x - parent) (and))))");
-    parser::ErrorHandlerType handler(source.cbegin(), source.cend(), std::cerr);
+    ygg::diagnostics::StringErrorHandler handler(source.cbegin(), source.cend(), std::cerr);
     auto domain = ast::Domain {};
     ASSERT_TRUE(parser::parse_domain(source, domain, handler));
     auto expect_span = [&](const boost::spirit::x3::position_tagged& node, const std::string& expected)
@@ -407,7 +407,7 @@ TEST(LokiParserCountsSuite, GroupedAstRetainsNamesTypesSpansAndDeclarationOrder)
     EXPECT_LT(printed.find("(:action first"), printed.find("(:derived (q"));
     EXPECT_LT(printed.find("(:derived (q"), printed.find("(:action second"));
     EXPECT_LT(printed.find("(:action second"), printed.find("(:derived (r"));
-    parser::ErrorHandlerType printed_handler(printed.cbegin(), printed.cend(), std::cerr);
+    ygg::diagnostics::StringErrorHandler printed_handler(printed.cbegin(), printed.cend(), std::cerr);
     auto reparsed = ast::Domain {};
     ASSERT_TRUE(parser::parse_domain(printed, reparsed, printed_handler));
     EXPECT_EQ(fmt::format("{}", reparsed), printed);
@@ -421,7 +421,7 @@ TEST(LokiParserCountsSuite, TaskObjectGroupsAndTaskAxiomsRoundTrip)
   (:requirements :strips :typing)
   (:objects one two - child loose) (:init) (:goal (and))
   (:derived (q ?x ?y - child ?tail) (and))))");
-    parser::ErrorHandlerType handler(source.cbegin(), source.cend(), std::cerr);
+    ygg::diagnostics::StringErrorHandler handler(source.cbegin(), source.cend(), std::cerr);
     auto task = ast::Task {};
     ASSERT_TRUE(parser::parse_task(source, task, handler));
     ASSERT_EQ(task.requirements.size(), 2);
@@ -435,7 +435,7 @@ TEST(LokiParserCountsSuite, TaskObjectGroupsAndTaskAxiomsRoundTrip)
     ASSERT_EQ(task.axioms.size(), 1);
     ASSERT_EQ(task.axioms[0].head.parameters.size(), 2);
     const auto printed = fmt::format("{}", task);
-    parser::ErrorHandlerType printed_handler(printed.cbegin(), printed.cend(), std::cerr);
+    ygg::diagnostics::StringErrorHandler printed_handler(printed.cbegin(), printed.cend(), std::cerr);
     auto reparsed = ast::Task {};
     ASSERT_TRUE(parser::parse_task(printed, reparsed, printed_handler));
     EXPECT_EQ(fmt::format("{}", reparsed), printed);

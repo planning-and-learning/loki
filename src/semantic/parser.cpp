@@ -5,7 +5,9 @@
 
 #include "builder.hpp"
 #include "context.hpp"
-#include "diagnostics.hpp"
+#include "loki/semantic/errors.hpp"
+
+#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/parser/parser.hpp"
 #include "loki/semantic/errors.hpp"
@@ -39,7 +41,7 @@ struct Parser::Impl
 
 private:
     ParserOptions m_options;
-    DiagnosticContext m_diagnostics;
+    ygg::diagnostics::DiagnosticContext m_diagnostics;
     DomainContext m_domain_context;
     urd::Store<urd::sequence<std::shared_ptr<detail::TranslationStorage>>> m_task_storages;
 
@@ -83,11 +85,11 @@ Parser::Impl::Impl(std::string domain_source, std::string source_name, ParserOpt
     domain_source = lowercase(std::move(domain_source));
     auto first = domain_source.cbegin();
     auto syntax_errors = std::ostringstream {};
-    parser::ErrorHandlerType error_handler(first, domain_source.cend(), syntax_errors, std::move(source_name));
+    ygg::diagnostics::StringErrorHandler error_handler(first, domain_source.cend(), syntax_errors, std::move(source_name));
     ast::Domain domain_ast;
     if (!ygg::diagnostics::parse_full(first, domain_source.cend(), parser::domain(), domain_ast, error_handler))
-        throw DiagnosticContext::parse_error(error_handler, "Could not parse PDDL domain.", first);
-    auto scope = DiagnosticContext::Scope { m_diagnostics, error_handler };
+        throw ygg::diagnostics::DiagnosticContext::parse_error(error_handler, "Could not parse PDDL domain.", first);
+    auto scope = ygg::diagnostics::DiagnosticContext::Scope { m_diagnostics, error_handler };
     parse_domain_ast(domain_ast);
 }
 
@@ -110,11 +112,11 @@ formalism::TaskView Parser::Impl::parse_task_source(std::string source, const st
     source = lowercase(std::move(source));
     auto first = source.cbegin();
     auto syntax_errors = std::ostringstream {};
-    parser::ErrorHandlerType error_handler(first, source.cend(), syntax_errors, source_name);
+    ygg::diagnostics::StringErrorHandler error_handler(first, source.cend(), syntax_errors, source_name);
     ast::Task task_ast;
     if (!ygg::diagnostics::parse_full(first, source.cend(), parser::task(), task_ast, error_handler))
-        throw DiagnosticContext::parse_error(error_handler, "Could not parse PDDL task.", first);
-    auto scope = DiagnosticContext::Scope { m_diagnostics, error_handler };
+        throw ygg::diagnostics::DiagnosticContext::parse_error(error_handler, "Could not parse PDDL task.", first);
+    auto scope = ygg::diagnostics::DiagnosticContext::Scope { m_diagnostics, error_handler };
     return parse_task_ast(task_ast);
 }
 

@@ -4,7 +4,9 @@
 #include "mappings.hpp"
 
 #include "ast_mappings.hpp"
-#include "diagnostics.hpp"
+#include "loki/semantic/errors.hpp"
+
+#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/semantic/errors.hpp"
 
@@ -46,7 +48,7 @@ std::optional<E> from_name(const std::array<const char*, N>& names, std::string_
 }
 }  // namespace
 
-formalism::RequirementKind requirement_kind(const ast::Requirement& node, const DiagnosticContext& diagnostics)
+formalism::RequirementKind requirement_kind(const ast::Requirement& node, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     const auto& name = node.name.text;
     if (const auto kind = from_name<formalism::RequirementKind>(formalism::requirement_kind_names, ":" + name))
@@ -85,10 +87,10 @@ urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(f
     return { kind };
 }
 
-urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(const ast::Requirement& node, const DiagnosticContext& diagnostics)
+urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(const ast::Requirement& node, const ygg::diagnostics::DiagnosticContext& diagnostics)
 { return requirement_capabilities(requirement_kind(node, diagnostics)); }
 
-formalism::BinaryComparator comparator(const ast::ConditionNumericConstraint& node, const DiagnosticContext& diagnostics)
+formalism::BinaryComparator comparator(const ast::ConditionNumericConstraint& node, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     auto op = key(node.comparator);
     if (const auto comparator = from_name<formalism::BinaryComparator>(formalism::binary_comparator_names, op))
@@ -107,7 +109,7 @@ formalism::BinaryArithmeticOperator binary_operator(std::string op)
 formalism::MultiArithmeticOperator multi_operator(std::string op)
 { return key(std::move(op)) == "*" ? formalism::MultiArithmeticOperator::Mul : formalism::MultiArithmeticOperator::Add; }
 
-formalism::NumericEffectOperator numeric_effect_operator(const ast::EffectNumeric& node, const DiagnosticContext& diagnostics)
+formalism::NumericEffectOperator numeric_effect_operator(const ast::EffectNumeric& node, const ygg::diagnostics::DiagnosticContext& diagnostics)
 {
     auto op = key(node.op);
     if (const auto effect_operator = from_name<formalism::NumericEffectOperator>(formalism::numeric_effect_operator_names, op))

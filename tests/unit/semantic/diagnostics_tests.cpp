@@ -96,7 +96,7 @@ TEST(LokiSemanticDiagnostics, NestedExpressionKeepsItsFirstFailureAndContext)
 {
     const auto source = std::string("  (and (p) ; ) is a comment\n");
     auto output = std::ostringstream {};
-    auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+    auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
     auto condition = ast::Condition {};
     EXPECT_FALSE(ygg::diagnostics::parse_full(source, parser::condition(), condition, handler));
     ASSERT_TRUE(handler.last_error());
@@ -133,7 +133,7 @@ TEST(LokiSemanticDiagnostics, OnlyIdentifiedChildConditionsOwnTheirErrors)
     {
         SCOPED_TRACE(item.source);
         auto output = std::ostringstream {};
-        auto handler = parser::ErrorHandlerType(item.source.cbegin(), item.source.cend(), output);
+        auto handler = ygg::diagnostics::StringErrorHandler(item.source.cbegin(), item.source.cend(), output);
         auto condition = ast::Condition {};
         EXPECT_FALSE(ygg::diagnostics::parse_full(item.source, parser::condition(), condition, handler));
         ASSERT_TRUE(handler.last_error());
@@ -164,7 +164,7 @@ TEST(LokiSemanticDiagnostics, OnlyIdentifiedChildEffectsOwnTheirErrors)
     {
         SCOPED_TRACE(source);
         auto output = std::ostringstream {};
-        auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+        auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
         auto effect = ast::Effect {};
         EXPECT_FALSE(ygg::diagnostics::parse_full(source, parser::effect(), effect, handler));
         ASSERT_TRUE(handler.last_error());
@@ -196,7 +196,7 @@ TEST(LokiSemanticDiagnostics, ExpectedSubjectsHaveReadableGrammarNames)
     {
         SCOPED_TRACE(source);
         auto output = std::ostringstream {};
-        auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+        auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
         auto file = ast::File {};
         EXPECT_FALSE(parser::parse_file(source, file, handler));
         ASSERT_TRUE(handler.last_error());
@@ -221,7 +221,7 @@ TEST(LokiSemanticDiagnostics, RequirementPrefixesAreSyntaxRatherThanNameCleanup)
         {
             SCOPED_TRACE(source);
             auto output = std::ostringstream {};
-            auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+            auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
             auto file = ast::File {};
             EXPECT_FALSE(parser::parse_file(source, file, handler));
             ASSERT_TRUE(handler.last_error());
@@ -306,7 +306,7 @@ TEST(LokiSemanticDiagnostics, KeywordPrefixesAndAmbiguousArithmeticStillParse)
     {
         SCOPED_TRACE(source);
         auto output = std::ostringstream {};
-        auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+        auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
         auto condition = ast::Condition {};
         EXPECT_TRUE(ygg::diagnostics::parse_full(source, parser::condition(), condition, handler));
         EXPECT_FALSE(handler.last_error());
@@ -328,7 +328,7 @@ TEST(LokiSemanticDiagnostics, KeywordPrefixesAndAmbiguousArithmeticStillParse)
     {
         SCOPED_TRACE(source);
         auto output = std::ostringstream {};
-        auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+        auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
         auto expression = ast::FunctionExpression {};
         EXPECT_TRUE(ygg::diagnostics::parse_full(source, parser::function_expression(), expression, handler));
         EXPECT_FALSE(handler.last_error());
@@ -340,7 +340,7 @@ TEST(LokiSemanticDiagnostics, KeywordPrefixesAndAmbiguousArithmeticStillParse)
     {
         SCOPED_TRACE(source);
         auto output = std::ostringstream {};
-        auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+        auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
         auto file = ast::File {};
         EXPECT_TRUE(parser::parse_file(source, file, handler));
         EXPECT_FALSE(handler.last_error());
@@ -358,7 +358,7 @@ TEST(LokiSemanticDiagnostics, ArithmeticErrorsKeepTheInnermostIdentifiedExpressi
     {
         SCOPED_TRACE(source);
         auto output = std::ostringstream {};
-        auto handler = parser::ErrorHandlerType(source.cbegin(), source.cend(), output);
+        auto handler = ygg::diagnostics::StringErrorHandler(source.cbegin(), source.cend(), output);
         auto expression = ast::FunctionExpression {};
         EXPECT_FALSE(ygg::diagnostics::parse_full(source, parser::function_expression(), expression, handler));
         ASSERT_TRUE(handler.last_error());

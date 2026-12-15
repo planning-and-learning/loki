@@ -14,6 +14,7 @@
 #include "loki/formalism/term.hpp"
 #include "loki/semantic/options.hpp"
 
+#include <yggdrasil/diagnostics/declarations.hpp>
 #include <cstddef>
 #include <optional>
 #include <set>
@@ -30,7 +31,6 @@
 namespace loki::semantic
 {
 
-struct DiagnosticContext;
 struct DomainContext;
 struct ParseContext;
 struct SemanticChecks;
@@ -41,7 +41,7 @@ class AstBuilder
 {
 public:
     AstBuilder(const ParserOptions& options,
-               const DiagnosticContext& diagnostics,
+               const ygg::diagnostics::DiagnosticContext& diagnostics,
                formalism::Repository& repository,
                DomainContext& domain_context,
                ParseContext& parse_context);
@@ -66,7 +66,7 @@ private:
     };
 
     const ParserOptions& m_options;
-    const DiagnosticContext& m_diagnostics;
+    const ygg::diagnostics::DiagnosticContext& m_diagnostics;
     formalism::Builder m_builder;
     formalism::Repository& m_repository;
     DomainContext& m_domain_context;

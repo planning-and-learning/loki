@@ -14,7 +14,6 @@ add_library(
     semantic/builder_temporal.cpp
     semantic/canonical_copy.cpp
     semantic/context.cpp
-    semantic/diagnostics.cpp
     semantic/infer_requirements.cpp
     semantic/mappings.cpp
     semantic/parser.cpp

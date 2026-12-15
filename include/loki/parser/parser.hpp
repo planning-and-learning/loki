@@ -5,8 +5,8 @@
 #define LOKI_PARSER_PARSER_HPP_
 
 #include "loki/ast/ast.hpp"
-#include "loki/parser/config.hpp"
 
+#include <yggdrasil/diagnostics/x3.hpp>
 #include <boost/spirit/home/x3.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -166,13 +166,13 @@ rules::domain_type const& domain();
 rules::task_type const& task();
 rules::file_type const& file();
 
-inline bool parse_domain(const std::string& source, ast::Domain& out, ErrorHandlerType& error_handler)
+inline bool parse_domain(const std::string& source, ast::Domain& out, ygg::diagnostics::StringErrorHandler& error_handler)
 { return ygg::diagnostics::parse_full(source, domain(), out, error_handler); }
 
-inline bool parse_task(const std::string& source, ast::Task& out, ErrorHandlerType& error_handler)
+inline bool parse_task(const std::string& source, ast::Task& out, ygg::diagnostics::StringErrorHandler& error_handler)
 { return ygg::diagnostics::parse_full(source, task(), out, error_handler); }
 
-inline bool parse_file(const std::string& source, ast::File& out, ErrorHandlerType& error_handler)
+inline bool parse_file(const std::string& source, ast::File& out, ygg::diagnostics::StringErrorHandler& error_handler)
 { return ygg::diagnostics::parse_full(source, file(), out, error_handler); }
 
 }

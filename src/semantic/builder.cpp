@@ -6,7 +6,9 @@
 #include "ast_mappings.hpp"
 #include "checks.hpp"
 #include "context.hpp"
-#include "diagnostics.hpp"
+#include "loki/semantic/errors.hpp"
+
+#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/repository.hpp"
@@ -26,7 +28,7 @@ AstBuilder::VariableScope::VariableScope(ParseContext& context) : m_context(cont
 AstBuilder::VariableScope::~VariableScope() { m_context.variable_scopes.pop_scope(); }
 
 AstBuilder::AstBuilder(const ParserOptions& options,
-                       const DiagnosticContext& diagnostics,
+                       const ygg::diagnostics::DiagnosticContext& diagnostics,
                        formalism::Repository& repository,
                        DomainContext& domain_context,
                        ParseContext& parse_context) :
