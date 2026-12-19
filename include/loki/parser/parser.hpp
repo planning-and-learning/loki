@@ -6,10 +6,10 @@
 
 #include "loki/ast/ast.hpp"
 
-#include <yggdrasil/diagnostics/x3.hpp>
 #include <boost/spirit/home/x3.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 namespace loki::parser
 {

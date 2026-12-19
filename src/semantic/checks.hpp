@@ -6,9 +6,6 @@
 
 #include "ast_mappings.hpp"
 #include "context.hpp"
-#include "loki/semantic/errors.hpp"
-
-#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/formalism/object_view.hpp"
 #include "loki/formalism/parameter_view.hpp"
@@ -29,12 +26,14 @@
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
 #include <vector>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 namespace loki::semantic
 {
 
 // Symbol lookups that fail with a positioned diagnostic.
-inline formalism::VariableView lookup_variable(const ParseContext& parse_context, const ygg::diagnostics::DiagnosticContext& diagnostics, const ast::Identifier& identifier)
+inline formalism::VariableView
+lookup_variable(const ParseContext& parse_context, const ygg::diagnostics::DiagnosticContext& diagnostics, const ast::Identifier& identifier)
 {
     const auto name = key(identifier.text);
     // The innermost binding: inner scopes shadow outer ones.
@@ -43,8 +42,10 @@ inline formalism::VariableView lookup_variable(const ParseContext& parse_context
     diagnostics.throw_at(identifier, UndefinedVariableError(identifier.text));
 }
 
-inline formalism::ObjectView
-lookup_object(const DomainContext& domain_context, const ParseContext& parse_context, const ygg::diagnostics::DiagnosticContext& diagnostics, const ast::Identifier& identifier)
+inline formalism::ObjectView lookup_object(const DomainContext& domain_context,
+                                           const ParseContext& parse_context,
+                                           const ygg::diagnostics::DiagnosticContext& diagnostics,
+                                           const ast::Identifier& identifier)
 {
     const auto name = key(identifier.text);
     if (auto it = parse_context.task_objects.find(name); it != parse_context.task_objects.end())

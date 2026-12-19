@@ -14,7 +14,6 @@
 #include "loki/formalism/term.hpp"
 #include "loki/semantic/options.hpp"
 
-#include <yggdrasil/diagnostics/declarations.hpp>
 #include <cstddef>
 #include <optional>
 #include <set>
@@ -27,6 +26,7 @@
 #include <urd/repr/values/unordered_flat_set.hpp>
 #include <urd/store.hpp>
 #include <vector>
+#include <yggdrasil/diagnostics/declarations.hpp>
 
 namespace loki::semantic
 {

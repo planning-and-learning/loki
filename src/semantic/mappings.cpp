@@ -4,9 +4,6 @@
 #include "mappings.hpp"
 
 #include "ast_mappings.hpp"
-#include "loki/semantic/errors.hpp"
-
-#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/semantic/errors.hpp"
 
@@ -17,6 +14,7 @@
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 namespace loki::semantic
 {
@@ -87,7 +85,8 @@ urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(f
     return { kind };
 }
 
-urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(const ast::Requirement& node, const ygg::diagnostics::DiagnosticContext& diagnostics)
+urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(const ast::Requirement& node,
+                                                                               const ygg::diagnostics::DiagnosticContext& diagnostics)
 { return requirement_capabilities(requirement_kind(node, diagnostics)); }
 
 formalism::BinaryComparator comparator(const ast::ConditionNumericConstraint& node, const ygg::diagnostics::DiagnosticContext& diagnostics)

@@ -4,9 +4,6 @@
 #include "builder.hpp"
 #include "checks.hpp"
 #include "context.hpp"
-#include "loki/semantic/errors.hpp"
-
-#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/effects.hpp"
@@ -22,6 +19,7 @@
 #include <urd/store.hpp>
 #include <utility>
 #include <variant>
+#include <yggdrasil/diagnostics/x3.hpp>
 
 // Durative actions (PDDL 2.1) and timed initial literals (PDDL 2.2).
 

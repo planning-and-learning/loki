@@ -5,9 +5,6 @@
 
 #include "builder.hpp"
 #include "context.hpp"
-#include "loki/semantic/errors.hpp"
-
-#include <yggdrasil/diagnostics/x3.hpp>
 #include "loki/ast/ast.hpp"
 #include "loki/parser/parser.hpp"
 #include "loki/semantic/errors.hpp"
@@ -22,6 +19,7 @@
 #include <urd/repr/values/std_set.hpp>
 #include <urd/store.hpp>
 #include <utility>
+#include <yggdrasil/diagnostics/x3.hpp>
 #include <yggdrasil/io/project_path.hpp>
 
 namespace loki::semantic

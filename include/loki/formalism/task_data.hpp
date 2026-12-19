@@ -74,8 +74,8 @@ struct data<::loki::formalism::Task>
         timed_initial_literals(std::move(timed_initial_literals_)),
         initial_effects(std::move(initial_effects_)),
         goal(std::move(goal_)),
-        goal_reward(std::move(goal_reward_)),
-        metric(std::move(metric_)),
+        goal_reward(goal_reward_),
+        metric(metric_),
         axioms(std::move(axioms_)),
         constraints(std::move(constraints_))
     {
