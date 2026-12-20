@@ -87,26 +87,21 @@ struct data<::loki::formalism::Task>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"name", &data::name>,
-                           urd::field<"domain", &data::domain>,
-                           urd::field<"requirements", &data::requirements>,
-                           urd::field<"types", &data::types>,
-                           urd::field<"predicates", &data::predicates>,
-                           urd::field<"objects", &data::objects>,
-                           urd::field<"initial_literals", &data::initial_literals>,
-                           urd::field<"initial_function_values", &data::initial_function_values>,
-                           urd::field<"timed_initial_literals", &data::timed_initial_literals>,
-                           urd::field<"initial_effects", &data::initial_effects>,
-                           urd::field<"goal", &data::goal>,
-                           urd::field<"goal_reward", &data::goal_reward>,
-                           urd::field<"metric", &data::metric>,
-                           urd::field<"axioms", &data::axioms>,
-                           urd::field<"constraints", &data::constraints>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>,
+                               urd::field<"domain", &data::domain>,
+                               urd::field<"requirements", &data::requirements>,
+                               urd::field<"types", &data::types>,
+                               urd::field<"predicates", &data::predicates>,
+                               urd::field<"objects", &data::objects>,
+                               urd::field<"initial_literals", &data::initial_literals>,
+                               urd::field<"initial_function_values", &data::initial_function_values>,
+                               urd::field<"timed_initial_literals", &data::timed_initial_literals>,
+                               urd::field<"initial_effects", &data::initial_effects>,
+                               urd::field<"goal", &data::goal>,
+                               urd::field<"goal_reward", &data::goal_reward>,
+                               urd::field<"metric", &data::metric>,
+                               urd::field<"axioms", &data::axioms>,
+                               urd::field<"constraints", &data::constraints>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Task> key() const noexcept { return urd::key<::loki::formalism::Task>(index); }
 };

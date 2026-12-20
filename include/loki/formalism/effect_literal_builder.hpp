@@ -19,7 +19,7 @@ struct builder<::loki::formalism::Effect<::loki::formalism::LiteralTag>, C>
     urd::key<::loki::formalism::Effect<::loki::formalism::LiteralTag>> index;
     urd::child<::loki::formalism::Literal, C> literal;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"literal", &builder::literal>> {}; }
+    using fields = urd::Fields<urd::field<"literal", &builder::literal>>;
 };
 
 }

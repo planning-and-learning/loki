@@ -21,7 +21,7 @@ struct builder<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C
     urd::key<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>> index;
     urd::Store<urd::sequence<urd::child<::loki::formalism::EffectProbabilisticAlternative, C>>> alternatives;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"alternatives", &builder::alternatives>> {}; }
+    using fields = urd::Fields<urd::field<"alternatives", &builder::alternatives>>;
 };
 
 }

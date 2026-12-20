@@ -57,21 +57,15 @@ struct data<::loki::formalism::DurativeAction>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"name", &data::name>,
-                           urd::field<"original_name", &data::original_name>,
-                           urd::field<"parameters", &data::parameters>,
-                           urd::field<"original_arity", &data::original_arity>,
-                           urd::field<"duration", &data::duration>,
-                           urd::field<"condition", &data::condition>,
-                           urd::field<"effect", &data::effect>> {};
-    }
+    using fields = urd::Fields<urd::field<"name", &data::name>,
+                               urd::field<"original_name", &data::original_name>,
+                               urd::field<"parameters", &data::parameters>,
+                               urd::field<"original_arity", &data::original_arity>,
+                               urd::field<"duration", &data::duration>,
+                               urd::field<"condition", &data::condition>,
+                               urd::field<"effect", &data::effect>>;
 
-    static constexpr auto identifying_members() noexcept
-    { return urd::Members<&data::original_name, &data::parameters, &data::original_arity, &data::duration, &data::condition, &data::effect> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using identifying_members = urd::Members<&data::original_name, &data::parameters, &data::original_arity, &data::duration, &data::condition, &data::effect>;
 
     [[nodiscard]] urd::key<::loki::formalism::DurativeAction> key() const noexcept { return urd::key<::loki::formalism::DurativeAction>(index); }
 };

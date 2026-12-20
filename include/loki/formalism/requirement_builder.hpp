@@ -19,7 +19,7 @@ struct builder<::loki::formalism::Requirement, C>
     urd::key<::loki::formalism::Requirement> index;
     ::loki::formalism::RequirementKind kind {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"kind", &builder::kind>> {}; }
+    using fields = urd::Fields<urd::field<"kind", &builder::kind>>;
 };
 
 }

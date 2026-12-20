@@ -21,11 +21,8 @@ struct builder<::loki::formalism::Effect<::loki::formalism::NumericTag>, C>
     urd::child<::loki::formalism::FunctionTerm, C> function;
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> expression;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::
-            Fields<urd::field<"operation", &builder::operation>, urd::field<"function", &builder::function>, urd::field<"expression", &builder::expression>> {};
-    }
+    using fields =
+        urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"function", &builder::function>, urd::field<"expression", &builder::expression>>;
 };
 
 }

@@ -42,9 +42,7 @@ struct data<::loki::formalism::FunctionTerm>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"function", &data::function>, urd::field<"terms", &data::terms>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"function", &data::function>, urd::field<"terms", &data::terms>>;
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionTerm> key() const noexcept { return urd::key<::loki::formalism::FunctionTerm>(index); }
 };

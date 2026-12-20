@@ -43,9 +43,7 @@ struct data<::loki::formalism::Type>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"bases", &data::bases>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"bases", &data::bases>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Type> key() const noexcept { return urd::key<::loki::formalism::Type>(index); }
 };

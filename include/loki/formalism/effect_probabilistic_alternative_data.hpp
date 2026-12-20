@@ -35,9 +35,7 @@ struct data<::loki::formalism::EffectProbabilisticAlternative>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"probability", &data::probability>, urd::field<"effect", &data::effect>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"probability", &data::probability>, urd::field<"effect", &data::effect>>;
 
     [[nodiscard]] urd::key<::loki::formalism::EffectProbabilisticAlternative> key() const noexcept
     { return urd::key<::loki::formalism::EffectProbabilisticAlternative>(index); }

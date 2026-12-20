@@ -20,7 +20,7 @@ struct builder<::loki::formalism::TimedInitialLiteral, C>
     double time {};
     urd::child<::loki::formalism::Literal, C> literal;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"time", &builder::time>, urd::field<"literal", &builder::literal>> {}; }
+    using fields = urd::Fields<urd::field<"time", &builder::time>, urd::field<"literal", &builder::literal>>;
 };
 
 }

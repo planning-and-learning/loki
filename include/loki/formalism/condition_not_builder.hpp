@@ -19,7 +19,7 @@ struct builder<::loki::formalism::Condition<::loki::formalism::NotTag>, C>
     urd::key<::loki::formalism::Condition<::loki::formalism::NotTag>> index;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"condition", &builder::condition>> {}; }
+    using fields = urd::Fields<urd::field<"condition", &builder::condition>>;
 };
 
 }

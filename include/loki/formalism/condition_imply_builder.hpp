@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Condition<::loki::formalism::ImplyTag>, C>
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> left;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> right;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"left", &builder::left>, urd::field<"right", &builder::right>> {}; }
+    using fields = urd::Fields<urd::field<"left", &builder::left>, urd::field<"right", &builder::right>>;
 };
 
 }

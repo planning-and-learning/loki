@@ -19,7 +19,7 @@ struct builder<::loki::formalism::Variable, C>
     urd::key<::loki::formalism::Variable> index;
     urd::flat_string name;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>>;
 };
 
 }

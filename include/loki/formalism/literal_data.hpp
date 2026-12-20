@@ -34,9 +34,7 @@ struct data<::loki::formalism::Literal>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"atom", &data::atom>, urd::field<"polarity", &data::polarity>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"atom", &data::atom>, urd::field<"polarity", &data::polarity>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Literal> key() const noexcept { return urd::key<::loki::formalism::Literal>(index); }
 };

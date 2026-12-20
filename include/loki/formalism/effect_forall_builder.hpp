@@ -22,7 +22,7 @@ struct builder<::loki::formalism::Effect<::loki::formalism::ForallTag>, C>
     urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"effect", &builder::effect>> {}; }
+    using fields = urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"effect", &builder::effect>>;
 };
 
 }

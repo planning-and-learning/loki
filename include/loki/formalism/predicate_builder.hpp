@@ -22,7 +22,7 @@ struct builder<::loki::formalism::Predicate, C>
     urd::flat_string name;
     urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>>;
 };
 
 }

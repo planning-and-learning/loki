@@ -29,9 +29,7 @@ struct data<::loki::formalism::FunctionExpression<::loki::formalism::IsViolatedT
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>>;
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionExpression<::loki::formalism::IsViolatedTag>> key() const noexcept
     { return urd::key<::loki::formalism::FunctionExpression<::loki::formalism::IsViolatedTag>>(index); }

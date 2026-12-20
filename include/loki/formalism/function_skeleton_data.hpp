@@ -47,10 +47,7 @@ struct data<::loki::formalism::FunctionSkeleton>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"name", &data::name>, urd::field<"parameters", &data::parameters>, urd::field<"type", &data::type>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"parameters", &data::parameters>, urd::field<"type", &data::type>>;
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionSkeleton> key() const noexcept { return urd::key<::loki::formalism::FunctionSkeleton>(index); }
 };

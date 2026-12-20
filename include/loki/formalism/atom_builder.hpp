@@ -22,7 +22,7 @@ struct builder<::loki::formalism::Atom, C>
     urd::child<::loki::formalism::Predicate, C> predicate;
     urd::Store<urd::sequence<std::variant<urd::child<::loki::formalism::Variable, C>, urd::child<::loki::formalism::Object, C>>>> terms;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"terms", &builder::terms>> {}; }
+    using fields = urd::Fields<urd::field<"predicate", &builder::predicate>, urd::field<"terms", &builder::terms>>;
 };
 
 }

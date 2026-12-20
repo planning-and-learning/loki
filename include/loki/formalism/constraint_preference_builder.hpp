@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::PreferenceTag>, 
     urd::flat_string name;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C> constraint;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"constraint", &builder::constraint>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"constraint", &builder::constraint>>;
 };
 
 }

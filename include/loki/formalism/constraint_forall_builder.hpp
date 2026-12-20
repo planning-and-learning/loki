@@ -22,8 +22,7 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::ForallTag>, C>
     urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C> constraint;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"constraint", &builder::constraint>> {}; }
+    using fields = urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"constraint", &builder::constraint>>;
 };
 
 }

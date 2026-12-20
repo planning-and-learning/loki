@@ -30,9 +30,7 @@ struct data<::loki::formalism::TimedInitialLiteral>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"time", &data::time>, urd::field<"literal", &data::literal>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"time", &data::time>, urd::field<"literal", &data::literal>>;
 
     [[nodiscard]] urd::key<::loki::formalism::TimedInitialLiteral> key() const noexcept { return urd::key<::loki::formalism::TimedInitialLiteral>(index); }
 };

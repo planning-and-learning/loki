@@ -19,7 +19,7 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::IsViolat
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::IsViolatedTag>> index;
     urd::flat_string name;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>>;
 };
 
 }

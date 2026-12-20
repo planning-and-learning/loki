@@ -18,7 +18,7 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::Duration
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag>> index;
 
-    static constexpr auto fields() noexcept { return urd::Fields<> {}; }
+    using fields = urd::Fields<>;
 };
 
 }

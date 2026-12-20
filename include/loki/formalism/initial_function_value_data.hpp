@@ -40,9 +40,7 @@ struct data<::loki::formalism::InitialFunctionValue>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"function", &data::function>, urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"function", &data::function>, urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<::loki::formalism::InitialFunctionValue> key() const noexcept { return urd::key<::loki::formalism::InitialFunctionValue>(index); }
 };

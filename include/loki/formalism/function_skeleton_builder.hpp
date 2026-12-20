@@ -23,8 +23,7 @@ struct builder<::loki::formalism::FunctionSkeleton, C>
     urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
     urd::child<::loki::formalism::Type, C> type;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>, urd::field<"type", &builder::type>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>, urd::field<"type", &builder::type>>;
 };
 
 }

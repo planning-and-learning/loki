@@ -21,8 +21,7 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTa
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> left;
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> right;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"left", &builder::left>, urd::field<"right", &builder::right>> {}; }
+    using fields = urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"left", &builder::left>, urd::field<"right", &builder::right>>;
 };
 
 }

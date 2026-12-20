@@ -19,7 +19,7 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::NumberTa
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>> index;
     double value {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
+    using fields = urd::Fields<urd::field<"value", &builder::value>>;
 };
 
 }

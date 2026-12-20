@@ -36,9 +36,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::AndTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"effects", &data::effects>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"effects", &data::effects>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::AndTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::AndTag>>(index); }

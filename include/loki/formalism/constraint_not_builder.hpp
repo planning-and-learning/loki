@@ -19,7 +19,7 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::NotTag>, C>
     urd::key<::loki::formalism::Constraint<::loki::formalism::NotTag>> index;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C> constraint;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"constraint", &builder::constraint>> {}; }
+    using fields = urd::Fields<urd::field<"constraint", &builder::constraint>>;
 };
 
 }

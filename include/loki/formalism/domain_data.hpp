@@ -69,21 +69,16 @@ struct data<::loki::formalism::Domain>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"name", &data::name>,
-                           urd::field<"requirements", &data::requirements>,
-                           urd::field<"types", &data::types>,
-                           urd::field<"constants", &data::constants>,
-                           urd::field<"predicates", &data::predicates>,
-                           urd::field<"functions", &data::functions>,
-                           urd::field<"actions", &data::actions>,
-                           urd::field<"durative_actions", &data::durative_actions>,
-                           urd::field<"axioms", &data::axioms>,
-                           urd::field<"constraints", &data::constraints>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>,
+                               urd::field<"requirements", &data::requirements>,
+                               urd::field<"types", &data::types>,
+                               urd::field<"constants", &data::constants>,
+                               urd::field<"predicates", &data::predicates>,
+                               urd::field<"functions", &data::functions>,
+                               urd::field<"actions", &data::actions>,
+                               urd::field<"durative_actions", &data::durative_actions>,
+                               urd::field<"axioms", &data::axioms>,
+                               urd::field<"constraints", &data::constraints>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Domain> key() const noexcept { return urd::key<::loki::formalism::Domain>(index); }
 };

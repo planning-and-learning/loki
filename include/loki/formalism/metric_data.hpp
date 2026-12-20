@@ -37,10 +37,7 @@ struct data<::loki::formalism::Metric>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"optimization_direction", &data::optimization_direction>, urd::field<"expression", &data::expression>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"optimization_direction", &data::optimization_direction>, urd::field<"expression", &data::expression>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Metric> key() const noexcept { return urd::key<::loki::formalism::Metric>(index); }
 };

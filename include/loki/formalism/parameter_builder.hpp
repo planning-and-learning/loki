@@ -22,7 +22,7 @@ struct builder<::loki::formalism::Parameter, C>
     urd::child<::loki::formalism::Variable, C> variable;
     urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> types;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"variable", &builder::variable>, urd::field<"types", &builder::types>> {}; }
+    using fields = urd::Fields<urd::field<"variable", &builder::variable>, urd::field<"types", &builder::types>>;
 };
 
 }

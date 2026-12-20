@@ -31,9 +31,7 @@ struct data<::loki::formalism::Effect<::loki::formalism::TimedTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"time", &data::time>, urd::field<"effect", &data::effect>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"time", &data::time>, urd::field<"effect", &data::effect>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Effect<::loki::formalism::TimedTag>> key() const noexcept
     { return urd::key<::loki::formalism::Effect<::loki::formalism::TimedTag>>(index); }

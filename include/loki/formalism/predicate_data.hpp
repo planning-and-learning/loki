@@ -43,9 +43,7 @@ struct data<::loki::formalism::Predicate>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>, urd::field<"parameters", &data::parameters>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"parameters", &data::parameters>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Predicate> key() const noexcept { return urd::key<::loki::formalism::Predicate>(index); }
 };

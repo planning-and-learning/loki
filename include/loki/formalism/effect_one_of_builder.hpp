@@ -21,7 +21,7 @@ struct builder<::loki::formalism::Effect<::loki::formalism::OneOfTag>, C>
     urd::key<::loki::formalism::Effect<::loki::formalism::OneOfTag>> index;
     urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C>>> effects;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"effects", &builder::effects>> {}; }
+    using fields = urd::Fields<urd::field<"effects", &builder::effects>>;
 };
 
 }

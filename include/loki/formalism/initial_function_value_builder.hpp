@@ -20,7 +20,7 @@ struct builder<::loki::formalism::InitialFunctionValue, C>
     urd::child<::loki::formalism::FunctionTerm, C> function;
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> value;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"function", &builder::function>, urd::field<"value", &builder::value>> {}; }
+    using fields = urd::Fields<urd::field<"function", &builder::function>, urd::field<"value", &builder::value>>;
 };
 
 }

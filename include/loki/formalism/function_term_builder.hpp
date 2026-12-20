@@ -22,7 +22,7 @@ struct builder<::loki::formalism::FunctionTerm, C>
     urd::child<::loki::formalism::FunctionSkeleton, C> function;
     urd::Store<urd::sequence<std::variant<urd::child<::loki::formalism::Variable, C>, urd::child<::loki::formalism::Object, C>>>> terms;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"function", &builder::function>, urd::field<"terms", &builder::terms>> {}; }
+    using fields = urd::Fields<urd::field<"function", &builder::function>, urd::field<"terms", &builder::terms>>;
 };
 
 }

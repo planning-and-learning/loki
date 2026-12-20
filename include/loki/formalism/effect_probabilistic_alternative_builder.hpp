@@ -20,7 +20,7 @@ struct builder<::loki::formalism::EffectProbabilisticAlternative, C>
     double probability {};
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"probability", &builder::probability>, urd::field<"effect", &builder::effect>> {}; }
+    using fields = urd::Fields<urd::field<"probability", &builder::probability>, urd::field<"effect", &builder::effect>>;
 };
 
 }

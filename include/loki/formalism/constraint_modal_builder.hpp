@@ -23,11 +23,8 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::ModalTag>, C>
     urd::Store<urd::sequence<double>> numbers;
     urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>>> constraints;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::
-            Fields<urd::field<"operation", &builder::operation>, urd::field<"numbers", &builder::numbers>, urd::field<"constraints", &builder::constraints>> {};
-    }
+    using fields =
+        urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"numbers", &builder::numbers>, urd::field<"constraints", &builder::constraints>>;
 };
 
 }

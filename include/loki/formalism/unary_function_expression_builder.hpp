@@ -20,8 +20,7 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::UnaryTag
     ::loki::formalism::UnaryArithmeticOperator operation {};
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> expression;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"expression", &builder::expression>> {}; }
+    using fields = urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"expression", &builder::expression>>;
 };
 
 }

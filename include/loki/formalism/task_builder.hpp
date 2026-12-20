@@ -35,24 +35,21 @@ struct builder<::loki::formalism::Task, C>
     urd::Store<urd::sequence<urd::child<::loki::formalism::Axiom, C>>> axioms;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"name", &builder::name>,
-                           urd::field<"domain", &builder::domain>,
-                           urd::field<"requirements", &builder::requirements>,
-                           urd::field<"types", &builder::types>,
-                           urd::field<"predicates", &builder::predicates>,
-                           urd::field<"objects", &builder::objects>,
-                           urd::field<"initial_literals", &builder::initial_literals>,
-                           urd::field<"initial_function_values", &builder::initial_function_values>,
-                           urd::field<"timed_initial_literals", &builder::timed_initial_literals>,
-                           urd::field<"initial_effects", &builder::initial_effects>,
-                           urd::field<"goal", &builder::goal>,
-                           urd::field<"goal_reward", &builder::goal_reward>,
-                           urd::field<"metric", &builder::metric>,
-                           urd::field<"axioms", &builder::axioms>,
-                           urd::field<"constraints", &builder::constraints>> {};
-    }
+    using fields = urd::Fields<urd::field<"name", &builder::name>,
+                               urd::field<"domain", &builder::domain>,
+                               urd::field<"requirements", &builder::requirements>,
+                               urd::field<"types", &builder::types>,
+                               urd::field<"predicates", &builder::predicates>,
+                               urd::field<"objects", &builder::objects>,
+                               urd::field<"initial_literals", &builder::initial_literals>,
+                               urd::field<"initial_function_values", &builder::initial_function_values>,
+                               urd::field<"timed_initial_literals", &builder::timed_initial_literals>,
+                               urd::field<"initial_effects", &builder::initial_effects>,
+                               urd::field<"goal", &builder::goal>,
+                               urd::field<"goal_reward", &builder::goal_reward>,
+                               urd::field<"metric", &builder::metric>,
+                               urd::field<"axioms", &builder::axioms>,
+                               urd::field<"constraints", &builder::constraints>>;
 };
 
 }

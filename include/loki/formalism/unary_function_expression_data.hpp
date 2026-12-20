@@ -40,9 +40,7 @@ struct data<::loki::formalism::FunctionExpression<::loki::formalism::UnaryTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"operation", &data::operation>, urd::field<"expression", &data::expression>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"operation", &data::operation>, urd::field<"expression", &data::expression>>;
 
     [[nodiscard]] urd::key<::loki::formalism::FunctionExpression<::loki::formalism::UnaryTag>> key() const noexcept
     { return urd::key<::loki::formalism::FunctionExpression<::loki::formalism::UnaryTag>>(index); }

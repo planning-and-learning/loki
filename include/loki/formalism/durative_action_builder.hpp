@@ -27,22 +27,16 @@ struct builder<::loki::formalism::DurativeAction, C>
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> condition;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C>> effect;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"name", &builder::name>,
-                           urd::field<"original_name", &builder::original_name>,
-                           urd::field<"parameters", &builder::parameters>,
-                           urd::field<"original_arity", &builder::original_arity>,
-                           urd::field<"duration", &builder::duration>,
-                           urd::field<"condition", &builder::condition>,
-                           urd::field<"effect", &builder::effect>> {};
-    }
+    using fields = urd::Fields<urd::field<"name", &builder::name>,
+                               urd::field<"original_name", &builder::original_name>,
+                               urd::field<"parameters", &builder::parameters>,
+                               urd::field<"original_arity", &builder::original_arity>,
+                               urd::field<"duration", &builder::duration>,
+                               urd::field<"condition", &builder::condition>,
+                               urd::field<"effect", &builder::effect>>;
 
-    static constexpr auto identifying_members() noexcept
-    {
-        return urd::
-            Members<&builder::original_name, &builder::parameters, &builder::original_arity, &builder::duration, &builder::condition, &builder::effect> {};
-    }
+    using identifying_members =
+        urd::Members<&builder::original_name, &builder::parameters, &builder::original_arity, &builder::duration, &builder::condition, &builder::effect>;
 };
 
 }

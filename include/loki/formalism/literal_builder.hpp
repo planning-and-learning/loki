@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Literal, C>
     urd::child<::loki::formalism::Atom, C> atom;
     bool polarity {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"atom", &builder::atom>, urd::field<"polarity", &builder::polarity>> {}; }
+    using fields = urd::Fields<urd::field<"atom", &builder::atom>, urd::field<"polarity", &builder::polarity>>;
 };
 
 }

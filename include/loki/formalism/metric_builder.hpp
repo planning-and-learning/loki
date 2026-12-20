@@ -20,8 +20,7 @@ struct builder<::loki::formalism::Metric, C>
     ::loki::formalism::OptimizationDirection optimization_direction {};
     urd::child_variant<::loki::formalism::FunctionExpressionTypes, C> expression;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"optimization_direction", &builder::optimization_direction>, urd::field<"expression", &builder::expression>> {}; }
+    using fields = urd::Fields<urd::field<"optimization_direction", &builder::optimization_direction>, urd::field<"expression", &builder::expression>>;
 };
 
 }

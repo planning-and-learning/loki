@@ -51,15 +51,10 @@ struct data<::loki::formalism::Axiom>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"parameters", &data::parameters>,
-                           urd::field<"original_arity", &data::original_arity>,
-                           urd::field<"head", &data::head>,
-                           urd::field<"condition", &data::condition>> {};
-    }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"parameters", &data::parameters>,
+                               urd::field<"original_arity", &data::original_arity>,
+                               urd::field<"head", &data::head>,
+                               urd::field<"condition", &data::condition>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Axiom> key() const noexcept { return urd::key<::loki::formalism::Axiom>(index); }
 };

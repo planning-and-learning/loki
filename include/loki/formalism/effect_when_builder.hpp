@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Effect<::loki::formalism::WhenTag>, C>
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"condition", &builder::condition>, urd::field<"effect", &builder::effect>> {}; }
+    using fields = urd::Fields<urd::field<"condition", &builder::condition>, urd::field<"effect", &builder::effect>>;
 };
 
 }

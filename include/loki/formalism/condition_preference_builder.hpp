@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Condition<::loki::formalism::PreferenceTag>, C
     urd::flat_string name;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>, urd::field<"condition", &builder::condition>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"condition", &builder::condition>>;
 };
 
 }

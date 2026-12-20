@@ -35,9 +35,7 @@ struct data<::loki::formalism::Condition<::loki::formalism::ImplyTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"left", &data::left>, urd::field<"right", &data::right>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"left", &data::left>, urd::field<"right", &data::right>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Condition<::loki::formalism::ImplyTag>> key() const noexcept
     { return urd::key<::loki::formalism::Condition<::loki::formalism::ImplyTag>>(index); }

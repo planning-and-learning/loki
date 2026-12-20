@@ -30,9 +30,7 @@ struct data<::loki::formalism::Constraint<::loki::formalism::AndTag>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"constraints", &data::constraints>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"constraints", &data::constraints>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Constraint<::loki::formalism::AndTag>> key() const noexcept
     { return urd::key<::loki::formalism::Constraint<::loki::formalism::AndTag>>(index); }

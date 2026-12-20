@@ -34,9 +34,7 @@ struct data<::loki::formalism::Variable>
     data& operator=(data&& other) noexcept = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>>;
 
     [[nodiscard]] urd::key<::loki::formalism::Variable> key() const noexcept { return urd::key<::loki::formalism::Variable>(index); }
 };

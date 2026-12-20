@@ -24,13 +24,10 @@ struct builder<::loki::formalism::Axiom, C>
     urd::child<::loki::formalism::Literal, C> head;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"parameters", &builder::parameters>,
-                           urd::field<"original_arity", &builder::original_arity>,
-                           urd::field<"head", &builder::head>,
-                           urd::field<"condition", &builder::condition>> {};
-    }
+    using fields = urd::Fields<urd::field<"parameters", &builder::parameters>,
+                               urd::field<"original_arity", &builder::original_arity>,
+                               urd::field<"head", &builder::head>,
+                               urd::field<"condition", &builder::condition>>;
 };
 
 }

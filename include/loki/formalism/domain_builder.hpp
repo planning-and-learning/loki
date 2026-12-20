@@ -30,19 +30,16 @@ struct builder<::loki::formalism::Domain, C>
     urd::Store<urd::sequence<urd::child<::loki::formalism::Axiom, C>>> axioms;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
-    static constexpr auto fields() noexcept
-    {
-        return urd::Fields<urd::field<"name", &builder::name>,
-                           urd::field<"requirements", &builder::requirements>,
-                           urd::field<"types", &builder::types>,
-                           urd::field<"constants", &builder::constants>,
-                           urd::field<"predicates", &builder::predicates>,
-                           urd::field<"functions", &builder::functions>,
-                           urd::field<"actions", &builder::actions>,
-                           urd::field<"durative_actions", &builder::durative_actions>,
-                           urd::field<"axioms", &builder::axioms>,
-                           urd::field<"constraints", &builder::constraints>> {};
-    }
+    using fields = urd::Fields<urd::field<"name", &builder::name>,
+                               urd::field<"requirements", &builder::requirements>,
+                               urd::field<"types", &builder::types>,
+                               urd::field<"constants", &builder::constants>,
+                               urd::field<"predicates", &builder::predicates>,
+                               urd::field<"functions", &builder::functions>,
+                               urd::field<"actions", &builder::actions>,
+                               urd::field<"durative_actions", &builder::durative_actions>,
+                               urd::field<"axioms", &builder::axioms>,
+                               urd::field<"constraints", &builder::constraints>>;
 };
 
 }
