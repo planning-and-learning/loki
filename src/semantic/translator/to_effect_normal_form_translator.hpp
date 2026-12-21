@@ -183,8 +183,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         {
             auto multi_data = formalism::checkout<formalism::FunctionExpression<formalism::MultiTag>>(this->copy_context().builder);
             multi_data->operation = formalism::MultiArithmeticOperator::Add;
-            for (const auto& expression : expressions)
-                urd::append(multi_data->args, expression);
+            urd::extend(multi_data->args, expressions);
             sum = this->copy_context().storage->repository.insert(*multi_data, this->copy_context().storage->builder).first;
         }
         auto numeric_data = formalism::checkout<formalism::Effect<formalism::NumericTag>>(this->copy_context().builder);
@@ -331,8 +330,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
         const auto normalized = this->self().normalize_effect(child);
         if (const auto nested = this->self().template as_effect<formalism::Effect<formalism::OneOfTag>>(normalized))
         {
-            for (auto outcome : nested->effects())
-                urd::append(data->effects, outcome);
+            urd::extend(data->effects, nested->effects());
         }
         else
         {

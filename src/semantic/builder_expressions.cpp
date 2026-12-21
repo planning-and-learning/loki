@@ -146,8 +146,7 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionFo
             if (part->size() > 1)
             {
                 auto body_data = formalism::checkout<formalism::Condition<formalism::AndTag>>(m_builder);
-                for (auto conjunct : *part)
-                    urd::append(body_data->conditions, conjunct);
+                urd::extend(body_data->conditions, *part);
                 body = repo().insert(*body_data, m_builder).first;
             }
             urd::append(data->conditions, make_forall(body));

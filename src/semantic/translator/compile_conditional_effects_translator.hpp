@@ -97,8 +97,7 @@ formalism::EffectView CompileConditionalEffectsTranslator<Derived>::select_condi
                 {
                     const auto part = this->select_conditional_effects(child, selected);
                     if (const auto* nested = std::get_if<formalism::EntityView<formalism::Effect<formalism::AndTag>>>(&part))
-                        for (auto nested_part : nested->effects())
-                            urd::append(data->effects, nested_part);
+                        urd::extend(data->effects, nested->effects());
                     else
                         urd::append(data->effects, part);
                 }
@@ -197,8 +196,7 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
                 this->self().append_conjunct(*condition_data, *precondition);
 
             urd::clear_fields(*effect_data);
-            for (auto effect : unconditional)
-                urd::append(effect_data->effects, effect);
+            urd::extend(effect_data->effects, unconditional);
             auto selected_whens = urd::Store<urd::set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>> {};
             for (auto i = size_t { 0 }; i < conditional.size(); ++i)
             {

@@ -164,8 +164,7 @@ std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formal
         if (parts.size() == 1)
             return parts.front();
         auto data = formalism::checkout<formalism::Condition<formalism::AndTag>>(m_builder);
-        for (auto part : parts)
-            urd::append(data->conditions, part);
+        urd::extend(data->conditions, parts);
         return repo().insert(*data, m_builder).first;
     };
 
@@ -253,8 +252,7 @@ std::optional<formalism::EffectView> AstBuilder::group_timed_effect(formalism::E
         if (parts.size() == 1)
             return parts.front();
         auto data = formalism::checkout<formalism::Effect<formalism::AndTag>>(m_builder);
-        for (auto part : parts)
-            urd::append(data->effects, part);
+        urd::extend(data->effects, parts);
         return repo().insert(*data, m_builder).first;
     };
 

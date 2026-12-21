@@ -49,8 +49,7 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                         {
                             if constexpr (std::is_same_v<FlatNode, formalism::EntityView<formalism::Condition<formalism::AndTag>>>)
                             {
-                                for (auto part : flat_node.conditions())
-                                    urd::append(data->conditions, part);
+                                urd::extend(data->conditions, flat_node.conditions());
                             }
                             else
                             {
@@ -72,8 +71,7 @@ formalism::ConditionView ConditionBuilderTranslator<Derived>::flatten_condition(
                         {
                             if constexpr (std::is_same_v<FlatNode, formalism::EntityView<formalism::Condition<formalism::OrTag>>>)
                             {
-                                for (auto part : flat_node.conditions())
-                                    urd::append(data->conditions, part);
+                                urd::extend(data->conditions, flat_node.conditions());
                             }
                             else
                             {
