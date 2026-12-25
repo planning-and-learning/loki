@@ -134,7 +134,7 @@ struct ParserCountExpectation
     std::string name;
     std::filesystem::path domain_file;
     std::filesystem::path task_file;
-    urd::Store<urd::sequence<ConfigurationExpectation>> configurations;
+    urd::Sequence<ConfigurationExpectation> configurations;
 };
 
 void expect_counts(formalism::DomainView domain, formalism::TaskView task, const ConfigurationExpectation& expected)
@@ -214,12 +214,12 @@ ConfigurationExpectation parse_configuration(const boost::json::object& configur
                                                         ygg::common::as_bool(task, "has_constraints", "case.configuration.task") } };
 }
 
-urd::Store<urd::sequence<ParserCountExpectation>> load_expectations()
+urd::Sequence<ParserCountExpectation> load_expectations()
 {
     const auto suite_value = ygg::common::load_json_file(ygg::common::root_path() / "tests/support/data/parser_counts_suite.json");
     const auto& suite = ygg::common::as_object(suite_value, "suite");
     const auto benchmark_root = std::filesystem::path(std::string(BENCHMARKS_DIR));
-    auto result = urd::Store<urd::sequence<ParserCountExpectation>> {};
+    auto result = urd::Sequence<ParserCountExpectation> {};
     for (const auto& case_value : ygg::common::as_array(suite, "cases", "suite"))
     {
         const auto& object = ygg::common::as_object(case_value, "case");
@@ -239,12 +239,12 @@ urd::Store<urd::sequence<ParserCountExpectation>> load_expectations()
 TEST(LokiParserCountsSuite, GeneratedSuiteCoversEveryBenchmarkProblem)
 {
     const auto benchmark_root = std::filesystem::path(std::string(BENCHMARKS_DIR));
-    auto listed = urd::Store<urd::set<std::string>, urd::sorted> {};
+    auto listed = urd::Set<std::string, urd::sorted> {};
     for (const auto& item : load_expectations())
         listed.insert(std::filesystem::relative(item.domain_file, benchmark_root).generic_string() + "|"
                       + std::filesystem::relative(item.task_file, benchmark_root).generic_string());
 
-    auto discovered = urd::Store<urd::set<std::string>, urd::sorted> {};
+    auto discovered = urd::Set<std::string, urd::sorted> {};
     for (const auto& tree : { benchmark_root / "classical" / "tests",
                               benchmark_root / "numeric" / "tests",
                               benchmark_root / "temporal" / "tests",

@@ -20,14 +20,14 @@ struct builder<::loki::formalism::Domain, C>
 {
     urd::key<::loki::formalism::Domain> index;
     urd::flat_string name;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Requirement, C>>> requirements;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> types;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Object, C>>> constants;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Predicate, C>>> predicates;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::FunctionSkeleton, C>>> functions;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Action, C>>> actions;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::DurativeAction, C>>> durative_actions;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Axiom, C>>> axioms;
+    urd::Sequence<urd::child<::loki::formalism::Requirement, C>> requirements;
+    urd::Sequence<urd::child<::loki::formalism::Type, C>> types;
+    urd::Sequence<urd::child<::loki::formalism::Object, C>> constants;
+    urd::Sequence<urd::child<::loki::formalism::Predicate, C>> predicates;
+    urd::Sequence<urd::child<::loki::formalism::FunctionSkeleton, C>> functions;
+    urd::Sequence<urd::child<::loki::formalism::Action, C>> actions;
+    urd::Sequence<urd::child<::loki::formalism::DurativeAction, C>> durative_actions;
+    urd::Sequence<urd::child<::loki::formalism::Axiom, C>> axioms;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     using fields = urd::Fields<urd::field<"name", &builder::name>,

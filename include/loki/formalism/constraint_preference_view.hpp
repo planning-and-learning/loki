@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Constraint<::loki::formalism::PreferenceTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    const auto& name() const noexcept { return member<&record_of<V>::name>(*this); }
 
-public:
-    const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
-
-    auto constraint() const noexcept { return self().template member<&urd::record_of<V>::constraint>(); }
+    auto constraint() const noexcept { return member<&record_of<V>::constraint>(*this); }
 };
 }  // namespace urd
 

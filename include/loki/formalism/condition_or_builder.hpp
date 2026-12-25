@@ -19,7 +19,7 @@ template<typename C>
 struct builder<::loki::formalism::Condition<::loki::formalism::OrTag>, C>
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::OrTag>> index;
-    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>>> conditions;
+    urd::Sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> conditions;
 
     using fields = urd::Fields<urd::field<"conditions", &builder::conditions>>;
 };

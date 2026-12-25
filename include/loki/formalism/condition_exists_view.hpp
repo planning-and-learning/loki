@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Condition<::loki::formalism::ExistsTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto parameters() const noexcept { return member<&record_of<V>::parameters>(*this); }
 
-public:
-    auto parameters() const noexcept { return self().template member<&urd::record_of<V>::parameters>(); }
-
-    auto condition() const noexcept { return self().template member<&urd::record_of<V>::condition>(); }
+    auto condition() const noexcept { return member<&record_of<V>::condition>(*this); }
 };
 }  // namespace urd
 

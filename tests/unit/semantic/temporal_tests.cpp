@@ -132,15 +132,15 @@ TEST(LokiSemanticTemporal, SplitsADurationInequalityIntoItsStrictVariants)
     const auto actions = translation.translated_domain().durative_actions();
     // Two != give the four combinations of < and >, the other bound kept in each.
     ASSERT_EQ(actions.size(), 4);
-    auto durations = urd::Store<urd::sequence<std::string>>();
+    auto durations = urd::Sequence<std::string>();
     for (const auto action : actions)
         durations.push_back(fmt::format("{}", action.duration().value()));
     std::ranges::sort(durations);
     EXPECT_EQ(durations,
-              (urd::Store<urd::sequence<std::string>> { "(and (< ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
-                                                        "(and (< ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))",
-                                                        "(and (> ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
-                                                        "(and (> ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))" }));
+              (urd::Sequence<std::string> { "(and (< ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
+                                            "(and (< ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))",
+                                            "(and (> ?duration 2) (>= ?duration 1) (at end (< ?duration (f))))",
+                                            "(and (> ?duration 2) (>= ?duration 1) (at end (> ?duration (f))))" }));
     for (const auto action : actions)
         EXPECT_EQ(action.name(), actions[0].name());
 }

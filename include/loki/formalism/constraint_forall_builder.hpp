@@ -19,7 +19,7 @@ template<typename C>
 struct builder<::loki::formalism::Constraint<::loki::formalism::ForallTag>, C>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ForallTag>> index;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
+    urd::Sequence<urd::child<::loki::formalism::Parameter, C>> parameters;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C> constraint;
 
     using fields = urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"constraint", &builder::constraint>>;

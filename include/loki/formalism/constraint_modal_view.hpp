@@ -18,15 +18,11 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Constraint<::loki::formalism::ModalTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto operation() const noexcept { return member<&record_of<V>::operation>(*this); }
 
-public:
-    auto operation() const noexcept { return self().template member<&urd::record_of<V>::operation>(); }
+    auto numbers() const noexcept { return member<&record_of<V>::numbers>(*this); }
 
-    auto numbers() const noexcept { return self().template member<&urd::record_of<V>::numbers>(); }
-
-    auto constraints() const noexcept { return self().template member<&urd::record_of<V>::constraints>(); }
+    auto constraints() const noexcept { return member<&record_of<V>::constraints>(*this); }
 };
 }  // namespace urd
 

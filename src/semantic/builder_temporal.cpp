@@ -42,7 +42,7 @@ constexpr auto condition_times = std::array { formalism::TimeSpecifier::Start, f
 constexpr auto effect_times = std::array { formalism::TimeSpecifier::Start, formalism::TimeSpecifier::End };
 
 template<typename View>
-using Buckets = std::array<urd::Store<urd::sequence<View>>, 3>;
+using Buckets = std::array<urd::Sequence<View>, 3>;
 
 }  // namespace
 
@@ -159,7 +159,7 @@ formalism::DurativeActionView AstBuilder::parse_durative_action(const ast::Durat
 
 std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formalism::ConditionView condition, const ast::DurativeAction& node)
 {
-    const auto conjunction = [&](const urd::Store<urd::sequence<formalism::ConditionView>>& parts) -> formalism::ConditionView
+    const auto conjunction = [&](const urd::Sequence<formalism::ConditionView>& parts) -> formalism::ConditionView
     {
         if (parts.size() == 1)
             return parts.front();
@@ -229,7 +229,7 @@ std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formal
 
     auto buckets = Buckets<formalism::ConditionView> {};
     split(split, condition, buckets);
-    auto parts = urd::Store<urd::sequence<formalism::ConditionView>> {};
+    auto parts = urd::Sequence<formalism::ConditionView> {};
     for (const auto time : condition_times)
     {
         const auto& bucket = buckets.at(static_cast<std::size_t>(time));
@@ -247,7 +247,7 @@ std::optional<formalism::ConditionView> AstBuilder::group_timed_condition(formal
 
 std::optional<formalism::EffectView> AstBuilder::group_timed_effect(formalism::EffectView effect, const ast::DurativeAction& node)
 {
-    const auto conjunction = [&](const urd::Store<urd::sequence<formalism::EffectView>>& parts) -> formalism::EffectView
+    const auto conjunction = [&](const urd::Sequence<formalism::EffectView>& parts) -> formalism::EffectView
     {
         if (parts.size() == 1)
             return parts.front();
@@ -324,7 +324,7 @@ std::optional<formalism::EffectView> AstBuilder::group_timed_effect(formalism::E
 
     auto buckets = Buckets<formalism::EffectView> {};
     split(split, effect, buckets);
-    auto parts = urd::Store<urd::sequence<formalism::EffectView>> {};
+    auto parts = urd::Sequence<formalism::EffectView> {};
     for (const auto time : effect_times)
     {
         const auto& bucket = buckets.at(static_cast<std::size_t>(time));

@@ -20,7 +20,7 @@ struct builder<::loki::formalism::FunctionSkeleton, C>
 {
     urd::key<::loki::formalism::FunctionSkeleton> index;
     urd::flat_string name;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
+    urd::Sequence<urd::child<::loki::formalism::Parameter, C>> parameters;
     urd::child<::loki::formalism::Type, C> type;
 
     using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>, urd::field<"type", &builder::type>>;

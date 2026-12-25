@@ -26,11 +26,11 @@ struct data<::loki::formalism::Predicate>
 {
     urd::key<::loki::formalism::Predicate> index;
     urd::flat_string name;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
+    urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
 
     data() = default;
 
-    data(urd::flat_string name_, urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_ = {}) :
+    data(urd::flat_string name_, urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters_ = {}) :
         index(),
         name(std::move(name_)),
         parameters(std::move(parameters_))

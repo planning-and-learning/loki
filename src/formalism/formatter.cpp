@@ -411,7 +411,7 @@ Out fmt::formatter<lf::DurativeActionView>::format(const lf::DurativeActionView&
 
 Out fmt::formatter<lf::AxiomView>::format(const lf::AxiomView& value, fmt::format_context& ctx) const
 {
-    auto head_variables = urd::Store<urd::set<lf::VariableView>> {};
+    auto head_variables = urd::Set<lf::VariableView> {};
     for (auto term : value.head().atom().terms())
         visit(
             [&]<typename T>(const T& node)
@@ -421,13 +421,13 @@ Out fmt::formatter<lf::AxiomView>::format(const lf::AxiomView& value, fmt::forma
             },
             term);
 
-    auto existential_parameters = urd::Store<urd::sequence<lf::ParameterView>> {};
+    auto existential_parameters = urd::Sequence<lf::ParameterView> {};
     for (auto parameter : value.parameters())
         if (!head_variables.contains(parameter.variable()))
             existential_parameters.push_back(parameter);
 
     // The head declares the types of its variables, as in (:derived (p ?x - t) ...).
-    auto parameters = urd::Store<urd::map<lf::VariableView, lf::ParameterView>> {};
+    auto parameters = urd::Map<lf::VariableView, lf::ParameterView> {};
     for (auto parameter : value.parameters())
         parameters.emplace(parameter.variable(), parameter);
     auto out = fmt::format_to(ctx.out(), "(:derived ({}", value.head().atom().predicate().name());

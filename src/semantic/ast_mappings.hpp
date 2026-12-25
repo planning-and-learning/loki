@@ -17,8 +17,7 @@ namespace loki::semantic
 
 // PDDL names in the AST <-> enum mappings, with diagnostics for unknown names.
 formalism::RequirementKind requirement_kind(const ast::Requirement& node, const ygg::diagnostics::DiagnosticContext& diagnostics);
-urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(const ast::Requirement& node,
-                                                                               const ygg::diagnostics::DiagnosticContext& diagnostics);
+urd::Sequence<formalism::RequirementKind> requirement_capabilities(const ast::Requirement& node, const ygg::diagnostics::DiagnosticContext& diagnostics);
 formalism::BinaryComparator comparator(const ast::ConditionNumericConstraint& node, const ygg::diagnostics::DiagnosticContext& diagnostics);
 formalism::NumericEffectOperator numeric_effect_operator(const ast::EffectNumeric& node, const ygg::diagnostics::DiagnosticContext& diagnostics);
 

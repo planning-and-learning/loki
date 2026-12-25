@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::FunctionExpression<::loki::formalism::UnaryTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto operation() const noexcept { return member<&record_of<V>::operation>(*this); }
 
-public:
-    auto operation() const noexcept { return self().template member<&urd::record_of<V>::operation>(); }
-
-    auto expression() const noexcept { return self().template member<&urd::record_of<V>::expression>(); }
+    auto expression() const noexcept { return member<&record_of<V>::expression>(*this); }
 };
 }  // namespace urd
 

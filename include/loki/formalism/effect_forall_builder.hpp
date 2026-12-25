@@ -19,7 +19,7 @@ template<typename C>
 struct builder<::loki::formalism::Effect<::loki::formalism::ForallTag>, C>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ForallTag>> index;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
+    urd::Sequence<urd::child<::loki::formalism::Parameter, C>> parameters;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Effect, ::loki::formalism::EffectTags>, C> effect;
 
     using fields = urd::Fields<urd::field<"parameters", &builder::parameters>, urd::field<"effect", &builder::effect>>;

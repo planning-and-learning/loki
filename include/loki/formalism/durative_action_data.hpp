@@ -25,7 +25,7 @@ struct data<::loki::formalism::DurativeAction>
     urd::key<::loki::formalism::DurativeAction> index;
     urd::flat_string name;
     urd::flat_string original_name;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
+    urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
     ygg::uint_t original_arity = 0;
     urd::flat_optional<::loki::formalism::ConditionVariant> duration;
     urd::flat_optional<::loki::formalism::ConditionVariant> condition;
@@ -35,7 +35,7 @@ struct data<::loki::formalism::DurativeAction>
 
     data(urd::flat_string name_,
          urd::flat_string original_name_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_,
+         urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters_,
          ygg::uint_t original_arity_,
          urd::flat_optional<::loki::formalism::ConditionVariant> duration_,
          urd::flat_optional<::loki::formalism::ConditionVariant> condition_,

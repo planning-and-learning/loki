@@ -25,12 +25,12 @@ template<>
 struct data<::loki::formalism::Effect<::loki::formalism::ForallTag>>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ForallTag>> index;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
+    urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
     ::loki::formalism::EffectVariant effect;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_, ::loki::formalism::EffectVariant effect_) :
+    data(urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters_, ::loki::formalism::EffectVariant effect_) :
         index(),
         parameters(std::move(parameters_)),
         effect(std::move(effect_))

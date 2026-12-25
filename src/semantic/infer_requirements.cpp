@@ -61,7 +61,7 @@ inline constexpr auto required<Effect<ProbabilisticTag>> = std::optional(Probabi
 /// or marks used, so that the result declares every requirement the reparse demands and none that it would reject as unused.
 struct RequirementCollector
 {
-    urd::Store<urd::set<RequirementKind>, urd::sorted, urd::stable_refs> requirements;
+    urd::Set<RequirementKind, urd::sorted, urd::stable_refs> requirements;
 
     /// Capabilities provided by the source requirements before translation.
     bool rewards = false;
@@ -202,7 +202,7 @@ struct RequirementCollector
             visit(parameter);
         visit(axiom.condition());
         // The printer writes the parameters that are not in the head as an exists around the condition.
-        auto head_variables = urd::Store<urd::set<VariableView>> {};
+        auto head_variables = urd::Set<VariableView> {};
         for (const auto term : axiom.head().atom().terms())
             if (const auto* variable = std::get_if<VariableView>(&term))
                 head_variables.insert(*variable);
@@ -361,7 +361,7 @@ bool declares_rewards(EntityListView<Requirement> requirements) { return declare
 
 }  // namespace
 
-urd::Store<urd::sequence<RequirementKind>> infer_requirements(DomainView domain)
+urd::Sequence<RequirementKind> infer_requirements(DomainView domain)
 {
     auto collector = RequirementCollector {};
     collector.rewards = declares_rewards(domain.requirements());
@@ -381,7 +381,7 @@ urd::Store<urd::sequence<RequirementKind>> infer_requirements(DomainView domain)
     return { collector.requirements.begin(), collector.requirements.end() };
 }
 
-urd::Store<urd::sequence<RequirementKind>> infer_requirements(TaskView task, DomainView domain)
+urd::Sequence<RequirementKind> infer_requirements(TaskView task, DomainView domain)
 {
     auto collector = RequirementCollector {};
     collector.rewards = declares_rewards(domain.requirements()) || declares_rewards(task.requirements());

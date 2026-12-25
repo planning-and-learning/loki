@@ -86,21 +86,21 @@ formalism::DomainView AstBuilder::build_domain(const ast::Domain& domain)
         m_domain_context.declared_functions.insert("reward");
         functions.push_back(number_function("reward"));
     }
-    auto axioms = urd::Store<urd::sequence<formalism::AxiomView>> {};
+    auto axioms = urd::Sequence<formalism::AxiomView> {};
     for (const auto& declaration : parts.declarations)
         if (const auto* axiom = boost::get<ast::Axiom>(&declaration))
         {
             checks().require_requirement(formalism::RequirementKind::DerivedPredicates, *axiom);
             axioms.push_back(parse_axiom(*axiom));
         }
-    auto actions = urd::Store<urd::sequence<formalism::ActionView>> {};
+    auto actions = urd::Sequence<formalism::ActionView> {};
     for (const auto& declaration : parts.declarations)
         if (const auto* action = boost::get<ast::Action>(&declaration))
             actions.push_back(parse_action(*action));
     if (inject_unit_costs)
         for (auto& action : actions)
             action = add_unit_cost(action);
-    auto durative_actions = urd::Store<urd::sequence<formalism::DurativeActionView>> {};
+    auto durative_actions = urd::Sequence<formalism::DurativeActionView> {};
     for (const auto& declaration : parts.declarations)
         if (const auto* action = boost::get<ast::DurativeAction>(&declaration))
             durative_actions.push_back(parse_durative_action(*action));
@@ -171,7 +171,7 @@ formalism::TaskView AstBuilder::build_task(const ast::Task& task)
         metric = parse_metric(*task.metric);
     complete_action_costs(task, initial_function_values, metric);
 
-    auto axioms = urd::Store<urd::sequence<formalism::AxiomView>> {};
+    auto axioms = urd::Sequence<formalism::AxiomView> {};
     for (const auto& axiom : task.axioms)
     {
         checks().require_requirement(formalism::RequirementKind::DerivedPredicates, axiom);

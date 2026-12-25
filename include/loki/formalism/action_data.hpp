@@ -31,7 +31,7 @@ struct data<::loki::formalism::Action>
     urd::key<::loki::formalism::Action> index;
     urd::flat_string name;
     urd::flat_string original_name;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
+    urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
     ygg::uint_t original_arity = 0;
     urd::flat_optional<::loki::formalism::ConditionVariant> precondition;
     urd::flat_optional<::loki::formalism::EffectVariant> effect;
@@ -40,7 +40,7 @@ struct data<::loki::formalism::Action>
 
     data(urd::flat_string name_,
          urd::flat_string original_name_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_,
+         urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters_,
          ygg::uint_t original_arity_,
          urd::flat_optional<::loki::formalism::ConditionVariant> precondition_,
          urd::flat_optional<::loki::formalism::EffectVariant> effect_) :

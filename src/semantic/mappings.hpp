@@ -20,7 +20,7 @@ std::string lowercase(std::string text);
 std::string key(std::string text);
 
 // PDDL name <-> enum mappings.
-urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(formalism::RequirementKind kind);
+urd::Sequence<formalism::RequirementKind> requirement_capabilities(formalism::RequirementKind kind);
 formalism::BinaryArithmeticOperator binary_operator(std::string op);
 formalism::MultiArithmeticOperator multi_operator(std::string op);
 

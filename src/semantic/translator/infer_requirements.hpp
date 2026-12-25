@@ -14,10 +14,10 @@ namespace loki::semantic::detail
 {
 
 /// The atomic requirements that the strict parser demands for the domain, sorted: exactly those its constructs use, plus :strips.
-urd::Store<urd::sequence<formalism::RequirementKind>> infer_requirements(formalism::DomainView domain);
+urd::Sequence<formalism::RequirementKind> infer_requirements(formalism::DomainView domain);
 
 /// The atomic requirements that the strict parser demands for the task beyond those of `domain`, sorted.
-urd::Store<urd::sequence<formalism::RequirementKind>> infer_requirements(formalism::TaskView task, formalism::DomainView domain);
+urd::Sequence<formalism::RequirementKind> infer_requirements(formalism::TaskView task, formalism::DomainView domain);
 
 }  // namespace loki::semantic::detail
 

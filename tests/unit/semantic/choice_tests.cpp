@@ -24,12 +24,11 @@ namespace
 constexpr auto parser_options = semantic::ParserOptions { .add_action_costs = false };
 
 /// The effects of the translated domain's actions, as text by action name.
-urd::Store<urd::map<std::string, std::string>> translated_effects(std::string_view fixture,
-                                                                  const semantic::TranslatorOptions& options = { .compile_typing = false })
+urd::Map<std::string, std::string> translated_effects(std::string_view fixture, const semantic::TranslatorOptions& options = { .compile_typing = false })
 {
     semantic::Parser parser(fixture_path(std::string(fixture)), parser_options);
     const auto translation = semantic::translate(parser.domain(), options);
-    auto result = urd::Store<urd::map<std::string, std::string>> {};
+    auto result = urd::Map<std::string, std::string> {};
     for (auto action : translation.translated_domain().actions())
         result[std::string(action.name())] = action.effect() ? fmt::format("{}", action.effect().value()) : "";
     return result;
@@ -56,7 +55,7 @@ TEST(LokiSemanticChoices, GuardsNonConjunctiveConditionsOfChoicesWithDerivedPred
     const auto translation = semantic::translate(parser.domain(), options);
     const auto domain = translation.translated_domain();
 
-    auto effects = urd::Store<urd::map<std::string, std::string>> {};
+    auto effects = urd::Map<std::string, std::string> {};
     for (auto action : domain.actions())
         effects[std::string(action.name())] = fmt::format("{}", action.effect().value());
     EXPECT_EQ(effects.at("disjunctive"), "(when (loki-choice-0 ?x) (oneof (p ?x) (q ?x)))");
@@ -64,7 +63,7 @@ TEST(LokiSemanticChoices, GuardsNonConjunctiveConditionsOfChoicesWithDerivedPred
     // A deterministic effect is split per disjunct as before.
     EXPECT_EQ(effects.at("deterministic"), "(and (when (a ?x) (p ?x)) (when (b ?x) (p ?x)))");
 
-    auto axioms = urd::Store<urd::map<std::string, std::size_t>> {};
+    auto axioms = urd::Map<std::string, std::size_t> {};
     for (auto axiom : domain.axioms())
         ++axioms[std::string(axiom.head().atom().predicate().name())];
     EXPECT_EQ(axioms.at("loki-choice-0"), std::size_t { 2 });
@@ -97,7 +96,7 @@ TEST(LokiSemanticChoices, CompilesConditionalEffectsInsideOutcomes)
     const auto effects =
         translated_effects("choice_compile_conditional", semantic::TranslatorOptions { .compile_typing = false, .compile_conditional_effects = true });
     ASSERT_EQ(effects.size(), std::size_t { 2 });
-    auto texts = urd::Store<urd::map<std::string, std::size_t>> {};
+    auto texts = urd::Map<std::string, std::size_t> {};
     for (const auto& [name, effect] : effects)
         ++texts[effect];
     EXPECT_EQ(texts.at("(oneof (p) (q))"), std::size_t { 1 });

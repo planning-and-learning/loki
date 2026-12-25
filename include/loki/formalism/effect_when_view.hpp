@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Effect<::loki::formalism::WhenTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto condition() const noexcept { return member<&record_of<V>::condition>(*this); }
 
-public:
-    auto condition() const noexcept { return self().template member<&urd::record_of<V>::condition>(); }
-
-    auto effect() const noexcept { return self().template member<&urd::record_of<V>::effect>(); }
+    auto effect() const noexcept { return member<&record_of<V>::effect>(*this); }
 };
 }  // namespace urd
 

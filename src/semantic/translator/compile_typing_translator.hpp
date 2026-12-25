@@ -22,11 +22,10 @@ public:
     explicit CompileTypingTranslator(CopyContext& context) : CopyTranslatorComponent<Derived, CompileTypingTranslator<Derived>>(context) {}
 
     [[nodiscard]] bool compiles_typing_now() const noexcept;
-    urd::Store<urd::sequence<formalism::TypeView>> collect_type_hierarchy(formalism::TypeView type);
-    void copy_type_hierarchy(formalism::EntityListView<formalism::Type> types,
-                             urd::Store<urd::sequence<urd::child<formalism::Type, formalism::Repository>>>& result);
+    urd::Sequence<formalism::TypeView> collect_type_hierarchy(formalism::TypeView type);
+    void copy_type_hierarchy(formalism::EntityListView<formalism::Type> types, urd::Sequence<urd::child<formalism::Type, formalism::Repository>>& result);
     void copy_parameters_without_types(formalism::EntityListView<formalism::Parameter> parameters,
-                                       urd::Store<urd::sequence<urd::child<formalism::Parameter, formalism::Repository>>>& result);
+                                       urd::Sequence<urd::child<formalism::Parameter, formalism::Repository>>& result);
     formalism::PredicateView type_predicate(formalism::TypeView type);
     formalism::LiteralView type_literal(formalism::TypeView type, formalism::TermView term);
     formalism::ConditionView type_condition(formalism::TypeView type, formalism::VariableView variable);
@@ -43,7 +42,7 @@ public:
     /// A durative action's condition with the type conditions of its parameters added to its at start condition.
     std::optional<formalism::ConditionView> prepend_start_type_conditions(std::optional<formalism::ConditionView> condition,
                                                                           formalism::EntityListView<formalism::Parameter> parameters);
-    void add_type_literals_for_object(urd::Store<urd::sequence<urd::child<formalism::Literal, formalism::Repository>>>& literals, formalism::ObjectView object);
+    void add_type_literals_for_object(urd::Sequence<urd::child<formalism::Literal, formalism::Repository>>& literals, formalism::ObjectView object);
     void initialize_type_literals(urd::builder<formalism::Task, formalism::Repository>& data, formalism::TaskView task);
 };
 
@@ -52,10 +51,10 @@ bool CompileTypingTranslator<Derived>::compiles_typing_now() const noexcept
 { return this->copy_context().compile_typing && this->copy_context().phase == TranslationPhase::CompileTyping; }
 
 template<typename Derived>
-urd::Store<urd::sequence<formalism::TypeView>> CompileTypingTranslator<Derived>::collect_type_hierarchy(formalism::TypeView type)
+urd::Sequence<formalism::TypeView> CompileTypingTranslator<Derived>::collect_type_hierarchy(formalism::TypeView type)
 {
-    auto result = urd::Store<urd::sequence<formalism::TypeView>> {};
-    auto seen = urd::Store<urd::set<formalism::TypeView>> {};
+    auto result = urd::Sequence<formalism::TypeView> {};
+    auto seen = urd::Set<formalism::TypeView> {};
     auto visit = [&](auto&& self, formalism::TypeView current) -> void
     {
         if (!seen.insert(current).second)
@@ -70,9 +69,9 @@ urd::Store<urd::sequence<formalism::TypeView>> CompileTypingTranslator<Derived>:
 
 template<typename Derived>
 void CompileTypingTranslator<Derived>::copy_type_hierarchy(formalism::EntityListView<formalism::Type> types,
-                                                           urd::Store<urd::sequence<urd::child<formalism::Type, formalism::Repository>>>& result)
+                                                           urd::Sequence<urd::child<formalism::Type, formalism::Repository>>& result)
 {
-    auto seen = urd::Store<urd::set<formalism::TypeView>> {};
+    auto seen = urd::Set<formalism::TypeView> {};
     for (auto type : types)
     {
         for (auto collected : this->self().collect_type_hierarchy(type))
@@ -85,7 +84,7 @@ void CompileTypingTranslator<Derived>::copy_type_hierarchy(formalism::EntityList
 
 template<typename Derived>
 void CompileTypingTranslator<Derived>::copy_parameters_without_types(formalism::EntityListView<formalism::Parameter> parameters,
-                                                                     urd::Store<urd::sequence<urd::child<formalism::Parameter, formalism::Repository>>>& result)
+                                                                     urd::Sequence<urd::child<formalism::Parameter, formalism::Repository>>& result)
 {
     for (auto parameter : parameters)
     {
@@ -189,7 +188,7 @@ formalism::ConditionView CompileTypingTranslator<Derived>::guard_with_types(std:
 {
     auto& context = this->copy_context();
     // The disjuncts: each type condition of the parameters (with the types' bases) negated, then the condition.
-    auto disjuncts = urd::Store<urd::sequence<formalism::ConditionView>> {};
+    auto disjuncts = urd::Sequence<formalism::ConditionView> {};
     auto literal_data = formalism::checkout<formalism::Literal>(context.builder);
     auto condition_data = formalism::checkout<formalism::Condition<formalism::LiteralTag>>(context.builder);
     const auto add_negated = [&](auto&& self, formalism::TypeView type, formalism::VariableView variable) -> void
@@ -218,7 +217,7 @@ formalism::ConditionView CompileTypingTranslator<Derived>::guard_with_types(std:
     const auto free_parameters = this->self().free_parameters_in_scope(this->self().make_disjunction(*disjunction));
 
     // Compiling typing away, the derived predicate's parameters are untyped, as every other's after this phase.
-    auto parameters_of_guard = urd::Store<urd::sequence<urd::index<formalism::Parameter>>> {};
+    auto parameters_of_guard = urd::Sequence<urd::index<formalism::Parameter>> {};
     for (auto [parameter, variable] : free_parameters)
     {
         if (!this->self().compiles_typing_now())
@@ -246,7 +245,7 @@ formalism::ConditionView CompileTypingTranslator<Derived>::guard_with_types(std:
     const auto head = context.storage->repository.insert(*literal_data, context.storage->builder).first.index();
     // Compiling typing away, each axiom has the root type conditions of its parameters, as a reparsed axiom over untyped
     // (object) parameters gets them: retranslating the output is a fixpoint.
-    auto root_conditions = urd::Store<urd::sequence<formalism::ConditionView>> {};
+    auto root_conditions = urd::Sequence<formalism::ConditionView> {};
     if (this->self().compiles_typing_now())
         for (auto [parameter, variable] : free_parameters)
             for (auto type : parameter.types())
@@ -295,7 +294,7 @@ CompileTypingTranslator<Derived>::prepend_start_type_conditions(std::optional<fo
         return condition;
 
     // The condition is a timed condition or a conjunction of them (AstBuilder::group_timed_condition).
-    auto parts = urd::Store<urd::sequence<formalism::ConditionView>> {};
+    auto parts = urd::Sequence<formalism::ConditionView> {};
     if (condition)
     {
         if (const auto* conjunction = std::get_if<formalism::EntityView<formalism::Condition<formalism::AndTag>>>(&*condition))
@@ -334,7 +333,7 @@ CompileTypingTranslator<Derived>::prepend_start_type_conditions(std::optional<fo
 template<typename Derived>
 void CompileTypingTranslator<Derived>::compile_typing_to_domain(urd::builder<formalism::Domain, formalism::Repository>& data, formalism::DomainView domain)
 {
-    auto existing = urd::Store<urd::set<formalism::PredicateView>> {};
+    auto existing = urd::Set<formalism::PredicateView> {};
     for (auto predicate : domain.predicates())
         existing.insert(predicate);
 
@@ -358,7 +357,7 @@ void CompileTypingTranslator<Derived>::compile_typing_to_domain(urd::builder<for
 }
 
 template<typename Derived>
-void CompileTypingTranslator<Derived>::add_type_literals_for_object(urd::Store<urd::sequence<urd::child<formalism::Literal, formalism::Repository>>>& literals,
+void CompileTypingTranslator<Derived>::add_type_literals_for_object(urd::Sequence<urd::child<formalism::Literal, formalism::Repository>>& literals,
                                                                     formalism::ObjectView object)
 {
     const auto copied_object = this->self().copy(object);
@@ -393,7 +392,7 @@ void CompileTypingTranslator<Derived>::initialize_type_literals(urd::builder<for
         this->self().add_type_literals_for_object(data.initial_literals, object);
 
     // The task's own types need type predicates; a reparsed translation may declare them already.
-    auto existing = urd::Store<urd::set<urd::index<formalism::Predicate>>> {};
+    auto existing = urd::Set<urd::index<formalism::Predicate>> {};
     for (const auto& predicate : data.predicates)
         existing.insert(std::get<0>(predicate));  // its predicates are interned
     for (auto type : task.types())

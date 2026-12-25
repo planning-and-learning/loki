@@ -53,7 +53,7 @@ static void remap_object_type_metadata(TranslationStorage& target,
         if (object_it == object_map.end())
             continue;
 
-        auto remapped = urd::Store<urd::sequence<formalism::TypeView>> {};
+        auto remapped = urd::Sequence<formalism::TypeView> {};
         for (auto type : type_views)
         {
             if (auto type_it = type_map.find(type); type_it != type_map.end())

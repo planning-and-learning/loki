@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Parameter, C>
 {
     urd::key<::loki::formalism::Parameter> index;
     urd::child<::loki::formalism::Variable, C> variable;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> types;
+    urd::Sequence<urd::child<::loki::formalism::Type, C>> types;
 
     using fields = urd::Fields<urd::field<"variable", &builder::variable>, urd::field<"types", &builder::types>>;
 };

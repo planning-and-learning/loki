@@ -31,7 +31,7 @@ namespace loki::semantic
 namespace
 {
 
-void collect_type_names(const ast::TypeExpression& expression, urd::Store<urd::sequence<std::string>>& names)
+void collect_type_names(const ast::TypeExpression& expression, urd::Sequence<std::string>& names)
 {
     boost::apply_visitor(
         [&]<typename Node>(const Node& node)
@@ -47,9 +47,9 @@ void collect_type_names(const ast::TypeExpression& expression, urd::Store<urd::s
 
 /// The sorted alternatives of a type expression that denotes a union of two or more types.
 /// A union containing object is object, so it needs no type of its own.
-std::optional<urd::Store<urd::sequence<std::string>>> union_alternatives(const ast::TypeExpression& expression)
+std::optional<urd::Sequence<std::string>> union_alternatives(const ast::TypeExpression& expression)
 {
-    auto names = urd::Store<urd::sequence<std::string>> {};
+    auto names = urd::Sequence<std::string> {};
     collect_type_names(expression, names);
     std::sort(names.begin(), names.end());
     names.erase(std::unique(names.begin(), names.end()), names.end());
@@ -58,7 +58,7 @@ std::optional<urd::Store<urd::sequence<std::string>>> union_alternatives(const a
     return names;
 }
 
-std::string union_type_name(const urd::Store<urd::sequence<std::string>>& alternatives)
+std::string union_type_name(const urd::Sequence<std::string>& alternatives)
 {
     auto name = std::string("either");
     for (const auto& alternative : alternatives)
@@ -68,7 +68,7 @@ std::string union_type_name(const urd::Store<urd::sequence<std::string>>& altern
 
 }
 
-std::optional<formalism::TypeView> AstBuilder::union_type(const urd::Store<urd::sequence<std::string>>& alternatives, const ast::Identifier& identifier)
+std::optional<formalism::TypeView> AstBuilder::union_type(const urd::Sequence<std::string>& alternatives, const ast::Identifier& identifier)
 {
     if (const auto it = m_domain_context.union_type_names.find(alternatives); it != m_domain_context.union_type_names.end())
         return m_domain_context.types.at(it->second);
@@ -82,15 +82,15 @@ std::optional<formalism::TypeView> AstBuilder::union_type(const urd::Store<urd::
     return std::nullopt;
 }
 
-urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_hierarchy(const urd::Store<urd::sequence<ast::TypedGroup>>& groups)
+urd::Sequence<formalism::TypeView> AstBuilder::parse_type_hierarchy(const urd::Sequence<ast::TypedGroup>& groups)
 {
     if (!groups.empty())
         checks().require_requirement(formalism::RequirementKind::Typing, groups.front().names.front());
 
     // Declares types on top of the known ones: object and number for a domain, the domain's types for a task. A variable of type
     // (either a b) ranges over the objects of a or b, so the union becomes a type that is a base of a and b.
-    auto declarations = urd::Store<urd::map<std::string, std::pair<const ast::Identifier*, const ast::TypedGroup*>>> {};
-    auto declaration_order = urd::Store<urd::sequence<std::string>> {};
+    auto declarations = urd::Map<std::string, std::pair<const ast::Identifier*, const ast::TypedGroup*>> {};
+    auto declaration_order = urd::Sequence<std::string> {};
     for (const auto& group : groups)
         for (const auto& identifier : group.names)
         {
@@ -100,8 +100,8 @@ urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_hierarchy(
             declaration_order.push_back(name);
         }
 
-    auto result = urd::Store<urd::sequence<formalism::TypeView>> {};
-    auto union_bases = urd::Store<urd::map<std::string, urd::Store<urd::sequence<formalism::TypeView>>>, urd::sorted, urd::stable_refs> {};
+    auto result = urd::Sequence<formalism::TypeView> {};
+    auto union_bases = urd::Map<std::string, urd::Sequence<formalism::TypeView>, urd::sorted, urd::stable_refs> {};
     for (const auto& alternatives : m_parse_context.union_types)
     {
         const auto over_known_types =
@@ -120,12 +120,12 @@ urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_hierarchy(
             union_bases[alternative].push_back(type);
     }
 
-    auto resolving = urd::Store<urd::set<std::string>> {};
+    auto resolving = urd::Set<std::string> {};
     auto resolve = std::function<formalism::TypeView(const std::string&, const ast::Identifier*)> {};
-    auto resolve_expression = std::function<void(const ast::TypeExpression&, urd::Store<urd::sequence<formalism::TypeView>>&)> {};
+    auto resolve_expression = std::function<void(const ast::TypeExpression&, urd::Sequence<formalism::TypeView>&)> {};
 
     // A type may inherit from another type declared later in the same :types section.
-    resolve_expression = [&](const ast::TypeExpression& expression, urd::Store<urd::sequence<formalism::TypeView>>& out)
+    resolve_expression = [&](const ast::TypeExpression& expression, urd::Sequence<formalism::TypeView>& out)
     {
         boost::apply_visitor(
             [&]<typename Node>(const Node& node)
@@ -150,7 +150,7 @@ urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_hierarchy(
         if (!resolving.insert(name).second)
             m_diagnostics.throw_at(*declaration->second.first, ygg::diagnostics::SemanticError("Cyclic type hierarchy involving " + name));
 
-        auto bases = urd::Store<urd::sequence<formalism::TypeView>> {};
+        auto bases = urd::Sequence<formalism::TypeView> {};
         if (declaration != declarations.end() && declaration->second.second->type)
             resolve_expression(*declaration->second.second->type, bases);
         if (bases.empty())
@@ -260,9 +260,9 @@ formalism::FunctionSkeletonView AstBuilder::function(const ast::Identifier& iden
     return view;
 }
 
-urd::Store<urd::sequence<formalism::RequirementView>> AstBuilder::parse_requirements(const urd::Store<urd::sequence<ast::Requirement>>& nodes)
+urd::Sequence<formalism::RequirementView> AstBuilder::parse_requirements(const urd::Sequence<ast::Requirement>& nodes)
 {
-    auto result = urd::Store<urd::sequence<formalism::RequirementView>> {};
+    auto result = urd::Sequence<formalism::RequirementView> {};
     auto data = formalism::checkout<formalism::Requirement>(m_builder);
     for (const auto& node : nodes)
     {
@@ -287,14 +287,14 @@ urd::Store<urd::sequence<formalism::RequirementView>> AstBuilder::parse_requirem
     return result;
 }
 
-urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_expression(const ast::TypeExpression& type)
+urd::Sequence<formalism::TypeView> AstBuilder::parse_type_expression(const ast::TypeExpression& type)
 {
     return boost::apply_visitor([&](const auto& node) { return parse_type_expression_node(node); }, type);
 }
 
-urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_expression_node(const ast::TypeReference& node)
+urd::Sequence<formalism::TypeView> AstBuilder::parse_type_expression_node(const ast::TypeReference& node)
 {
-    auto result = urd::Store<urd::sequence<formalism::TypeView>> {};
+    auto result = urd::Sequence<formalism::TypeView> {};
     auto k = key(node.name.text);
     if (auto it = m_domain_context.types.find(k); it != m_domain_context.types.end())
         result.push_back(it->second);
@@ -302,7 +302,7 @@ urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_expression
         m_diagnostics.throw_at(node.name, UndefinedTypeError(k));
     else
     {
-        auto bases = urd::Store<urd::sequence<formalism::TypeView>> {};
+        auto bases = urd::Sequence<formalism::TypeView> {};
         if (k != "object" && k != "number")
             bases.push_back(m_domain_context.object_type);
         result.push_back(intern_type(m_domain_context, m_builder, repo(), k, bases));
@@ -310,9 +310,9 @@ urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_expression
     return result;
 }
 
-urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_expression_node(const ast::EitherType& node)
+urd::Sequence<formalism::TypeView> AstBuilder::parse_type_expression_node(const ast::EitherType& node)
 {
-    auto result = urd::Store<urd::sequence<formalism::TypeView>> {};
+    auto result = urd::Sequence<formalism::TypeView> {};
     for (const auto& alternative : node.alternatives)
     {
         auto part = parse_type_expression(alternative.get());
@@ -321,18 +321,18 @@ urd::Store<urd::sequence<formalism::TypeView>> AstBuilder::parse_type_expression
     return result;
 }
 
-urd::Store<urd::sequence<formalism::ObjectView>> AstBuilder::parse_objects(const urd::Store<urd::sequence<ast::TypedGroup>>& groups,
-                                                                           urd::Store<urd::map<std::string, formalism::ObjectView>>& table,
-                                                                           urd::Store<urd::set<std::string>>& declared_objects)
+urd::Sequence<formalism::ObjectView> AstBuilder::parse_objects(const urd::Sequence<ast::TypedGroup>& groups,
+                                                               urd::Map<std::string, formalism::ObjectView>& table,
+                                                               urd::Set<std::string>& declared_objects)
 {
-    auto result = urd::Store<urd::sequence<formalism::ObjectView>> {};
+    auto result = urd::Sequence<formalism::ObjectView> {};
     for (const auto& group : groups)
         for (const auto& identifier : group.names)
         {
             const auto name = key(identifier.text);
             checks().ensure_new<DuplicateObjectError>(declared_objects, name, identifier);
             checks().require_typing_if_needed(group.type, identifier);
-            auto types = group.type ? parse_type_expression(*group.type) : urd::Store<urd::sequence<formalism::TypeView>> { m_domain_context.object_type };
+            auto types = group.type ? parse_type_expression(*group.type) : urd::Sequence<formalism::TypeView> { m_domain_context.object_type };
             auto data = formalism::checkout<formalism::Object>(m_builder);
             data->name = urd::flat_string(name);
             urd::assign(data->types, types);
@@ -343,9 +343,9 @@ urd::Store<urd::sequence<formalism::ObjectView>> AstBuilder::parse_objects(const
     return result;
 }
 
-urd::Store<urd::sequence<formalism::ParameterView>> AstBuilder::parse_parameters(const urd::Store<urd::sequence<ast::TypedGroup>>& groups)
+urd::Sequence<formalism::ParameterView> AstBuilder::parse_parameters(const urd::Sequence<ast::TypedGroup>& groups)
 {
-    auto result = urd::Store<urd::sequence<formalism::ParameterView>> {};
+    auto result = urd::Sequence<formalism::ParameterView> {};
     for (const auto& group : groups)
         for (const auto& identifier : group.names)
         {
@@ -358,7 +358,7 @@ urd::Store<urd::sequence<formalism::ParameterView>> AstBuilder::parse_parameters
             if (m_parse_context.variable_scopes.depth() > 0)
                 m_parse_context.variable_scopes.insert_or_assign(name, variable);  // shadows an outer binding
             checks().require_typing_if_needed(group.type, identifier);
-            auto types = group.type ? parse_type_expression(*group.type) : urd::Store<urd::sequence<formalism::TypeView>> { m_domain_context.object_type };
+            auto types = group.type ? parse_type_expression(*group.type) : urd::Sequence<formalism::TypeView> { m_domain_context.object_type };
             auto parameter_data = formalism::checkout<formalism::Parameter>(m_builder);
             parameter_data->variable = variable.index();
             // The parameter gets the union type once it exists. Until then it keeps the alternatives, which the type checks treat
@@ -374,9 +374,9 @@ urd::Store<urd::sequence<formalism::ParameterView>> AstBuilder::parse_parameters
     return result;
 }
 
-urd::Store<urd::sequence<formalism::PredicateView>> AstBuilder::parse_predicates(const urd::Store<urd::sequence<ast::PredicateDeclaration>>& nodes)
+urd::Sequence<formalism::PredicateView> AstBuilder::parse_predicates(const urd::Sequence<ast::PredicateDeclaration>& nodes)
 {
-    auto result = urd::Store<urd::sequence<formalism::PredicateView>> {};
+    auto result = urd::Sequence<formalism::PredicateView> {};
     for (const auto& node : nodes)
     {
         auto scope = VariableScope(m_parse_context);
@@ -398,9 +398,9 @@ urd::Store<urd::sequence<formalism::PredicateView>> AstBuilder::parse_predicates
     return result;
 }
 
-urd::Store<urd::sequence<formalism::FunctionSkeletonView>> AstBuilder::parse_functions(const urd::Store<urd::sequence<ast::FunctionDeclaration>>& nodes)
+urd::Sequence<formalism::FunctionSkeletonView> AstBuilder::parse_functions(const urd::Sequence<ast::FunctionDeclaration>& nodes)
 {
-    auto result = urd::Store<urd::sequence<formalism::FunctionSkeletonView>> {};
+    auto result = urd::Sequence<formalism::FunctionSkeletonView> {};
     for (const auto& node : nodes)
     {
         auto scope = VariableScope(m_parse_context);

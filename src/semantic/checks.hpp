@@ -72,7 +72,7 @@ struct SemanticChecks
         return false;
     }
 
-    void reject_unused_requirements(const urd::Store<urd::sequence<ast::Requirement>>& nodes) const
+    void reject_unused_requirements(const urd::Sequence<ast::Requirement>& nodes) const
     {
         if (!options->strict)
             return;
@@ -105,7 +105,7 @@ struct SemanticChecks
     template<typename Node>
     void check_argument_types(const std::string& name,
                               formalism::EntityListView<formalism::Parameter> parameters,
-                              const urd::Store<urd::sequence<ast::Term>>& terms,
+                              const urd::Sequence<ast::Term>& terms,
                               const Node& node) const
     {
         if (!options->strict)
@@ -119,7 +119,7 @@ struct SemanticChecks
     }
 
     template<typename Error, typename Node>
-    void ensure_new(urd::Store<urd::set<std::string>>& names, std::string name, const Node& node) const
+    void ensure_new(urd::Set<std::string>& names, std::string name, const Node& node) const
     {
         if (!names.insert(name).second)
             diagnostics->throw_at(node, Error(name));
@@ -132,11 +132,11 @@ struct SemanticChecks
             diagnostics->throw_at(node, ArityMismatchError(name, expected, actual));
     }
 
-    [[nodiscard]] urd::Store<urd::sequence<formalism::TypeView>> term_types(const ast::Term& term) const
+    [[nodiscard]] urd::Sequence<formalism::TypeView> term_types(const ast::Term& term) const
     {
         if (!term.variable)
         {
-            auto result = urd::Store<urd::sequence<formalism::TypeView>> {};
+            auto result = urd::Sequence<formalism::TypeView> {};
             for (auto type : lookup_object(*domain_context, *parse_context, *diagnostics, term.name).types())
                 result.push_back(type);
             return result;
@@ -146,11 +146,10 @@ struct SemanticChecks
         {
             return it->second;
         }
-        return urd::Store<urd::sequence<formalism::TypeView>> { domain_context->types.at("object") };
+        return urd::Sequence<formalism::TypeView> { domain_context->types.at("object") };
     }
 
-    [[nodiscard]] bool types_compatible(const urd::Store<urd::sequence<formalism::TypeView>>& actual_types,
-                                        formalism::EntityListView<formalism::Type> expected_types) const
+    [[nodiscard]] bool types_compatible(const urd::Sequence<formalism::TypeView>& actual_types, formalism::EntityListView<formalism::Type> expected_types) const
     {
         if (expected_types.empty() || actual_types.empty())
             return true;
@@ -163,11 +162,11 @@ struct SemanticChecks
 
     [[nodiscard]] bool is_subtype(formalism::TypeView actual, formalism::TypeView expected) const
     {
-        auto seen = urd::Store<urd::set<formalism::TypeView>> {};
+        auto seen = urd::Set<formalism::TypeView> {};
         return is_subtype(actual, expected, seen);
     }
 
-    [[nodiscard]] bool is_subtype(formalism::TypeView actual, formalism::TypeView expected, urd::Store<urd::set<formalism::TypeView>>& seen) const
+    [[nodiscard]] bool is_subtype(formalism::TypeView actual, formalism::TypeView expected, urd::Set<formalism::TypeView>& seen) const
     {
         if (actual == expected)
             return true;

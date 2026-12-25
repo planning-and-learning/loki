@@ -410,7 +410,7 @@ std::optional<formalism::ConditionView> AstBuilder::parse_goal(const ast::Constr
     return std::nullopt;
 }
 
-std::optional<formalism::ConstraintView> AstBuilder::parse_constraints(const urd::Store<urd::sequence<ast::Constraint>>& constraints)
+std::optional<formalism::ConstraintView> AstBuilder::parse_constraints(const urd::Sequence<ast::Constraint>& constraints)
 {
     const auto preferences = FlagScope(m_parse_context.preferences_allowed, true);
     if (constraints.empty())

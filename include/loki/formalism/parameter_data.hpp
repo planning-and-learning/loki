@@ -25,11 +25,11 @@ struct data<::loki::formalism::Parameter>
 {
     urd::key<::loki::formalism::Parameter> index;
     urd::index<::loki::formalism::Variable> variable;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types;
+    urd::Sequence<urd::index<::loki::formalism::Type>, urd::flat> types;
 
     data() = default;
 
-    data(urd::index<::loki::formalism::Variable> variable_, urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types_ = {}) :
+    data(urd::index<::loki::formalism::Variable> variable_, urd::Sequence<urd::index<::loki::formalism::Type>, urd::flat> types_ = {}) :
         index(),
         variable(variable_),
         types(std::move(types_))

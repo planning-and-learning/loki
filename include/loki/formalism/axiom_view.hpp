@@ -18,17 +18,13 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Axiom, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto parameters() const noexcept { return member<&record_of<V>::parameters>(*this); }
 
-public:
-    auto parameters() const noexcept { return self().template member<&urd::record_of<V>::parameters>(); }
+    auto original_arity() const noexcept { return member<&record_of<V>::original_arity>(*this); }
 
-    auto original_arity() const noexcept { return self().template member<&urd::record_of<V>::original_arity>(); }
+    auto head() const noexcept { return member<&record_of<V>::head>(*this); }
 
-    auto head() const noexcept { return self().template member<&urd::record_of<V>::head>(); }
-
-    auto condition() const noexcept { return self().template member<&urd::record_of<V>::condition>(); }
+    auto condition() const noexcept { return member<&record_of<V>::condition>(*this); }
 
     auto arity() const noexcept { return parameters().size(); }
 

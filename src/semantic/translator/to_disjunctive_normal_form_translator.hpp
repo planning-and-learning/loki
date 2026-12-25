@@ -50,11 +50,11 @@ template<typename Derived>
 formalism::ConditionView ToDisjunctiveNormalFormTranslator<Derived>::to_dnf_node(formalism::ConditionView,
                                                                                  formalism::EntityView<formalism::Condition<formalism::AndTag>> node)
 {
-    auto combinations = urd::Store<urd::sequence<urd::Store<urd::sequence<formalism::ConditionView>>>> { {} };
+    auto combinations = urd::Sequence<urd::Sequence<formalism::ConditionView>> { {} };
     for (auto child : node.conditions())
     {
         const auto dnf = this->self().to_dnf(child);
-        auto alternatives = urd::Store<urd::sequence<formalism::ConditionView>> {};
+        auto alternatives = urd::Sequence<formalism::ConditionView> {};
         if (const auto child_or = this->self().as_or(dnf))
         {
             for (auto nested : child_or->conditions())
@@ -64,7 +64,7 @@ formalism::ConditionView ToDisjunctiveNormalFormTranslator<Derived>::to_dnf_node
         {
             alternatives.push_back(dnf);
         }
-        auto next = urd::Store<urd::sequence<urd::Store<urd::sequence<formalism::ConditionView>>>> {};
+        auto next = urd::Sequence<urd::Sequence<formalism::ConditionView>> {};
         for (const auto& combination : combinations)
         {
             for (auto alternative : alternatives)

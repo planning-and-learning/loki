@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Atom, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto predicate() const noexcept { return member<&record_of<V>::predicate>(*this); }
 
-public:
-    auto predicate() const noexcept { return self().template member<&urd::record_of<V>::predicate>(); }
-
-    auto terms() const noexcept { return self().template member<&urd::record_of<V>::terms>(); }
+    auto terms() const noexcept { return member<&record_of<V>::terms>(*this); }
 };
 }  // namespace urd
 

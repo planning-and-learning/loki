@@ -31,36 +31,36 @@ struct data<::loki::formalism::Task>
     urd::key<::loki::formalism::Task> index;
     urd::flat_string name;
     urd::index<::loki::formalism::Domain> domain;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Requirement>>, urd::flat> requirements;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Predicate>>, urd::flat> predicates;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Object>>, urd::flat> objects;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Literal>>, urd::flat> initial_literals;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::InitialFunctionValue>>, urd::flat> initial_function_values;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::TimedInitialLiteral>>, urd::flat> timed_initial_literals;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>>, urd::flat> initial_effects;
+    urd::Sequence<urd::index<::loki::formalism::Requirement>, urd::flat> requirements;
+    urd::Sequence<urd::index<::loki::formalism::Type>, urd::flat> types;
+    urd::Sequence<urd::index<::loki::formalism::Predicate>, urd::flat> predicates;
+    urd::Sequence<urd::index<::loki::formalism::Object>, urd::flat> objects;
+    urd::Sequence<urd::index<::loki::formalism::Literal>, urd::flat> initial_literals;
+    urd::Sequence<urd::index<::loki::formalism::InitialFunctionValue>, urd::flat> initial_function_values;
+    urd::Sequence<urd::index<::loki::formalism::TimedInitialLiteral>, urd::flat> timed_initial_literals;
+    urd::Sequence<urd::index<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>, urd::flat> initial_effects;
     urd::flat_optional<::loki::formalism::ConditionVariant> goal;
     urd::flat_optional<double> goal_reward;
     urd::flat_optional<urd::index<::loki::formalism::Metric>> metric;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Axiom>>, urd::flat> axioms;
+    urd::Sequence<urd::index<::loki::formalism::Axiom>, urd::flat> axioms;
     urd::flat_optional<::loki::formalism::ConstraintVariant> constraints;
 
     data() = default;
 
     data(urd::flat_string name_,
          urd::index<::loki::formalism::Domain> domain_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Requirement>>, urd::flat> requirements_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Type>>, urd::flat> types_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Predicate>>, urd::flat> predicates_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Object>>, urd::flat> objects_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Literal>>, urd::flat> initial_literals_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::InitialFunctionValue>>, urd::flat> initial_function_values_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::TimedInitialLiteral>>, urd::flat> timed_initial_literals_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>>, urd::flat> initial_effects_,
+         urd::Sequence<urd::index<::loki::formalism::Requirement>, urd::flat> requirements_,
+         urd::Sequence<urd::index<::loki::formalism::Type>, urd::flat> types_,
+         urd::Sequence<urd::index<::loki::formalism::Predicate>, urd::flat> predicates_,
+         urd::Sequence<urd::index<::loki::formalism::Object>, urd::flat> objects_,
+         urd::Sequence<urd::index<::loki::formalism::Literal>, urd::flat> initial_literals_,
+         urd::Sequence<urd::index<::loki::formalism::InitialFunctionValue>, urd::flat> initial_function_values_,
+         urd::Sequence<urd::index<::loki::formalism::TimedInitialLiteral>, urd::flat> timed_initial_literals_,
+         urd::Sequence<urd::index<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>, urd::flat> initial_effects_,
          urd::flat_optional<::loki::formalism::ConditionVariant> goal_,
          urd::flat_optional<double> goal_reward_,
          urd::flat_optional<urd::index<::loki::formalism::Metric>> metric_,
-         urd::Store<urd::sequence<urd::index<::loki::formalism::Axiom>>, urd::flat> axioms_,
+         urd::Sequence<urd::index<::loki::formalism::Axiom>, urd::flat> axioms_,
          urd::flat_optional<::loki::formalism::ConstraintVariant> constraints_) :
         index(),
         name(std::move(name_)),

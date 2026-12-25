@@ -56,11 +56,11 @@ TEST(LokiSemanticParser, ReturnedRequirementsAreDeclaredVerbatim)
 
     // Permissive mode neither validates nor rewrites requirements: the domain
     // declares :adl, so :adl is what comes back.
-    auto kinds = urd::Store<urd::set<formalism::RequirementKind>, urd::sorted> {};
+    auto kinds = urd::Set<formalism::RequirementKind, urd::sorted> {};
     for (const auto requirement : parser.domain().requirements())
         kinds.insert(requirement.kind());
 
-    const auto expected = urd::Store<urd::set<formalism::RequirementKind>, urd::sorted> { formalism::RequirementKind::Adl };
+    const auto expected = urd::Set<formalism::RequirementKind, urd::sorted> { formalism::RequirementKind::Adl };
     EXPECT_EQ(kinds, expected);
 }
 
@@ -212,18 +212,16 @@ TEST(LokiSemanticParser, FlattensTypedGroupsAndInterleavedDeclarations)
     ASSERT_EQ(domain.axioms().size(), 2);
     const auto object_types = [](const auto& objects)
     {
-        auto result = urd::Store<urd::map<std::string, urd::Store<urd::set<std::string>, urd::sorted>>, urd::sorted> {};
+        auto result = urd::Map<std::string, urd::Set<std::string, urd::sorted>, urd::sorted> {};
         for (const auto object : objects)
             for (const auto type : object.types())
                 result[std::string(object.name())].insert(std::string(type.name()));
         return result;
     };
     const auto expected_constants =
-        urd::Store<urd::map<std::string, urd::Store<urd::set<std::string>, urd::sorted>>, urd::sorted> { { "one", { "child" } },
-                                                                                                         { "two", { "child" } },
-                                                                                                         { "loose", { "object" } } };
+        urd::Map<std::string, urd::Set<std::string, urd::sorted>, urd::sorted> { { "one", { "child" } }, { "two", { "child" } }, { "loose", { "object" } } };
     EXPECT_EQ(object_types(domain.constants()), expected_constants);
-    auto type_bases = urd::Store<urd::map<std::string, std::string>> {};
+    auto type_bases = urd::Map<std::string, std::string> {};
     for (const auto type : domain.types())
         if (type.bases().size() == 1)
             type_bases.emplace(std::string(type.name()), std::string(type.bases()[0].name()));
@@ -233,16 +231,14 @@ TEST(LokiSemanticParser, FlattensTypedGroupsAndInterleavedDeclarations)
     for (const auto action : domain.actions())
         if (action.name() == "first")
         {
-            auto parameters = urd::Store<urd::sequence<std::pair<std::string, std::string>>> {};
+            auto parameters = urd::Sequence<std::pair<std::string, std::string>> {};
             for (const auto parameter : action.parameters())
             {
                 ASSERT_EQ(parameter.types().size(), 1);
                 parameters.emplace_back(std::string(parameter.variable().name()), std::string(parameter.types()[0].name()));
             }
-            const auto expected = urd::Store<urd::sequence<std::pair<std::string, std::string>>> { { "?x", "child" },
-                                                                                                   { "?y", "child" },
-                                                                                                   { "?z", "parent" },
-                                                                                                   { "?tail", "object" } };
+            const auto expected =
+                urd::Sequence<std::pair<std::string, std::string>> { { "?x", "child" }, { "?y", "child" }, { "?z", "parent" }, { "?tail", "object" } };
             EXPECT_EQ(parameters, expected);
         }
     auto found_grouped_axiom = false;
@@ -260,9 +256,8 @@ TEST(LokiSemanticParser, FlattensTypedGroupsAndInterleavedDeclarations)
     EXPECT_TRUE(found_grouped_axiom);
     const auto task = parser.parse_task(std::string("(define (problem grouped-task) (:domain grouped) "
                                                     "(:objects a b - child tail) (:init) (:goal (q a b)))"));
-    const auto expected_objects = urd::Store<urd::map<std::string, urd::Store<urd::set<std::string>, urd::sorted>>, urd::sorted> { { "a", { "child" } },
-                                                                                                                                   { "b", { "child" } },
-                                                                                                                                   { "tail", { "object" } } };
+    const auto expected_objects =
+        urd::Map<std::string, urd::Set<std::string, urd::sorted>, urd::sorted> { { "a", { "child" } }, { "b", { "child" } }, { "tail", { "object" } } };
     EXPECT_EQ(object_types(task.objects()), expected_objects);
 }
 
@@ -309,7 +304,7 @@ namespace
 {
 /// A numeric domain of nullary functions a, b, c (and fuel, capacity), its task's initial values `init`: the
 /// translated task's initial values by function name.
-urd::Store<urd::map<std::string, double>, urd::sorted> evaluated_initial_values(const std::string& init)
+urd::Map<std::string, double, urd::sorted> evaluated_initial_values(const std::string& init)
 {
     semantic::Parser parser(std::string(R"((define (domain d) (:requirements :strips :numeric-fluents) (:predicates (p))
   (:functions (a) (b) (c) (fuel) (capacity))
@@ -318,7 +313,7 @@ urd::Store<urd::map<std::string, double>, urd::sorted> evaluated_initial_values(
     const auto task = parser.parse_task("(define (problem t) (:domain d) (:init " + init + ") (:goal (p)))");
     const auto translation = semantic::translate(parser.domain());
     const auto task_translation = semantic::translate(task, translation);
-    auto values = urd::Store<urd::map<std::string, double>, urd::sorted>();
+    auto values = urd::Map<std::string, double, urd::sorted>();
     for (const auto value : task_translation.translated_task().initial_function_values())
     {
         const auto expression = value.value();

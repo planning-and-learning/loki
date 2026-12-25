@@ -29,9 +29,9 @@ struct PhaseStep
 };
 }  // namespace
 
-static const urd::Store<urd::sequence<PhaseStep>>& domain_phase_steps()
+static const urd::Sequence<PhaseStep>& domain_phase_steps()
 {
-    static const auto steps = urd::Store<urd::sequence<PhaseStep>> {
+    static const auto steps = urd::Sequence<PhaseStep> {
         { TranslationPhase::ToNegationNormalForm },
         { TranslationPhase::RenameQuantifiedVariables },
         { TranslationPhase::RemoveUniversalQuantifiers },
@@ -53,9 +53,9 @@ static const urd::Store<urd::sequence<PhaseStep>>& domain_phase_steps()
     return steps;
 }
 
-static const urd::Store<urd::sequence<PhaseStep>>& task_phase_steps()
+static const urd::Sequence<PhaseStep>& task_phase_steps()
 {
-    static const auto steps = urd::Store<urd::sequence<PhaseStep>> {
+    static const auto steps = urd::Sequence<PhaseStep> {
         { TranslationPhase::ToNegationNormalForm },
         { TranslationPhase::RenameQuantifiedVariables },
         { TranslationPhase::RemoveUniversalQuantifiers },

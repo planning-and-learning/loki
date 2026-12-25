@@ -32,22 +32,22 @@ public:
     }
 
     void compile_conditional_effect_actions(formalism::EntityListView<formalism::Action> actions,
-                                            urd::Store<urd::sequence<urd::child<formalism::Action, formalism::Repository>>>& result);
+                                            urd::Sequence<urd::child<formalism::Action, formalism::Repository>>& result);
 
     /// The conditional effects of an effect that holds a choice: those reachable through conjunctions and outcomes, each
     /// once. Their conditions read the state the action is applied in, whichever outcome is drawn.
     void collect_choice_conditional_effects(formalism::EffectView effect,
-                                            urd::Store<urd::sequence<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>>& result) const;
+                                            urd::Sequence<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>& result) const;
 
     /// The effect with each conditional effect in selected replaced by its effect and each other one dropped.
     formalism::EffectView select_conditional_effects(formalism::EffectView effect,
-                                                     const urd::Store<urd::set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>>& selected);
+                                                     const urd::Set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>& selected);
 };
 
 template<typename Derived>
 void CompileConditionalEffectsTranslator<Derived>::collect_choice_conditional_effects(
     formalism::EffectView effect,
-    urd::Store<urd::sequence<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>>& result) const
+    urd::Sequence<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>& result) const
 {
     std::visit(
         [&]<typename Node>(const Node& node)
@@ -75,9 +75,9 @@ void CompileConditionalEffectsTranslator<Derived>::collect_choice_conditional_ef
 }
 
 template<typename Derived>
-formalism::EffectView CompileConditionalEffectsTranslator<Derived>::select_conditional_effects(
-    formalism::EffectView effect,
-    const urd::Store<urd::set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>>& selected)
+formalism::EffectView
+CompileConditionalEffectsTranslator<Derived>::select_conditional_effects(formalism::EffectView effect,
+                                                                         const urd::Set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>& selected)
 {
     auto& context = this->copy_context();
     return std::visit(
@@ -132,7 +132,7 @@ formalism::EffectView CompileConditionalEffectsTranslator<Derived>::select_condi
 template<typename Derived>
 void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_actions(
     formalism::EntityListView<formalism::Action> actions,
-    urd::Store<urd::sequence<urd::child<formalism::Action, formalism::Repository>>>& result)
+    urd::Sequence<urd::child<formalism::Action, formalism::Repository>>& result)
 {
     struct ConditionalEffect
     {
@@ -142,25 +142,25 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
     };
 
     result.clear();
-    auto seen = urd::Store<urd::set<formalism::ActionView>> {};
+    auto seen = urd::Set<formalism::ActionView> {};
 
     for (auto action : actions)
     {
-        auto unconditional = urd::Store<urd::sequence<formalism::EffectView>> {};
-        auto conditional = urd::Store<urd::sequence<ConditionalEffect>> {};
+        auto unconditional = urd::Sequence<formalism::EffectView> {};
+        auto conditional = urd::Sequence<ConditionalEffect> {};
 
         const auto effect_view = action.effect();
         const auto has_choice = effect_view && formalism::contains_choice(effect_view.value());
         if (has_choice)
         {
-            auto whens = urd::Store<urd::sequence<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>> {};
+            auto whens = urd::Sequence<formalism::EntityView<formalism::Effect<formalism::WhenTag>>> {};
             this->self().collect_choice_conditional_effects(effect_view.value(), whens);
             for (auto when : whens)
                 conditional.push_back({ when, when.condition(), when.effect() });
         }
         else if (effect_view)
         {
-            auto effects = urd::Store<urd::sequence<formalism::EffectView>> { effect_view.value() };
+            auto effects = urd::Sequence<formalism::EffectView> { effect_view.value() };
             if (const auto effect_and = this->self().template as_effect<formalism::Effect<formalism::AndTag>>(effect_view.value()))
             {
                 effects.clear();
@@ -197,7 +197,7 @@ void CompileConditionalEffectsTranslator<Derived>::compile_conditional_effect_ac
 
             urd::clear_fields(*effect_data);
             urd::extend(effect_data->effects, unconditional);
-            auto selected_whens = urd::Store<urd::set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>>> {};
+            auto selected_whens = urd::Set<formalism::EntityView<formalism::Effect<formalism::WhenTag>>> {};
             for (auto i = size_t { 0 }; i < conditional.size(); ++i)
             {
                 const auto selected = (mask & (size_t { 1 } << i)) != 0;

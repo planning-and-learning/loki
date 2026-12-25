@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Condition<::loki::formalism::TimedTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto time() const noexcept { return member<&record_of<V>::time>(*this); }
 
-public:
-    auto time() const noexcept { return self().template member<&urd::record_of<V>::time>(); }
-
-    auto condition() const noexcept { return self().template member<&urd::record_of<V>::condition>(); }
+    auto condition() const noexcept { return member<&record_of<V>::condition>(*this); }
 };
 }  // namespace urd
 

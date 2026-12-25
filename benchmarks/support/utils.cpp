@@ -25,7 +25,7 @@ formalism::EntityView<T> intern(formalism::Repository& repository, formalism::Bu
 
 AtomList create_atoms(size_t num_objects, size_t num_predicates, formalism::Repository& repository, formalism::Builder& builder)
 {
-    auto objects = urd::Store<urd::sequence<formalism::ObjectView>> {};
+    auto objects = urd::Sequence<formalism::ObjectView> {};
     objects.reserve(num_objects);
     for (size_t i = 1; i <= num_objects; ++i)
         objects.push_back(intern<formalism::Object>(repository, builder, [&](auto& data) { data.name = "object_" + std::to_string(i); }));
@@ -35,9 +35,9 @@ AtomList create_atoms(size_t num_objects, size_t num_predicates, formalism::Repo
         const auto variable = intern<formalism::Variable>(repository, builder, [&](auto& data) { data.name = name; });
         return intern<formalism::Parameter>(repository, builder, [&](auto& data) { data.variable = variable.index(); }).index();
     };
-    const auto parameters = urd::Store<urd::sequence<urd::index<formalism::Parameter>>, urd::flat> { parameter("variable_left"), parameter("variable_right") };
+    const auto parameters = urd::Sequence<urd::index<formalism::Parameter>, urd::flat> { parameter("variable_left"), parameter("variable_right") };
 
-    auto predicates = urd::Store<urd::sequence<formalism::PredicateView>> {};
+    auto predicates = urd::Sequence<formalism::PredicateView> {};
     predicates.reserve(num_predicates);
     for (size_t i = 1; i <= num_predicates; ++i)
         predicates.push_back(intern<formalism::Predicate>(repository,

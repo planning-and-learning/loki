@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Condition<::loki::formalism::ImplyTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto left() const noexcept { return member<&record_of<V>::left>(*this); }
 
-public:
-    auto left() const noexcept { return self().template member<&urd::record_of<V>::left>(); }
-
-    auto right() const noexcept { return self().template member<&urd::record_of<V>::right>(); }
+    auto right() const noexcept { return member<&record_of<V>::right>(*this); }
 };
 }  // namespace urd
 

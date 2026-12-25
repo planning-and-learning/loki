@@ -22,14 +22,12 @@ struct data<::loki::formalism::Constraint<::loki::formalism::ModalTag>>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>> index;
     ::loki::formalism::ConstraintOperator operation {};
-    urd::Store<urd::sequence<double>, urd::flat> numbers;
+    urd::Sequence<double, urd::flat> numbers;
     ::loki::formalism::ConstraintList constraints;
 
     data() = default;
 
-    data(::loki::formalism::ConstraintOperator operation_,
-         urd::Store<urd::sequence<double>, urd::flat> numbers_,
-         ::loki::formalism::ConstraintList constraints_) :
+    data(::loki::formalism::ConstraintOperator operation_, urd::Sequence<double, urd::flat> numbers_, ::loki::formalism::ConstraintList constraints_) :
         index(),
         operation(operation_),
         numbers(std::move(numbers_)),

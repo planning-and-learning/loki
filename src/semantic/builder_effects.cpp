@@ -313,7 +313,7 @@ void AstBuilder::parse_initial_element(const ast::InitialFunctionValue& value, I
 void AstBuilder::check_initial_value_references(const InitialElements& elements) const
 {
     // The position of each term's initial value, then a depth-first walk over the terms each value reads.
-    auto position_of = urd::Store<urd::map<formalism::FunctionTermView, std::size_t>> {};
+    auto position_of = urd::Map<formalism::FunctionTermView, std::size_t> {};
     for (std::size_t i = 0; i < elements.values.size(); ++i)
         position_of.emplace(elements.values[i].function(), i);
     enum class Visit : std::uint8_t
@@ -322,7 +322,7 @@ void AstBuilder::check_initial_value_references(const InitialElements& elements)
         Visiting,
         Done
     };
-    auto visits = urd::Store<urd::sequence<Visit>> {};
+    auto visits = urd::Sequence<Visit> {};
     visits.assign(elements.values.size(), Visit::Unvisited);
     const auto visit = [&](const auto& self, std::size_t i) -> void
     {
@@ -547,7 +547,7 @@ formalism::ActionView AstBuilder::add_unit_cost(formalism::ActionView view)
     return repo().insert(*data, m_builder).first;
 }
 
-bool AstBuilder::has_total_cost_initial_value(const urd::Store<urd::sequence<formalism::InitialFunctionValueView>>& values)
+bool AstBuilder::has_total_cost_initial_value(const urd::Sequence<formalism::InitialFunctionValueView>& values)
 {
     for (auto value : values)
     {
@@ -559,7 +559,7 @@ bool AstBuilder::has_total_cost_initial_value(const urd::Store<urd::sequence<for
 }
 
 void AstBuilder::complete_action_costs(const ast::Task& task,
-                                       urd::Store<urd::sequence<formalism::InitialFunctionValueView>>& initial_function_values,
+                                       urd::Sequence<formalism::InitialFunctionValueView>& initial_function_values,
                                        std::optional<formalism::MetricView>& metric)
 {
     if (!m_parse_context.active_action_costs)

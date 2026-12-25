@@ -57,29 +57,29 @@ struct DomainContext
 
     formalism::TypeView object_type;
     formalism::TypeView number_type;
-    urd::Store<urd::map<std::string, formalism::TypeView>> types;
+    urd::Map<std::string, formalism::TypeView> types;
     // Sorted alternatives of an (either ...) type -> name of its union type.
-    urd::Store<urd::map<urd::Store<urd::sequence<std::string>>, std::string>, urd::sorted, urd::stable_refs> union_type_names;
-    urd::Store<urd::map<std::string, formalism::ObjectView>> objects;
-    urd::Store<urd::map<std::string, formalism::PredicateView>> predicates;
-    urd::Store<urd::map<std::string, formalism::FunctionSkeletonView>> functions;
-    urd::Store<urd::set<std::string>> declared_types;
-    urd::Store<urd::set<std::string>> declared_objects;
-    urd::Store<urd::set<std::string>> declared_predicates;
-    urd::Store<urd::set<std::string>> declared_functions;
-    urd::Store<urd::set<formalism::RequirementKind>> requirement_kinds;
+    urd::Map<urd::Sequence<std::string>, std::string, urd::sorted, urd::stable_refs> union_type_names;
+    urd::Map<std::string, formalism::ObjectView> objects;
+    urd::Map<std::string, formalism::PredicateView> predicates;
+    urd::Map<std::string, formalism::FunctionSkeletonView> functions;
+    urd::Set<std::string> declared_types;
+    urd::Set<std::string> declared_objects;
+    urd::Set<std::string> declared_predicates;
+    urd::Set<std::string> declared_functions;
+    urd::Set<formalism::RequirementKind> requirement_kinds;
     bool action_costs = false;
     bool numeric_fluents = false;
     bool rewards = false;
     /// The names of the preferences of the domain (and, while a task is built, of the task): what is-violated reads.
-    urd::Store<urd::set<std::string>> preference_names;
+    urd::Set<std::string> preference_names;
 };
 
 // Transient state of a single domain or task parse.
 struct ParseContext
 {
-    urd::Store<urd::set<formalism::RequirementKind>> active_requirements;
-    urd::Store<urd::set<formalism::RequirementKind>> used_requirements;
+    urd::Set<formalism::RequirementKind> active_requirements;
+    urd::Set<formalism::RequirementKind> used_requirements;
     bool active_action_costs = false;
     // Set by :fluents/:numeric-fluents only; bare :action-costs permits reads but restricts
     // numeric writes to (increase (total-cost) ...).
@@ -95,14 +95,14 @@ struct ParseContext
     bool preferences_allowed = false;
     bool in_preference = false;
     bool in_modal_operand = false;  ///< Directly an operand of a PDDL 3 modal operator, where a goal description stands.
-    urd::Store<urd::map<formalism::VariableView, urd::Store<urd::sequence<formalism::TypeView>>>> variable_types;
+    urd::Map<formalism::VariableView, urd::Sequence<formalism::TypeView>> variable_types;
     /// The variables in scope by name: a scope per quantifier or parameter list, inner ones shadowing outer ones.
-    urd::Store<urd::map<std::string, formalism::VariableView>, urd::scoped> variable_scopes;
-    urd::Store<urd::set<std::string>> declared_objects;
-    urd::Store<urd::map<std::string, formalism::ObjectView>> task_objects;
+    urd::Map<std::string, formalism::VariableView, urd::scoped> variable_scopes;
+    urd::Set<std::string> declared_objects;
+    urd::Map<std::string, formalism::ObjectView> task_objects;
     // The sorted alternatives of the (either ...) types of variables: those known before the build, and those it found missing.
-    urd::Store<urd::set<urd::Store<urd::sequence<std::string>>>, urd::sorted, urd::stable_refs> union_types;
-    urd::Store<urd::set<urd::Store<urd::sequence<std::string>>>, urd::sorted, urd::stable_refs> missing_union_types;
+    urd::Set<urd::Sequence<std::string>, urd::sorted, urd::stable_refs> union_types;
+    urd::Set<urd::Sequence<std::string>, urd::sorted, urd::stable_refs> missing_union_types;
 };
 
 /// Sets a flag of the parse context until the end of its scope, then restores what it was.
@@ -129,7 +129,7 @@ formalism::TypeView intern_type(DomainContext& domain_context,
                                 formalism::Builder& builder,
                                 formalism::Repository& repository,
                                 const std::string& name,
-                                const urd::Store<urd::sequence<formalism::TypeView>>& bases);
+                                const urd::Sequence<formalism::TypeView>& bases);
 
 // Repopulates the symbol tables from domain_context.parsed_domain after canonicalization.
 void rebuild_domain_symbols(DomainContext& domain_context, formalism::Repository& repository);

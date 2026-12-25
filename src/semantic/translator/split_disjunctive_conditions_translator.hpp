@@ -29,15 +29,15 @@ public:
     }
 
     void split_disjunctive_actions(formalism::EntityListView<formalism::Action> actions,
-                                   urd::Store<urd::sequence<urd::child<formalism::Action, formalism::Repository>>>& result);
+                                   urd::Sequence<urd::child<formalism::Action, formalism::Repository>>& result);
     void split_disjunctive_axioms(formalism::EntityListView<formalism::Axiom> axioms,
-                                  urd::Store<urd::sequence<urd::child<formalism::Axiom, formalism::Repository>>>& result);
+                                  urd::Sequence<urd::child<formalism::Axiom, formalism::Repository>>& result);
 
     /// Each durative action whose duration constraint holds k comparisons (!= ?duration e) split exactly into its 2^k
     /// variants, each != one of (< ?duration e) and (> ?duration e): a duration differs from e exactly when it is below or
     /// above it. The others kept as they are.
     void split_duration_inequalities(formalism::EntityListView<formalism::DurativeAction> actions,
-                                     urd::Store<urd::sequence<urd::child<formalism::DurativeAction, formalism::Repository>>>& result);
+                                     urd::Sequence<urd::child<formalism::DurativeAction, formalism::Repository>>& result);
 
 private:
     /// The comparisons with != in a duration constraint (its conjunctions and timed parts walked).
@@ -49,12 +49,11 @@ private:
 };
 
 template<typename Derived>
-void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_actions(
-    formalism::EntityListView<formalism::Action> actions,
-    urd::Store<urd::sequence<urd::child<formalism::Action, formalism::Repository>>>& result)
+void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_actions(formalism::EntityListView<formalism::Action> actions,
+                                                                              urd::Sequence<urd::child<formalism::Action, formalism::Repository>>& result)
 {
     result.clear();
-    auto seen = urd::Store<urd::set<formalism::ActionView>> {};
+    auto seen = urd::Set<formalism::ActionView> {};
     for (auto action : actions)
     {
         if (const auto precondition_view = action.precondition())
@@ -84,12 +83,11 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_actions(
 }
 
 template<typename Derived>
-void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_axioms(
-    formalism::EntityListView<formalism::Axiom> axioms,
-    urd::Store<urd::sequence<urd::child<formalism::Axiom, formalism::Repository>>>& result)
+void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_axioms(formalism::EntityListView<formalism::Axiom> axioms,
+                                                                             urd::Sequence<urd::child<formalism::Axiom, formalism::Repository>>& result)
 {
     result.clear();
-    auto seen = urd::Store<urd::set<formalism::AxiomView>> {};
+    auto seen = urd::Set<formalism::AxiomView> {};
     for (auto axiom : axioms)
     {
         const auto condition = this->self().flatten_condition(axiom.condition());
@@ -118,10 +116,10 @@ void SplitDisjunctiveConditionsTranslator<Derived>::split_disjunctive_axioms(
 template<typename Derived>
 void SplitDisjunctiveConditionsTranslator<Derived>::split_duration_inequalities(
     formalism::EntityListView<formalism::DurativeAction> actions,
-    urd::Store<urd::sequence<urd::child<formalism::DurativeAction, formalism::Repository>>>& result)
+    urd::Sequence<urd::child<formalism::DurativeAction, formalism::Repository>>& result)
 {
     result.clear();
-    auto seen = urd::Store<urd::set<formalism::DurativeActionView>> {};
+    auto seen = urd::Set<formalism::DurativeActionView> {};
     for (auto action : actions)
     {
         const auto duration = action.duration();

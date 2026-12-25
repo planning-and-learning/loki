@@ -54,7 +54,7 @@ formalism::RequirementKind requirement_kind(const ast::Requirement& node, const 
     diagnostics.throw_at(node.name, UnsupportedRequirementError(name));
 }
 
-urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(formalism::RequirementKind kind)
+urd::Sequence<formalism::RequirementKind> requirement_capabilities(formalism::RequirementKind kind)
 {
     using enum formalism::RequirementKind;
     if (kind == QuantifiedPreconditions)
@@ -85,8 +85,7 @@ urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(f
     return { kind };
 }
 
-urd::Store<urd::sequence<formalism::RequirementKind>> requirement_capabilities(const ast::Requirement& node,
-                                                                               const ygg::diagnostics::DiagnosticContext& diagnostics)
+urd::Sequence<formalism::RequirementKind> requirement_capabilities(const ast::Requirement& node, const ygg::diagnostics::DiagnosticContext& diagnostics)
 { return requirement_capabilities(requirement_kind(node, diagnostics)); }
 
 formalism::BinaryComparator comparator(const ast::ConditionNumericConstraint& node, const ygg::diagnostics::DiagnosticContext& diagnostics)

@@ -32,25 +32,25 @@ public:
     }
 
     void evaluate_initial_function_values(formalism::EntityListView<formalism::InitialFunctionValue> values,
-                                          urd::Store<urd::sequence<urd::child<formalism::InitialFunctionValue, formalism::Repository>>>& result);
+                                          urd::Sequence<urd::child<formalism::InitialFunctionValue, formalism::Repository>>& result);
 };
 
 template<typename Derived>
 void EvaluateInitialFunctionValuesTranslator<Derived>::evaluate_initial_function_values(
     formalism::EntityListView<formalism::InitialFunctionValue> values,
-    urd::Store<urd::sequence<urd::child<formalism::InitialFunctionValue, formalism::Repository>>>& result)
+    urd::Sequence<urd::child<formalism::InitialFunctionValue, formalism::Repository>>& result)
 {
-    auto sources = urd::Store<urd::sequence<formalism::InitialFunctionValueView>> {};
-    auto position_of = urd::Store<urd::map<formalism::FunctionTermView, std::size_t>> {};
+    auto sources = urd::Sequence<formalism::InitialFunctionValueView> {};
+    auto position_of = urd::Map<formalism::FunctionTermView, std::size_t> {};
     for (const auto value : values)
     {
         position_of.emplace(value.function(), sources.size());
         sources.push_back(value);
     }
     // Each value once, its references first: none while it is evaluated (a cycle), its number after.
-    auto evaluating = urd::Store<urd::sequence<std::uint8_t>> {};
+    auto evaluating = urd::Sequence<std::uint8_t> {};
     evaluating.assign(sources.size(), 0);
-    auto numbers = urd::Store<urd::sequence<std::optional<double>>> {};
+    auto numbers = urd::Sequence<std::optional<double>> {};
     numbers.assign(sources.size(), std::nullopt);
     const auto number_of = [&](const auto& self, std::size_t i) -> double
     {

@@ -48,7 +48,7 @@ struct ConfigurationExpectation
 struct TranslationCountExpectation
 {
     std::string name;
-    urd::Store<urd::sequence<ConfigurationExpectation>> configurations;
+    urd::Sequence<ConfigurationExpectation> configurations;
 };
 
 ParserSuiteCase parse_parser_case(const boost::json::object& object)
@@ -58,11 +58,11 @@ ParserSuiteCase parse_parser_case(const boost::json::object& object)
                              ygg::common::resolve_path(std::filesystem::path(BENCHMARKS_DIR), ygg::common::as_string(object, "task_file", "case")) };
 }
 
-urd::Store<urd::sequence<ParserSuiteCase>> load_parser_cases()
+urd::Sequence<ParserSuiteCase> load_parser_cases()
 {
     const auto suite_value = ygg::common::load_json_file(ygg::common::root_path() / "tests/support/data/parser_counts_suite.json");
     const auto& suite = ygg::common::as_object(suite_value, "suite");
-    auto result = urd::Store<urd::sequence<ParserSuiteCase>> {};
+    auto result = urd::Sequence<ParserSuiteCase> {};
     for (const auto& case_value : ygg::common::as_array(suite, "cases", "suite"))
         result.push_back(parse_parser_case(ygg::common::as_object(case_value, "case")));
     return result;
@@ -101,11 +101,11 @@ TranslationCountExpectation parse_expectation(const boost::json::object& object)
     return result;
 }
 
-urd::Store<urd::sequence<TranslationCountExpectation>> load_expectations()
+urd::Sequence<TranslationCountExpectation> load_expectations()
 {
     const auto suite_value = ygg::common::load_json_file(ygg::common::root_path() / "tests/support/data/translation_counts_suite.json");
     const auto& suite = ygg::common::as_object(suite_value, "suite");
-    auto result = urd::Store<urd::sequence<TranslationCountExpectation>> {};
+    auto result = urd::Sequence<TranslationCountExpectation> {};
     for (const auto& case_value : ygg::common::as_array(suite, "cases", "suite"))
         result.push_back(parse_expectation(ygg::common::as_object(case_value, "case")));
     return result;

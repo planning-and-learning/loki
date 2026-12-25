@@ -47,7 +47,7 @@ formalism::TypeView intern_type(DomainContext& domain_context,
                                 formalism::Builder& builder,
                                 formalism::Repository& repository,
                                 const std::string& name,
-                                const urd::Store<urd::sequence<formalism::TypeView>>& bases)
+                                const urd::Sequence<formalism::TypeView>& bases)
 {
     auto k = key(name);
     if (auto it = domain_context.types.find(k); it != domain_context.types.end() && bases.empty())

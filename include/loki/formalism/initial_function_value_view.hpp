@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::InitialFunctionValue, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto function() const noexcept { return member<&record_of<V>::function>(*this); }
 
-public:
-    auto function() const noexcept { return self().template member<&urd::record_of<V>::function>(); }
-
-    auto value() const noexcept { return self().template member<&urd::record_of<V>::value>(); }
+    auto value() const noexcept { return member<&record_of<V>::value>(*this); }
 };
 }  // namespace urd
 

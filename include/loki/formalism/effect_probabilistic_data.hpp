@@ -24,11 +24,11 @@ template<>
 struct data<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>>
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>> index;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>>, urd::flat> alternatives;
+    urd::Sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>, urd::flat> alternatives;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>>, urd::flat> alternatives_) :
+    data(urd::Sequence<urd::index<::loki::formalism::EffectProbabilisticAlternative>, urd::flat> alternatives_) :
         index(),
         alternatives(std::move(alternatives_))
     {

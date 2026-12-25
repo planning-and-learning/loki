@@ -19,7 +19,7 @@ template<typename C>
 struct builder<::loki::formalism::Axiom, C>
 {
     urd::key<::loki::formalism::Axiom> index;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
+    urd::Sequence<urd::child<::loki::formalism::Parameter, C>> parameters;
     ygg::uint_t original_arity {};
     urd::child<::loki::formalism::Literal, C> head;
     urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C> condition;

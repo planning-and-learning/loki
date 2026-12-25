@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Predicate, C>
 {
     urd::key<::loki::formalism::Predicate> index;
     urd::flat_string name;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
+    urd::Sequence<urd::child<::loki::formalism::Parameter, C>> parameters;
 
     using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"parameters", &builder::parameters>>;
 };

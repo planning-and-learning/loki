@@ -81,18 +81,17 @@ private:
     formalism::FunctionSkeletonView function(const ast::Identifier& identifier, size_t arity);
 
     // Domain and task sections.
-    urd::Store<urd::sequence<formalism::RequirementView>> parse_requirements(const urd::Store<urd::sequence<ast::Requirement>>& nodes);
-    urd::Store<urd::sequence<formalism::TypeView>> parse_type_hierarchy(const urd::Store<urd::sequence<ast::TypedGroup>>& groups);
-    std::optional<formalism::TypeView> union_type(const urd::Store<urd::sequence<std::string>>& alternatives, const ast::Identifier& identifier);
-    urd::Store<urd::sequence<formalism::TypeView>> parse_type_expression(const ast::TypeExpression& type);
-    urd::Store<urd::sequence<formalism::TypeView>> parse_type_expression_node(const ast::TypeReference& node);
-    urd::Store<urd::sequence<formalism::TypeView>> parse_type_expression_node(const ast::EitherType& node);
-    urd::Store<urd::sequence<formalism::ObjectView>> parse_objects(const urd::Store<urd::sequence<ast::TypedGroup>>& groups,
-                                                                   urd::Store<urd::map<std::string, formalism::ObjectView>>& table,
-                                                                   urd::Store<urd::set<std::string>>& declared_objects);
-    urd::Store<urd::sequence<formalism::ParameterView>> parse_parameters(const urd::Store<urd::sequence<ast::TypedGroup>>& groups);
-    urd::Store<urd::sequence<formalism::PredicateView>> parse_predicates(const urd::Store<urd::sequence<ast::PredicateDeclaration>>& nodes);
-    urd::Store<urd::sequence<formalism::FunctionSkeletonView>> parse_functions(const urd::Store<urd::sequence<ast::FunctionDeclaration>>& nodes);
+    urd::Sequence<formalism::RequirementView> parse_requirements(const urd::Sequence<ast::Requirement>& nodes);
+    urd::Sequence<formalism::TypeView> parse_type_hierarchy(const urd::Sequence<ast::TypedGroup>& groups);
+    std::optional<formalism::TypeView> union_type(const urd::Sequence<std::string>& alternatives, const ast::Identifier& identifier);
+    urd::Sequence<formalism::TypeView> parse_type_expression(const ast::TypeExpression& type);
+    urd::Sequence<formalism::TypeView> parse_type_expression_node(const ast::TypeReference& node);
+    urd::Sequence<formalism::TypeView> parse_type_expression_node(const ast::EitherType& node);
+    urd::Sequence<formalism::ObjectView>
+    parse_objects(const urd::Sequence<ast::TypedGroup>& groups, urd::Map<std::string, formalism::ObjectView>& table, urd::Set<std::string>& declared_objects);
+    urd::Sequence<formalism::ParameterView> parse_parameters(const urd::Sequence<ast::TypedGroup>& groups);
+    urd::Sequence<formalism::PredicateView> parse_predicates(const urd::Sequence<ast::PredicateDeclaration>& nodes);
+    urd::Sequence<formalism::FunctionSkeletonView> parse_functions(const urd::Sequence<ast::FunctionDeclaration>& nodes);
 
     // Terms, atoms, and literals.
     formalism::TermView parse_term(const ast::Term& node);
@@ -138,7 +137,7 @@ private:
     /// The task's goal description, or none when its goal is a formula over the state trajectory, then conjoined with constraints.
     std::optional<formalism::ConditionView> parse_goal(const ast::Constraint& goal, std::optional<formalism::ConstraintView>& constraints);
     /// The constraints of the sections as one: their conjunction if several. None if there are none.
-    std::optional<formalism::ConstraintView> parse_constraints(const urd::Store<urd::sequence<ast::Constraint>>& constraints);
+    std::optional<formalism::ConstraintView> parse_constraints(const urd::Sequence<ast::Constraint>& constraints);
     /// The name of a preference, remembered for is-violated; empty if anonymous.
     template<typename Node>
     std::string preference_name(const Node& node);
@@ -166,13 +165,13 @@ private:
     /// The elements of a task's initial state, by kind.
     struct InitialElements
     {
-        urd::Store<urd::sequence<formalism::LiteralView>> literals;
-        urd::Store<urd::sequence<formalism::InitialFunctionValueView>> values;
+        urd::Sequence<formalism::LiteralView> literals;
+        urd::Sequence<formalism::InitialFunctionValueView> values;
         /// Where each of `values` was written, in step with it: a reference error of its expression is reported there.
-        urd::Store<urd::sequence<const ast::InitialFunctionValue*>> value_nodes;
-        urd::Store<urd::sequence<formalism::TimedInitialLiteralView>> timed_literals;
+        urd::Sequence<const ast::InitialFunctionValue*> value_nodes;
+        urd::Sequence<formalism::TimedInitialLiteralView> timed_literals;
         /// PPDDL's probabilistic initial elements: probabilistic effects on the initial state.
-        urd::Store<urd::sequence<formalism::EntityView<formalism::Effect<formalism::ProbabilisticTag>>>> effects;
+        urd::Sequence<formalism::EntityView<formalism::Effect<formalism::ProbabilisticTag>>> effects;
     };
 
     void parse_initial_element(const ast::Literal& literal, InitialElements& elements);
@@ -193,9 +192,9 @@ private:
     formalism::FunctionSkeletonView number_function(const std::string& name);
     formalism::FunctionTermView total_cost_term();
     formalism::ActionView add_unit_cost(formalism::ActionView view);
-    bool has_total_cost_initial_value(const urd::Store<urd::sequence<formalism::InitialFunctionValueView>>& values);
+    bool has_total_cost_initial_value(const urd::Sequence<formalism::InitialFunctionValueView>& values);
     void complete_action_costs(const ast::Task& task,
-                               urd::Store<urd::sequence<formalism::InitialFunctionValueView>>& initial_function_values,
+                               urd::Sequence<formalism::InitialFunctionValueView>& initial_function_values,
                                std::optional<formalism::MetricView>& metric);
 };
 

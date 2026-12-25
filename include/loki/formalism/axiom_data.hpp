@@ -26,14 +26,14 @@ template<>
 struct data<::loki::formalism::Axiom>
 {
     urd::key<::loki::formalism::Axiom> index;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
+    urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
     ygg::uint_t original_arity = 0;
     urd::index<::loki::formalism::Literal> head;
     ::loki::formalism::ConditionVariant condition;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_,
+    data(urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters_,
          ygg::uint_t original_arity_,
          urd::index<::loki::formalism::Literal> head_,
          ::loki::formalism::ConditionVariant condition_) :

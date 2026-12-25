@@ -20,7 +20,7 @@ struct AtomAccessResult
 {
     size_t atom_identifier = 0;
     loki::formalism::PredicateView atom_predicate;
-    urd::Store<urd::sequence<loki::formalism::TermView>> atom_terms;
+    urd::Sequence<loki::formalism::TermView> atom_terms;
 };
 }  // namespace
 
@@ -28,7 +28,7 @@ static AtomAccessResult access_atom_data(loki::formalism::AtomView atom)
 {
     const auto atom_identifier = atom.index().value;
     const auto atom_predicate = atom.predicate();
-    auto atom_terms = urd::Store<urd::sequence<loki::formalism::TermView>>();
+    auto atom_terms = urd::Sequence<loki::formalism::TermView>();
     for (const auto& term : atom.terms())
     {
         atom_terms.push_back(term);
@@ -80,7 +80,7 @@ static void BM_RandomlyIterateAtoms(benchmark::State& state)
 
     for ([[maybe_unused]] auto _ : state)
     {
-        urd::Store<urd::sequence<int>> indices(atoms.size());
+        urd::Sequence<int> indices(atoms.size());
         std::iota(indices.begin(), indices.end(), 0);
         std::shuffle(indices.begin(), indices.end(), eng);
 

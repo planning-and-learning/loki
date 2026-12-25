@@ -27,11 +27,9 @@ public:
     explicit CopyTranslatorFacade(CopyContext& context) : CopyTranslatorComponent<Derived, CopyTranslatorFacade<Derived>>(context) {}
 
     template<typename T>
-    void push_unique(urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& list,
-                     urd::Store<urd::set<formalism::EntityView<T>>>& seen,
-                     formalism::EntityView<T> value);
+    void push_unique(urd::Sequence<urd::child<T, formalism::Repository>>& list, urd::Set<formalism::EntityView<T>>& seen, formalism::EntityView<T> value);
 
-    [[nodiscard]] urd::Store<urd::set<std::string>> used_predicate_names() const;
+    [[nodiscard]] urd::Set<std::string> used_predicate_names() const;
 
     std::string next_generated_predicate_name(std::string_view prefix);
 
@@ -42,8 +40,8 @@ public:
 
 template<typename Derived>
 template<typename T>
-void CopyTranslatorFacade<Derived>::push_unique(urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& list,
-                                                urd::Store<urd::set<formalism::EntityView<T>>>& seen,
+void CopyTranslatorFacade<Derived>::push_unique(urd::Sequence<urd::child<T, formalism::Repository>>& list,
+                                                urd::Set<formalism::EntityView<T>>& seen,
                                                 formalism::EntityView<T> value)
 {
     if (seen.insert(value).second)
@@ -51,7 +49,7 @@ void CopyTranslatorFacade<Derived>::push_unique(urd::Store<urd::sequence<urd::ch
 }
 
 template<typename Derived>
-urd::Store<urd::set<std::string>> CopyTranslatorFacade<Derived>::used_predicate_names() const
+urd::Set<std::string> CopyTranslatorFacade<Derived>::used_predicate_names() const
 {
     auto names = this->copy_context().used_predicate_names;
     if (this->copy_context().storage->translated_domain)
@@ -243,8 +241,8 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
                 urd::assign(data->goal, this->self().simplify_goal_condition(copied_task.goal().value()));
 
             // The task's predicates and axioms, then the generated ones not among them, each list written once (urd::store).
-            auto existing_predicates = urd::Store<urd::set<formalism::PredicateView>> {};
-            auto predicates = urd::Store<urd::sequence<formalism::PredicateView>> {};
+            auto existing_predicates = urd::Set<formalism::PredicateView> {};
+            auto predicates = urd::Sequence<formalism::PredicateView> {};
             for (auto predicate : copied_task.predicates())
                 if (existing_predicates.insert(predicate).second)
                     predicates.push_back(predicate);
@@ -253,8 +251,8 @@ std::pair<formalism::TaskView, bool> CopyTranslatorFacade<Derived>::copy(formali
                     predicates.push_back(predicate);
             urd::assign(data->predicates, predicates);
 
-            auto existing_axioms = urd::Store<urd::set<formalism::AxiomView>> {};
-            auto axioms = urd::Store<urd::sequence<formalism::AxiomView>> {};
+            auto existing_axioms = urd::Set<formalism::AxiomView> {};
+            auto axioms = urd::Sequence<formalism::AxiomView> {};
             for (auto axiom : copied_task.axioms())
                 if (existing_axioms.insert(axiom).second)
                     axioms.push_back(axiom);

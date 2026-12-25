@@ -354,7 +354,7 @@ constexpr boost::spirit::x3::rule<ConstraintImplyClass, ast::ConstraintImply> co
 constexpr boost::spirit::x3::rule<ConstraintExistsClass, ast::ConstraintExists> constraint_exists = "constraint_exists";
 constexpr boost::spirit::x3::rule<ConstraintStateClass, ast::ConstraintState> constraint_state = "constraint_state";
 constexpr boost::spirit::x3::rule<ConstraintTemporalClass, ast::ConstraintModal> constraint_temporal = "constraint_temporal";
-constexpr boost::spirit::x3::rule<ConstraintIntervalClass, urd::Store<urd::sequence<double>>> constraint_interval = "constraint_interval";
+constexpr boost::spirit::x3::rule<ConstraintIntervalClass, urd::Sequence<double>> constraint_interval = "constraint_interval";
 constexpr boost::spirit::x3::rule<DomainConstraintSectionClass, ast::ConstraintSection> domain_constraint_section = "constraints section";
 constexpr boost::spirit::x3::rule<EffectTimedClass, ast::EffectTimed> effect_timed = "effect_timed";
 constexpr boost::spirit::x3::rule<TimedInitialLiteralClass, ast::TimedInitialLiteral> timed_initial_literal = "timed_initial_literal";
@@ -380,13 +380,13 @@ constexpr boost::spirit::x3::rule<EffectOneOfClass, ast::EffectOneOf> effect_one
 constexpr boost::spirit::x3::rule<EffectProbabilisticClass, ast::EffectProbabilistic> effect_probabilistic = "effect_probabilistic";
 constexpr boost::spirit::x3::rule<ProbabilisticEffectAlternativeClass, ast::ProbabilisticEffectAlternative> probabilistic_effect_alternative =
     "probabilistic_effect_alternative";
-constexpr boost::spirit::x3::rule<RequirementSectionClass, urd::Store<urd::sequence<ast::Requirement>>> requirement_section = "requirement_section";
-constexpr boost::spirit::x3::rule<TypeSectionClass, urd::Store<urd::sequence<ast::TypedGroup>>> type_section = "type_section";
-constexpr boost::spirit::x3::rule<ConstantSectionClass, urd::Store<urd::sequence<ast::TypedGroup>>> constant_section = "constant_section";
-constexpr boost::spirit::x3::rule<PredicateSectionClass, urd::Store<urd::sequence<ast::PredicateDeclaration>>> predicate_section = "predicate_section";
-constexpr boost::spirit::x3::rule<FunctionSectionClass, urd::Store<urd::sequence<ast::FunctionDeclaration>>> function_section = "function_section";
-constexpr boost::spirit::x3::rule<ObjectSectionClass, urd::Store<urd::sequence<ast::TypedGroup>>> object_section = "object_section";
-constexpr boost::spirit::x3::rule<InitialSectionClass, urd::Store<urd::sequence<ast::InitialElement>>> initial_section = "init section";
+constexpr boost::spirit::x3::rule<RequirementSectionClass, urd::Sequence<ast::Requirement>> requirement_section = "requirement_section";
+constexpr boost::spirit::x3::rule<TypeSectionClass, urd::Sequence<ast::TypedGroup>> type_section = "type_section";
+constexpr boost::spirit::x3::rule<ConstantSectionClass, urd::Sequence<ast::TypedGroup>> constant_section = "constant_section";
+constexpr boost::spirit::x3::rule<PredicateSectionClass, urd::Sequence<ast::PredicateDeclaration>> predicate_section = "predicate_section";
+constexpr boost::spirit::x3::rule<FunctionSectionClass, urd::Sequence<ast::FunctionDeclaration>> function_section = "function_section";
+constexpr boost::spirit::x3::rule<ObjectSectionClass, urd::Sequence<ast::TypedGroup>> object_section = "object_section";
+constexpr boost::spirit::x3::rule<InitialSectionClass, urd::Sequence<ast::InitialElement>> initial_section = "init section";
 constexpr boost::spirit::x3::rule<DomainRequirementSectionClass, ast::RequirementSection> domain_requirement_section = "requirements section";
 constexpr boost::spirit::x3::rule<DomainTypeSectionClass, ast::TypeSection> domain_type_section = "types section";
 constexpr boost::spirit::x3::rule<DomainConstantSectionClass, ast::ConstantSection> domain_constant_section = "constants section";
@@ -487,11 +487,11 @@ constexpr auto domain_def = context("domain definition")['(' >> keyword("define"
 constexpr auto task_def =
     context("problem definition")[('(' >> keyword("define") >> context("problem header")['(' >> keyword("problem") > identifier > ')']
                                    > context("problem domain")['(' >> keyword(":domain") > identifier > ')'])
-                                  >> (detail::requirement_section | attr(urd::Store<urd::sequence<ast::Requirement>> {}))
-                                  >> (detail::type_section | attr(urd::Store<urd::sequence<ast::TypedGroup>> {}))
-                                  >> (detail::predicate_section | attr(urd::Store<urd::sequence<ast::PredicateDeclaration>> {}))
-                                  >> (detail::object_section | attr(urd::Store<urd::sequence<ast::TypedGroup>> {}))
-                                  >> boost::spirit::x3::expect[detail::initial_section] >> -context("goal")['(' >> keyword(":goal") > constraint > ')']
+                                  >> (detail::requirement_section | attr(urd::Sequence<ast::Requirement> {}))
+                                  >> (detail::type_section | attr(urd::Sequence<ast::TypedGroup> {}))
+                                  >> (detail::predicate_section | attr(urd::Sequence<ast::PredicateDeclaration> {}))
+                                  >> (detail::object_section | attr(urd::Sequence<ast::TypedGroup> {})) >> boost::spirit::x3::expect[detail::initial_section]
+                                  >> -context("goal")['(' >> keyword(":goal") > constraint > ')']
                                   >> -context("goal reward")['(' >> keyword(":goal-reward") > double_ > ')']
                                   >> -context("constraints section")['(' >> keyword(":constraints") > constraint > ')'] >> -metric >> *axiom > ')'];
 constexpr auto file_def = domain | task;
@@ -522,8 +522,8 @@ namespace detail
 {
 constexpr auto variable_identifier_def = boost::spirit::x3::raw['?' >> identifier];
 constexpr auto type_reference_def = identifier;
-constexpr auto type_expressions =
-    boost::spirit::x3::rule<class TypeExpressionsClass, urd::Store<urd::sequence<ast::TypeExpression>>> { "one or more type expressions" } = +type_expression;
+constexpr auto type_expressions = boost::spirit::x3::rule<class TypeExpressionsClass, urd::Sequence<ast::TypeExpression>> { "one or more type expressions" } =
+    +type_expression;
 constexpr auto either_type_def = context("either type")['(' >> keyword("either") > type_expressions > ')'];
 constexpr auto function_expression_number_def = double_;
 constexpr auto function_expression_function_def = function_term;
@@ -562,8 +562,8 @@ constexpr auto temporal_operator = (keyword("weak-next") >> attr('N')) | (keywor
                                    | (keyword("since") >> attr('s')) | (keyword("triggers") >> attr('t')) | (keyword("once") >> attr('o'))
                                    | (keyword("historically") >> attr('i'));
 constexpr auto constraint_interval_def = '(' >> keyword("interval") >> double_ > double_ > ')';
-constexpr auto constraint_temporal_def = context(
-    "temporal formula")[('(' >> temporal_operator >> &lit('(')) > (constraint_interval | attr(urd::Store<urd::sequence<double>> {})) > +constraint > ')'];
+constexpr auto constraint_temporal_def =
+    context("temporal formula")[('(' >> temporal_operator >> &lit('(')) > (constraint_interval | attr(urd::Sequence<double> {})) > +constraint > ')'];
 constexpr auto constraint_and_def = context("and constraint")['(' >> keyword("and") >> *constraint > ')'];
 constexpr auto constraint_forall_def =
     context("forall constraint")['(' >> keyword("forall") > context("forall parameters")['(' >> typed_variable_list > ')'] > constraint > ')'];
@@ -595,7 +595,7 @@ constexpr auto effect_and_def = context("and effect")['(' >> keyword("and") >> *
 // PDDL 2.1 also writes a 0-ary function bare as the target of an effect: (increase total-fuel-used 5).
 constexpr auto bare_function_term = boost::spirit::x3::rule<class BareFunctionTermClass, ast::FunctionTerm> {
     "function term"
-} = !lit('?') >> identifier >> attr(urd::Store<urd::sequence<ast::Term>> {});
+} = !lit('?') >> identifier >> attr(urd::Sequence<ast::Term> {});
 constexpr auto effect_numeric_def = context("numeric effect")['(' >> operator_symbol > (function_term | bare_function_term) > function_expression > ')'];
 constexpr auto effect_forall_def =
     context("forall effect")['(' >> keyword("forall") > context("forall parameters")['(' >> typed_variable_list > ')'] > effect > ')'];

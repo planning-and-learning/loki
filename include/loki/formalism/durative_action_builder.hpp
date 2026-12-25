@@ -21,7 +21,7 @@ struct builder<::loki::formalism::DurativeAction, C>
     urd::key<::loki::formalism::DurativeAction> index;
     urd::flat_string name;
     urd::flat_string original_name;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Parameter, C>>> parameters;
+    urd::Sequence<urd::child<::loki::formalism::Parameter, C>> parameters;
     ygg::uint_t original_arity {};
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> duration;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> condition;

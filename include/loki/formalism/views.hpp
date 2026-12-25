@@ -65,7 +65,7 @@ namespace loki::formalism
 {
 /// The views of a list of indices of T, read through the repository.
 template<typename T>
-using EntityListView = urd::resolved_range<urd::Store<urd::sequence<urd::index<T>>, urd::flat>, Repository>;
+using EntityListView = urd::resolved_range<urd::Sequence<urd::index<T>, urd::flat>, Repository>;
 }  // namespace loki::formalism
 
 #endif

@@ -21,18 +21,18 @@ struct builder<::loki::formalism::Task, C>
     urd::key<::loki::formalism::Task> index;
     urd::flat_string name;
     urd::child<::loki::formalism::Domain, C> domain;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Requirement, C>>> requirements;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> types;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Predicate, C>>> predicates;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Object, C>>> objects;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Literal, C>>> initial_literals;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::InitialFunctionValue, C>>> initial_function_values;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::TimedInitialLiteral, C>>> timed_initial_literals;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C>>> initial_effects;
+    urd::Sequence<urd::child<::loki::formalism::Requirement, C>> requirements;
+    urd::Sequence<urd::child<::loki::formalism::Type, C>> types;
+    urd::Sequence<urd::child<::loki::formalism::Predicate, C>> predicates;
+    urd::Sequence<urd::child<::loki::formalism::Object, C>> objects;
+    urd::Sequence<urd::child<::loki::formalism::Literal, C>> initial_literals;
+    urd::Sequence<urd::child<::loki::formalism::InitialFunctionValue, C>> initial_function_values;
+    urd::Sequence<urd::child<::loki::formalism::TimedInitialLiteral, C>> timed_initial_literals;
+    urd::Sequence<urd::child<::loki::formalism::Effect<::loki::formalism::ProbabilisticTag>, C>> initial_effects;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Condition, ::loki::formalism::ConditionTags>, C>> goal;
     std::optional<double> goal_reward;
     std::optional<urd::child<::loki::formalism::Metric, C>> metric;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Axiom, C>>> axioms;
+    urd::Sequence<urd::child<::loki::formalism::Axiom, C>> axioms;
     std::optional<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     using fields = urd::Fields<urd::field<"name", &builder::name>,

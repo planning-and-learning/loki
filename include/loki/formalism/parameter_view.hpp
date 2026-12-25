@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Parameter, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto variable() const noexcept { return member<&record_of<V>::variable>(*this); }
 
-public:
-    auto variable() const noexcept { return self().template member<&urd::record_of<V>::variable>(); }
-
-    auto types() const noexcept { return self().template member<&urd::record_of<V>::types>(); }
+    auto types() const noexcept { return member<&record_of<V>::types>(*this); }
 };
 }  // namespace urd
 

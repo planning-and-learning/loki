@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Metric, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto optimization_direction() const noexcept { return member<&record_of<V>::optimization_direction>(*this); }
 
-public:
-    auto optimization_direction() const noexcept { return self().template member<&urd::record_of<V>::optimization_direction>(); }
-
-    auto expression() const noexcept { return self().template member<&urd::record_of<V>::expression>(); }
+    auto expression() const noexcept { return member<&record_of<V>::expression>(*this); }
 };
 }  // namespace urd
 

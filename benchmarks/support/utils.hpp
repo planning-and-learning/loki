@@ -12,7 +12,7 @@
 namespace loki::benchmarks
 {
 
-using AtomList = urd::Store<urd::sequence<formalism::AtomView>>;
+using AtomList = urd::Sequence<formalism::AtomView>;
 
 extern AtomList create_atoms(size_t num_objects, size_t num_predicates, formalism::Repository& repository, formalism::Builder& builder);
 

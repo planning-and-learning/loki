@@ -40,7 +40,7 @@ void canonicalize(const C& context, List& list, Deduplicable deduplicable)
     if (list.size() < 2)
         return;
 
-    auto keyed = urd::Store<urd::sequence<std::pair<std::string, Element>>> {};
+    auto keyed = urd::Sequence<std::pair<std::string, Element>> {};
     keyed.reserve(list.size());
     for (auto& element : list)
         keyed.emplace_back(fmt_key(context, element), std::move(element));

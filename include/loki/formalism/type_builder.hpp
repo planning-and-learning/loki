@@ -20,7 +20,7 @@ struct builder<::loki::formalism::Type, C>
 {
     urd::key<::loki::formalism::Type> index;
     urd::flat_string name;
-    urd::Store<urd::sequence<urd::child<::loki::formalism::Type, C>>> bases;
+    urd::Sequence<urd::child<::loki::formalism::Type, C>> bases;
 
     using fields = urd::Fields<urd::field<"name", &builder::name>, urd::field<"bases", &builder::bases>>;
 };

@@ -20,7 +20,7 @@ struct builder<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::MultiTag>> index;
     ::loki::formalism::MultiArithmeticOperator operation {};
-    urd::Store<urd::sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, C>>> args;
+    urd::Sequence<urd::child_variant<::loki::formalism::FunctionExpressionTypes, C>> args;
 
     using fields = urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"args", &builder::args>>;
 };

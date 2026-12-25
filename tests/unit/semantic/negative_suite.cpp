@@ -53,12 +53,12 @@ NegativeSuiteCase parse_case(const boost::json::object& object, const std::files
     return result;
 }
 
-urd::Store<urd::sequence<NegativeSuiteCase>> load_cases()
+urd::Sequence<NegativeSuiteCase> load_cases()
 {
     const auto suite_value = ygg::common::load_json_file(ygg::common::root_path() / "tests/support/data/negative_suite.json");
     const auto& suite = ygg::common::as_object(suite_value, "suite");
     const auto base = ygg::common::suite_prefix_path(suite);
-    auto result = urd::Store<urd::sequence<NegativeSuiteCase>> {};
+    auto result = urd::Sequence<NegativeSuiteCase> {};
     for (const auto& case_value : ygg::common::as_array(suite, "cases", "suite"))
         result.push_back(parse_case(ygg::common::as_object(case_value, "case"), base));
     return result;

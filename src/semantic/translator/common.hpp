@@ -55,7 +55,7 @@ namespace detail
 {
 
 template<typename T>
-using ViewMap = urd::Store<urd::map<formalism::EntityView<T>, formalism::EntityView<T>>>;
+using ViewMap = urd::Map<formalism::EntityView<T>, formalism::EntityView<T>>;
 
 template<typename... Ts>
 using ViewMapFamily = ygg::Family<ViewMap, Ts...>;
@@ -80,7 +80,7 @@ struct TranslationStorage
     }
 
     ViewMaps maps;
-    urd::Store<urd::map<formalism::ObjectView, urd::Store<urd::sequence<formalism::TypeView>>>> object_type_views;
+    urd::Map<formalism::ObjectView, urd::Sequence<formalism::TypeView>> object_type_views;
 
     explicit TranslationStorage(std::shared_ptr<const TranslationStorage> parent_ = {}) :
         parent(std::move(parent_)),

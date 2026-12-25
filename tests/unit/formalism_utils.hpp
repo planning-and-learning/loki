@@ -250,7 +250,7 @@ std::size_t count_initial_literals_for_predicate(const LiteralRange& literals, c
 
 inline std::size_t count_unique_object_names(formalism::DomainView domain, formalism::TaskView task)
 {
-    auto names = urd::Store<urd::set<std::string>> {};
+    auto names = urd::Set<std::string> {};
     for (auto object : domain.constants())
         names.insert(std::string(object.name()));
     for (auto object : task.objects())
@@ -264,7 +264,7 @@ void expect_contiguous_indices(Views views, const Context& context, const std::s
     SCOPED_TRACE(label);
 
     using View = std::remove_cvref_t<decltype(*views.begin())>;
-    auto local = urd::Store<urd::sequence<View>> {};
+    auto local = urd::Sequence<View> {};
     local.reserve(views.size());
     for (auto view : views)
         if (context.owner(view.index()) == &context)

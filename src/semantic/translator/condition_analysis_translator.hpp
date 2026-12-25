@@ -17,7 +17,7 @@
 namespace loki::semantic::detail
 {
 
-using VariableSet = urd::Store<urd::set<formalism::VariableView>>;
+using VariableSet = urd::Set<formalism::VariableView>;
 
 template<typename Derived>
 class ConditionAnalysisTranslator : public CopyTranslatorComponent<Derived, ConditionAnalysisTranslator<Derived>>
@@ -43,7 +43,7 @@ public:
 
     void collect_free_variables(formalism::ObjectView, VariableSet&, VariableSet&) const {}
 
-    [[nodiscard]] urd::Store<urd::sequence<std::pair<formalism::ParameterView, formalism::VariableView>>>
+    [[nodiscard]] urd::Sequence<std::pair<formalism::ParameterView, formalism::VariableView>>
     free_parameters_in_scope(formalism::ConditionView condition) const;
 };
 
@@ -83,14 +83,14 @@ void ConditionAnalysisTranslator<Derived>::collect_free_variables(formalism::Ent
 }
 
 template<typename Derived>
-urd::Store<urd::sequence<std::pair<formalism::ParameterView, formalism::VariableView>>>
+urd::Sequence<std::pair<formalism::ParameterView, formalism::VariableView>>
 ConditionAnalysisTranslator<Derived>::free_parameters_in_scope(formalism::ConditionView condition) const
 {
-    auto bound = urd::Store<urd::set<formalism::VariableView>> {};
-    auto free = urd::Store<urd::set<formalism::VariableView>> {};
+    auto bound = urd::Set<formalism::VariableView> {};
+    auto free = urd::Set<formalism::VariableView> {};
     this->self().collect_free_variables(condition, bound, free);
 
-    auto result = urd::Store<urd::sequence<std::pair<formalism::ParameterView, formalism::VariableView>>> {};
+    auto result = urd::Sequence<std::pair<formalism::ParameterView, formalism::VariableView>> {};
     for (const auto& parameter : this->copy_context().active_parameters)
     {
         if (free.contains(parameter.second))

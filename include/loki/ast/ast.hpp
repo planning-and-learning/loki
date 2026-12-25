@@ -30,7 +30,7 @@ struct TypeReference : boost::spirit::x3::position_tagged
 
 struct EitherType : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypeExpressionPtr>> alternatives;
+    urd::Sequence<TypeExpressionPtr> alternatives;
 };
 
 struct TypeExpression : boost::spirit::x3::position_tagged, boost::spirit::x3::variant<TypeReference, EitherType>
@@ -41,7 +41,7 @@ struct TypeExpression : boost::spirit::x3::position_tagged, boost::spirit::x3::v
 
 struct TypedGroup : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Identifier>> names;
+    urd::Sequence<Identifier> names;
     boost::optional<TypeExpression> type;
 };
 
@@ -61,7 +61,7 @@ struct Atom : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier predicate;
-    urd::Store<urd::sequence<Term>> terms;
+    urd::Sequence<Term> terms;
 };
 
 struct Literal : boost::spirit::x3::position_tagged
@@ -75,7 +75,7 @@ struct FunctionTerm : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier function;
-    urd::Store<urd::sequence<Term>> terms;
+    urd::Sequence<Term> terms;
 };
 
 struct FunctionExpression;
@@ -107,7 +107,7 @@ struct FunctionExpressionBinary : boost::spirit::x3::position_tagged
 struct FunctionExpressionMulti : boost::spirit::x3::position_tagged
 {
     std::string op;
-    urd::Store<urd::sequence<FunctionExpressionPtr>> expressions;
+    urd::Sequence<FunctionExpressionPtr> expressions;
 };
 
 /// (is-violated name): the number of violations of the preferences of the name (PDDL 3).
@@ -146,12 +146,12 @@ struct ConditionLiteral : boost::spirit::x3::position_tagged
 
 struct ConditionAnd : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<ConditionPtr>> conditions;
+    urd::Sequence<ConditionPtr> conditions;
 };
 
 struct ConditionOr : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<ConditionPtr>> conditions;
+    urd::Sequence<ConditionPtr> conditions;
 };
 
 struct ConditionNot : boost::spirit::x3::position_tagged
@@ -167,13 +167,13 @@ struct ConditionImply : boost::spirit::x3::position_tagged
 
 struct ConditionExists : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     ConditionPtr condition;
 };
 
 struct ConditionForall : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     ConditionPtr condition;
 };
 
@@ -226,7 +226,7 @@ struct EffectLiteral : boost::spirit::x3::position_tagged
 
 struct EffectAnd : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<EffectPtr>> effects;
+    urd::Sequence<EffectPtr> effects;
 };
 
 struct EffectNumeric : boost::spirit::x3::position_tagged
@@ -238,7 +238,7 @@ struct EffectNumeric : boost::spirit::x3::position_tagged
 
 struct EffectForall : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     EffectPtr effect;
 };
 
@@ -250,7 +250,7 @@ struct EffectWhen : boost::spirit::x3::position_tagged
 
 struct EffectOneOf : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<EffectPtr>> effects;
+    urd::Sequence<EffectPtr> effects;
 };
 
 /// p e, where p is a number or a fraction n/d (PPDDL).
@@ -263,7 +263,7 @@ struct ProbabilisticEffectAlternative : boost::spirit::x3::position_tagged
 
 struct EffectProbabilistic : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<ProbabilisticEffectAlternative>> alternatives;
+    urd::Sequence<ProbabilisticEffectAlternative> alternatives;
 };
 
 /// (at start e) or (at end e): time is 's' or 'e'.
@@ -285,13 +285,13 @@ struct Effect :
 struct PredicateDeclaration : boost::spirit::x3::position_tagged
 {
     Identifier name;
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
 };
 
 struct FunctionDeclaration : boost::spirit::x3::position_tagged
 {
     Identifier name;
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     boost::optional<TypeExpression> type;
 };
 
@@ -299,7 +299,7 @@ struct Action : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier name;
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     boost::optional<Condition> precondition;
     boost::optional<Effect> effect;
 };
@@ -309,12 +309,12 @@ using ConstraintPtr = boost::spirit::x3::forward_ast<Constraint>;
 
 struct ConstraintAnd : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<ConstraintPtr>> constraints;
+    urd::Sequence<ConstraintPtr> constraints;
 };
 
 struct ConstraintOr : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<ConstraintPtr>> constraints;
+    urd::Sequence<ConstraintPtr> constraints;
 };
 
 struct ConstraintNot : boost::spirit::x3::position_tagged
@@ -330,7 +330,7 @@ struct ConstraintImply : boost::spirit::x3::position_tagged
 
 struct ConstraintExists : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     ConstraintPtr constraint;
 };
 
@@ -342,7 +342,7 @@ struct ConstraintState : boost::spirit::x3::position_tagged
 
 struct ConstraintForall : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     ConstraintPtr constraint;
 };
 
@@ -359,8 +359,8 @@ struct ConstraintPreference : boost::spirit::x3::position_tagged
 struct ConstraintModal : boost::spirit::x3::position_tagged
 {
     char operation = 'A';
-    urd::Store<urd::sequence<double>> numbers;
-    urd::Store<urd::sequence<ConstraintPtr>> constraints;
+    urd::Sequence<double> numbers;
+    urd::Sequence<ConstraintPtr> constraints;
 };
 
 /// A formula over the state trajectory: a PDDL 3 constraint, or one of :trajectory-formulas.
@@ -385,7 +385,7 @@ struct DurativeAction : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier name;
-    urd::Store<urd::sequence<TypedGroup>> parameters;
+    urd::Sequence<TypedGroup> parameters;
     Condition duration;
     boost::optional<Condition> condition;
     boost::optional<Effect> effect;
@@ -432,13 +432,13 @@ struct ProbabilisticInitialAlternative : boost::spirit::x3::position_tagged
 {
     double probability = 0.0;
     boost::optional<double> denominator;
-    urd::Store<urd::sequence<InitialAtom>> atoms;
+    urd::Sequence<InitialAtom> atoms;
 };
 
 /// (probabilistic p1 e1 ... pn en) in :init (PPDDL): the initial state is drawn.
 struct InitialProbabilistic : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<ProbabilisticInitialAlternative>> alternatives;
+    urd::Sequence<ProbabilisticInitialAlternative> alternatives;
 };
 
 struct InitialElement : boost::spirit::x3::position_tagged, boost::spirit::x3::variant<Literal, InitialFunctionValue, TimedInitialLiteral, InitialProbabilistic>
@@ -451,27 +451,27 @@ using DomainDeclaration = boost::spirit::x3::variant<Axiom, Action, DurativeActi
 
 struct RequirementSection : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<Requirement>> requirements;
+    urd::Sequence<Requirement> requirements;
 };
 
 struct TypeSection : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypedGroup>> types;
+    urd::Sequence<TypedGroup> types;
 };
 
 struct ConstantSection : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<TypedGroup>> constants;
+    urd::Sequence<TypedGroup> constants;
 };
 
 struct PredicateSection : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<PredicateDeclaration>> predicates;
+    urd::Sequence<PredicateDeclaration> predicates;
 };
 
 struct FunctionSection : boost::spirit::x3::position_tagged
 {
-    urd::Store<urd::sequence<FunctionDeclaration>> functions;
+    urd::Sequence<FunctionDeclaration> functions;
 };
 
 struct ConstraintSection : boost::spirit::x3::position_tagged
@@ -488,19 +488,19 @@ struct Domain : boost::spirit::x3::position_tagged
 {
     using storage = urd::interned;
     Identifier name;
-    urd::Store<urd::sequence<DomainElement>> elements;
+    urd::Sequence<DomainElement> elements;
 };
 
 /// A domain's sections, each kind concatenated in source order, and its declarations in source order.
 struct DomainParts
 {
-    urd::Store<urd::sequence<Requirement>> requirements;
-    urd::Store<urd::sequence<TypedGroup>> types;
-    urd::Store<urd::sequence<TypedGroup>> constants;
-    urd::Store<urd::sequence<PredicateDeclaration>> predicates;
-    urd::Store<urd::sequence<FunctionDeclaration>> functions;
-    urd::Store<urd::sequence<Constraint>> constraints;
-    urd::Store<urd::sequence<DomainDeclaration>> declarations;
+    urd::Sequence<Requirement> requirements;
+    urd::Sequence<TypedGroup> types;
+    urd::Sequence<TypedGroup> constants;
+    urd::Sequence<PredicateDeclaration> predicates;
+    urd::Sequence<FunctionDeclaration> functions;
+    urd::Sequence<Constraint> constraints;
+    urd::Sequence<DomainDeclaration> declarations;
 };
 
 inline DomainParts parts(const Domain& domain)
@@ -537,16 +537,16 @@ struct Task : boost::spirit::x3::position_tagged
     using storage = urd::interned;
     Identifier name;
     Identifier domain_name;
-    urd::Store<urd::sequence<Requirement>> requirements;
-    urd::Store<urd::sequence<TypedGroup>> types;                 ///< Extends the domain's types; not standard PDDL.
-    urd::Store<urd::sequence<PredicateDeclaration>> predicates;  ///< Extends the domain's predicates; not standard PDDL.
-    urd::Store<urd::sequence<TypedGroup>> objects;
-    urd::Store<urd::sequence<InitialElement>> initial;
+    urd::Sequence<Requirement> requirements;
+    urd::Sequence<TypedGroup> types;                 ///< Extends the domain's types; not standard PDDL.
+    urd::Sequence<PredicateDeclaration> predicates;  ///< Extends the domain's predicates; not standard PDDL.
+    urd::Sequence<TypedGroup> objects;
+    urd::Sequence<InitialElement> initial;
     boost::optional<Constraint> goal;         ///< A goal description, or a formula over the state trajectory (:trajectory-formulas).
     boost::optional<double> goal_reward;      ///< PPDDL's (:goal-reward n).
     boost::optional<Constraint> constraints;  ///< PDDL 3's (:constraints c).
     boost::optional<Metric> metric;
-    urd::Store<urd::sequence<Axiom>> axioms;
+    urd::Sequence<Axiom> axioms;
 };
 
 using File = boost::spirit::x3::variant<Domain, Task>;

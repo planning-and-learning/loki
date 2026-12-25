@@ -20,8 +20,8 @@ struct builder<::loki::formalism::Constraint<::loki::formalism::ModalTag>, C>
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>> index;
     ::loki::formalism::ConstraintOperator operation {};
-    urd::Store<urd::sequence<double>> numbers;
-    urd::Store<urd::sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>>> constraints;
+    urd::Sequence<double> numbers;
+    urd::Sequence<urd::child_variant<boost::mp11::mp_transform<::loki::formalism::Constraint, ::loki::formalism::ConstraintTags>, C>> constraints;
 
     using fields =
         urd::Fields<urd::field<"operation", &builder::operation>, urd::field<"numbers", &builder::numbers>, urd::field<"constraints", &builder::constraints>>;

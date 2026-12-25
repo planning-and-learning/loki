@@ -25,12 +25,12 @@ template<>
 struct data<::loki::formalism::Condition<::loki::formalism::ExistsTag>>
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::ExistsTag>> index;
-    urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters;
+    urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
     ::loki::formalism::ConditionVariant condition;
 
     data() = default;
 
-    data(urd::Store<urd::sequence<urd::index<::loki::formalism::Parameter>>, urd::flat> parameters_, ::loki::formalism::ConditionVariant condition_) :
+    data(urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters_, ::loki::formalism::ConditionVariant condition_) :
         index(),
         parameters(std::move(parameters_)),
         condition(std::move(condition_))

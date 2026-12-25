@@ -30,37 +30,36 @@ public:
     formalism::ConditionView move_existentials_node(formalism::ConditionView condition, formalism::EntityView<formalism::Condition<formalism::OrTag>> node);
     template<typename T>
     formalism::ConditionView move_existentials_node(formalism::ConditionView condition, formalism::EntityView<T>);
-    formalism::ConditionView lift_top_level_exists(urd::Store<urd::sequence<formalism::ParameterView>>& parameters,
-                                                   formalism::ConditionView condition,
-                                                   std::optional<formalism::EffectView> effect);
+    formalism::ConditionView
+    lift_top_level_exists(urd::Sequence<formalism::ParameterView>& parameters, formalism::ConditionView condition, std::optional<formalism::EffectView> effect);
 
 private:
     // Collects the names of all binders occurring in a subtree; lifted parameters must avoid
     // them so that no binder shadows an action parameter after the lift.
     template<typename T>
-    void collect_binder_names(formalism::EntityView<T> node, urd::Store<urd::set<std::string>>& names) const;
+    void collect_binder_names(formalism::EntityView<T> node, urd::Set<std::string>& names) const;
 
     template<typename... Vs>
-    void collect_binder_names(const std::variant<Vs...>& node, urd::Store<urd::set<std::string>>& names) const
+    void collect_binder_names(const std::variant<Vs...>& node, urd::Set<std::string>& names) const
     {
         std::visit([&](auto alternative) { collect_binder_names(alternative, names); }, node);
     }
 
     /// Below a condition or an effect, the parameters are those of its binders.
-    void collect_binder_names(formalism::ParameterView parameter, urd::Store<urd::set<std::string>>& names) const
+    void collect_binder_names(formalism::ParameterView parameter, urd::Set<std::string>& names) const
     { names.insert(std::string(parameter.variable().name())); }
 
     /// A declaration's parameters bind nothing in the subtree.
-    void collect_binder_names(formalism::PredicateView, urd::Store<urd::set<std::string>>&) const {}
+    void collect_binder_names(formalism::PredicateView, urd::Set<std::string>&) const {}
 
-    void collect_binder_names(formalism::FunctionSkeletonView, urd::Store<urd::set<std::string>>&) const {}
+    void collect_binder_names(formalism::FunctionSkeletonView, urd::Set<std::string>&) const {}
 
     // Hoists the binders of an exists into parameters/claimed; a binder whose name is already
     // claimed by a sibling scope is alpha-renamed together with its bound occurrences. Fresh
     // names avoid the claimed names and the free variables of the body, so no capture is possible.
     formalism::ConditionView hoist_exists(formalism::EntityView<formalism::Condition<formalism::ExistsTag>> exists,
-                                          urd::Store<urd::set<std::string>>& claimed,
-                                          urd::Store<urd::sequence<formalism::ParameterView>>& parameters);
+                                          urd::Set<std::string>& claimed,
+                                          urd::Sequence<formalism::ParameterView>& parameters);
 };
 
 template<typename Derived>
@@ -80,15 +79,15 @@ formalism::ConditionView MoveExistentialQuantifiersTranslator<Derived>::move_exi
 
 template<typename Derived>
 template<typename T>
-void MoveExistentialQuantifiersTranslator<Derived>::collect_binder_names(formalism::EntityView<T> node, urd::Store<urd::set<std::string>>& names) const
+void MoveExistentialQuantifiersTranslator<Derived>::collect_binder_names(formalism::EntityView<T> node, urd::Set<std::string>& names) const
 {
     urd::for_each_child<T>(node, [&](auto child) { collect_binder_names(child, names); });
 }
 
 template<typename Derived>
 formalism::ConditionView MoveExistentialQuantifiersTranslator<Derived>::hoist_exists(formalism::EntityView<formalism::Condition<formalism::ExistsTag>> exists,
-                                                                                     urd::Store<urd::set<std::string>>& claimed,
-                                                                                     urd::Store<urd::sequence<formalism::ParameterView>>& parameters)
+                                                                                     urd::Set<std::string>& claimed,
+                                                                                     urd::Sequence<formalism::ParameterView>& parameters)
 {
     auto condition = exists.condition();
     for (auto parameter : exists.parameters())
@@ -101,8 +100,8 @@ formalism::ConditionView MoveExistentialQuantifiersTranslator<Derived>::hoist_ex
         }
 
         auto avoid = claimed;
-        auto bound = urd::Store<urd::set<formalism::VariableView>> {};
-        auto free = urd::Store<urd::set<formalism::VariableView>> {};
+        auto bound = urd::Set<formalism::VariableView> {};
+        auto free = urd::Set<formalism::VariableView> {};
         this->self().collect_free_variables(condition, bound, free);
         for (auto free_variable : free)
             avoid.insert(std::string(free_variable.name()));
@@ -136,8 +135,8 @@ formalism::ConditionView
 MoveExistentialQuantifiersTranslator<Derived>::move_existentials_node(formalism::ConditionView,
                                                                       formalism::EntityView<formalism::Condition<formalism::AndTag>> node)
 {
-    auto parameters = urd::Store<urd::sequence<formalism::ParameterView>> {};
-    auto claimed = urd::Store<urd::set<std::string>> {};
+    auto parameters = urd::Sequence<formalism::ParameterView> {};
+    auto claimed = urd::Set<std::string> {};
     auto condition_data = formalism::checkout<formalism::Condition<formalism::AndTag>>(this->copy_context().builder);
     for (auto child : node.conditions())
     {
@@ -198,14 +197,14 @@ formalism::ConditionView MoveExistentialQuantifiersTranslator<Derived>::move_exi
 { return condition; }
 
 template<typename Derived>
-formalism::ConditionView MoveExistentialQuantifiersTranslator<Derived>::lift_top_level_exists(urd::Store<urd::sequence<formalism::ParameterView>>& parameters,
+formalism::ConditionView MoveExistentialQuantifiersTranslator<Derived>::lift_top_level_exists(urd::Sequence<formalism::ParameterView>& parameters,
                                                                                               formalism::ConditionView condition,
                                                                                               std::optional<formalism::EffectView> effect)
 {
     auto moved = this->self().move_existentials(condition);
     if (const auto exists = this->self().as_exists(moved))
     {
-        auto claimed = urd::Store<urd::set<std::string>> {};
+        auto claimed = urd::Set<std::string> {};
         for (auto parameter : parameters)
             claimed.insert(std::string(parameter.variable().name()));
         // Lifted parameters must not shadow-clash with binders that stay behind.

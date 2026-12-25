@@ -133,8 +133,8 @@ formalism::ConditionView AstBuilder::parse_condition_node(const ast::ConditionFo
     const auto* conjunction = std::get_if<formalism::EntityView<formalism::Condition<formalism::AndTag>>>(&child);
     if (conjunction && formalism::contains_preference(child))
     {
-        auto preferences = urd::Store<urd::sequence<formalism::ConditionView>> {};
-        auto hard = urd::Store<urd::sequence<formalism::ConditionView>> {};
+        auto preferences = urd::Sequence<formalism::ConditionView> {};
+        auto hard = urd::Sequence<formalism::ConditionView> {};
         for (auto conjunct : conjunction->conditions())
             (formalism::contains_preference(conjunct) ? preferences : hard).push_back(conjunct);
         auto data = formalism::checkout<formalism::Condition<formalism::AndTag>>(m_builder);

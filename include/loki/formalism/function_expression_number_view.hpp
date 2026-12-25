@@ -18,11 +18,7 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    auto value() const noexcept { return self().template member<&urd::record_of<V>::value>(); }
+    auto value() const noexcept { return member<&record_of<V>::value>(*this); }
 };
 }  // namespace urd
 

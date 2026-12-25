@@ -18,13 +18,9 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::EffectProbabilisticAlternative, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto probability() const noexcept { return member<&record_of<V>::probability>(*this); }
 
-public:
-    auto probability() const noexcept { return self().template member<&urd::record_of<V>::probability>(); }
-
-    auto effect() const noexcept { return self().template member<&urd::record_of<V>::effect>(); }
+    auto effect() const noexcept { return member<&record_of<V>::effect>(*this); }
 };
 }  // namespace urd
 

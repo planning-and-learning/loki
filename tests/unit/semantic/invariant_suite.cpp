@@ -27,7 +27,7 @@ namespace loki::tests
 namespace
 {
 
-void collect_effect_binder_names(formalism::EffectView effect, urd::Store<urd::set<std::string>>& names)
+void collect_effect_binder_names(formalism::EffectView effect, urd::Set<std::string>& names)
 {
     std::visit(
         [&](const auto& node)
@@ -71,7 +71,7 @@ void expect_flat_condition(formalism::ConditionView condition, const std::string
 template<typename Children>
 void expect_distinct_children(const Children& children, const std::string& what)
 {
-    auto seen = urd::Store<urd::set<std::string>> {};
+    auto seen = urd::Set<std::string> {};
     for (auto child : children)
     {
         // Equal effects that hold a choice are independent draws: both stay.
@@ -94,7 +94,7 @@ void expect_effect_normal_form(formalism::EffectView effect, bool top_level, con
             {
                 EXPECT_TRUE(top_level) << what << ": nested effect conjunction";
                 expect_distinct_children(node.effects(), what);
-                auto numeric_targets = urd::Store<urd::set<std::string>> {};
+                auto numeric_targets = urd::Set<std::string> {};
                 for (auto child : node.effects())
                 {
                     std::visit(
@@ -180,7 +180,7 @@ void expect_axiom_invariants(const AxiomRange& axioms, const std::string& what)
 
 void expect_domain_invariants(formalism::DomainView domain)
 {
-    auto predicate_names = urd::Store<urd::set<std::string>> {};
+    auto predicate_names = urd::Set<std::string> {};
     for (auto predicate : domain.predicates())
         EXPECT_TRUE(predicate_names.insert(std::string(predicate.name())).second) << "duplicate domain predicate name " << predicate.name();
 
@@ -188,7 +188,7 @@ void expect_domain_invariants(formalism::DomainView domain)
     {
         const auto what = "action " + std::string(action.name());
 
-        auto parameter_names = urd::Store<urd::set<std::string>> {};
+        auto parameter_names = urd::Set<std::string> {};
         for (auto parameter : action.parameters())
             EXPECT_TRUE(parameter_names.insert(std::string(parameter.variable().name())).second) << what << ": duplicate parameter";
 
@@ -198,7 +198,7 @@ void expect_domain_invariants(formalism::DomainView domain)
         if (const auto effect = action.effect())
         {
             expect_effect_normal_form(effect.value(), true, what + ": effect");
-            auto binder_names = urd::Store<urd::set<std::string>> {};
+            auto binder_names = urd::Set<std::string> {};
             collect_effect_binder_names(effect.value(), binder_names);
             for (const auto& name : binder_names)
                 EXPECT_FALSE(parameter_names.contains(name)) << what << ": effect binder " << name << " shadows an action parameter";
@@ -211,7 +211,7 @@ void expect_domain_invariants(formalism::DomainView domain)
         // A conjunction of timed conditions, one per time point, each a conjunction of literals and numeric constraints.
         if (const auto condition = action.condition())
         {
-            auto times = urd::Store<urd::set<formalism::TimeSpecifier>> {};
+            auto times = urd::Set<formalism::TimeSpecifier> {};
             const auto expect_timed = [&](formalism::ConditionView part)
             {
                 const auto* timed = std::get_if<formalism::EntityView<formalism::Condition<formalism::TimedTag>>>(&part);
@@ -228,7 +228,7 @@ void expect_domain_invariants(formalism::DomainView domain)
         // A conjunction of timed effects, one per time point, each in effect normal form.
         if (const auto effect = action.effect())
         {
-            auto times = urd::Store<urd::set<formalism::TimeSpecifier>> {};
+            auto times = urd::Set<formalism::TimeSpecifier> {};
             const auto expect_timed = [&](formalism::EffectView part)
             {
                 const auto* timed = std::get_if<formalism::EntityView<formalism::Effect<formalism::TimedTag>>>(&part);
@@ -256,14 +256,14 @@ void expect_task_invariants(formalism::DomainView translated_domain, formalism::
 {
     EXPECT_EQ(task.domain().name(), translated_domain.name());
 
-    auto object_names = urd::Store<urd::set<std::string>> {};
+    auto object_names = urd::Set<std::string> {};
     for (auto object : task.objects())
         EXPECT_TRUE(object_names.insert(std::string(object.name())).second) << "duplicate task object name " << object.name();
-    auto domain_predicate_names = urd::Store<urd::set<std::string>> {};
+    auto domain_predicate_names = urd::Set<std::string> {};
     for (auto predicate : translated_domain.predicates())
         domain_predicate_names.insert(std::string(predicate.name()));
 
-    auto task_predicate_names = urd::Store<urd::set<std::string>> {};
+    auto task_predicate_names = urd::Set<std::string> {};
     for (auto predicate : task.predicates())
     {
         const auto name = std::string(predicate.name());

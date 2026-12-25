@@ -18,29 +18,25 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Domain, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    const auto& name() const noexcept { return member<&record_of<V>::name>(*this); }
 
-public:
-    const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
+    auto requirements() const noexcept { return member<&record_of<V>::requirements>(*this); }
 
-    auto requirements() const noexcept { return self().template member<&urd::record_of<V>::requirements>(); }
+    auto types() const noexcept { return member<&record_of<V>::types>(*this); }
 
-    auto types() const noexcept { return self().template member<&urd::record_of<V>::types>(); }
+    auto constants() const noexcept { return member<&record_of<V>::constants>(*this); }
 
-    auto constants() const noexcept { return self().template member<&urd::record_of<V>::constants>(); }
+    auto predicates() const noexcept { return member<&record_of<V>::predicates>(*this); }
 
-    auto predicates() const noexcept { return self().template member<&urd::record_of<V>::predicates>(); }
+    auto functions() const noexcept { return member<&record_of<V>::functions>(*this); }
 
-    auto functions() const noexcept { return self().template member<&urd::record_of<V>::functions>(); }
+    auto actions() const noexcept { return member<&record_of<V>::actions>(*this); }
 
-    auto actions() const noexcept { return self().template member<&urd::record_of<V>::actions>(); }
+    auto durative_actions() const noexcept { return member<&record_of<V>::durative_actions>(*this); }
 
-    auto durative_actions() const noexcept { return self().template member<&urd::record_of<V>::durative_actions>(); }
+    auto axioms() const noexcept { return member<&record_of<V>::axioms>(*this); }
 
-    auto axioms() const noexcept { return self().template member<&urd::record_of<V>::axioms>(); }
-
-    auto constraints() const noexcept { return self().template member<&urd::record_of<V>::constraints>(); }
+    auto constraints() const noexcept { return member<&record_of<V>::constraints>(*this); }
 };
 }  // namespace urd
 

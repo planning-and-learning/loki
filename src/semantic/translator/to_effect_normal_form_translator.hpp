@@ -54,7 +54,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::factor_shared_condi
     // a conjunction), or empty.
     const auto parts = [](formalism::EffectView outcome)
     {
-        auto result = urd::Store<urd::sequence<formalism::EffectView>> {};
+        auto result = urd::Sequence<formalism::EffectView> {};
         if (const auto* conjunction = std::get_if<AndView>(&outcome))
             for (auto part : conjunction->effects())
                 result.push_back(part);
@@ -148,7 +148,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
     using NumericGroupKey = std::pair<formalism::NumericEffectOperator, urd::index<formalism::FunctionTerm>>;
 
     auto result = formalism::checkout<formalism::Effect<formalism::AndTag>>(this->copy_context().builder);
-    auto numeric_groups = urd::Store<urd::map<NumericGroupKey, urd::Store<urd::sequence<formalism::FunctionExpressionView>>>, urd::insertion_ordered> {};
+    auto numeric_groups = urd::Map<NumericGroupKey, urd::Sequence<formalism::FunctionExpressionView>, urd::insertion_ordered> {};
 
     auto push_effect = [&](formalism::EffectView effect)
     {
@@ -351,7 +351,7 @@ formalism::EffectView ToEffectNormalFormTranslator<Derived>::normalize_effect_no
     // The parser's tolerance for probabilities that sum to more than 1.
     constexpr auto rounding_tolerance = 1e-9;
 
-    auto outcomes = urd::Store<urd::sequence<std::pair<formalism::EffectView, double>>> {};
+    auto outcomes = urd::Sequence<std::pair<formalism::EffectView, double>> {};
     const auto add_outcome = [&](formalism::EffectView effect, double probability)
     {
         if (probability <= 0.0)

@@ -18,39 +18,35 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Task, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    const auto& name() const noexcept { return member<&record_of<V>::name>(*this); }
 
-public:
-    const auto& name() const noexcept { return self().template member<&urd::record_of<V>::name>(); }
+    auto domain() const noexcept { return member<&record_of<V>::domain>(*this); }
 
-    auto domain() const noexcept { return self().template member<&urd::record_of<V>::domain>(); }
+    auto requirements() const noexcept { return member<&record_of<V>::requirements>(*this); }
 
-    auto requirements() const noexcept { return self().template member<&urd::record_of<V>::requirements>(); }
+    auto types() const noexcept { return member<&record_of<V>::types>(*this); }
 
-    auto types() const noexcept { return self().template member<&urd::record_of<V>::types>(); }
+    auto predicates() const noexcept { return member<&record_of<V>::predicates>(*this); }
 
-    auto predicates() const noexcept { return self().template member<&urd::record_of<V>::predicates>(); }
+    auto objects() const noexcept { return member<&record_of<V>::objects>(*this); }
 
-    auto objects() const noexcept { return self().template member<&urd::record_of<V>::objects>(); }
+    auto initial_literals() const noexcept { return member<&record_of<V>::initial_literals>(*this); }
 
-    auto initial_literals() const noexcept { return self().template member<&urd::record_of<V>::initial_literals>(); }
+    auto initial_function_values() const noexcept { return member<&record_of<V>::initial_function_values>(*this); }
 
-    auto initial_function_values() const noexcept { return self().template member<&urd::record_of<V>::initial_function_values>(); }
+    auto timed_initial_literals() const noexcept { return member<&record_of<V>::timed_initial_literals>(*this); }
 
-    auto timed_initial_literals() const noexcept { return self().template member<&urd::record_of<V>::timed_initial_literals>(); }
+    auto initial_effects() const noexcept { return member<&record_of<V>::initial_effects>(*this); }
 
-    auto initial_effects() const noexcept { return self().template member<&urd::record_of<V>::initial_effects>(); }
+    auto goal() const noexcept { return member<&record_of<V>::goal>(*this); }
 
-    auto goal() const noexcept { return self().template member<&urd::record_of<V>::goal>(); }
+    auto goal_reward() const noexcept { return member<&record_of<V>::goal_reward>(*this); }
 
-    auto goal_reward() const noexcept { return self().template member<&urd::record_of<V>::goal_reward>(); }
+    auto metric() const noexcept { return member<&record_of<V>::metric>(*this); }
 
-    auto metric() const noexcept { return self().template member<&urd::record_of<V>::metric>(); }
+    auto axioms() const noexcept { return member<&record_of<V>::axioms>(*this); }
 
-    auto axioms() const noexcept { return self().template member<&urd::record_of<V>::axioms>(); }
-
-    auto constraints() const noexcept { return self().template member<&urd::record_of<V>::constraints>(); }
+    auto constraints() const noexcept { return member<&record_of<V>::constraints>(*this); }
 };
 }  // namespace urd
 

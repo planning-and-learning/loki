@@ -20,7 +20,7 @@ namespace loki::formalism
 
 /// An effect: one of the family's records. Stored as it is, not interned.
 using EffectVariant = urd::index_variant<boost::mp11::mp_transform<Effect, EffectTags>>;
-using EffectList = urd::Store<urd::sequence<EffectVariant>, urd::flat>;
+using EffectList = urd::Sequence<EffectVariant, urd::flat>;
 /// An effect read through the repository: the view of the record it holds.
 using EffectView = boost::mp11::mp_apply<std::variant, boost::mp11::mp_transform<EntityView, boost::mp11::mp_transform<Effect, EffectTags>>>;
 using EffectListView = urd::resolved_range<EffectList, Repository>;

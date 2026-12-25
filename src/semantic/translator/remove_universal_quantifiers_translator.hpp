@@ -39,13 +39,13 @@ public:
     /// axiom prefix*(free parameters) <- conjunct.
     formalism::ConditionView make_conjunctive_condition(formalism::ConditionView condition,
                                                         std::string_view prefix,
-                                                        urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>>& cache);
+                                                        urd::Map<GeneratedUniversalConditionKey, formalism::ConditionView>& cache);
     /// The head of a generated axiom prefix*(free parameters) <- condition, as a literal of the given polarity; one axiom
     /// per condition and free parameters in cache.
     formalism::ConditionView make_generated_axiom_literal(formalism::ConditionView condition,
                                                           std::string_view prefix,
                                                           bool polarity,
-                                                          urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>>& cache);
+                                                          urd::Map<GeneratedUniversalConditionKey, formalism::ConditionView>& cache);
     formalism::ConditionView remove_universal_quantifiers(formalism::ConditionView condition);
     formalism::ConditionView remove_universal_quantifiers_node(formalism::EntityView<formalism::Condition<formalism::AndTag>> source);
     formalism::ConditionView remove_universal_quantifiers_node(formalism::EntityView<formalism::Condition<formalism::OrTag>> source);
@@ -80,7 +80,7 @@ template<typename Derived>
 formalism::ConditionView
 RemoveUniversalQuantifiersTranslator<Derived>::make_conjunctive_condition(formalism::ConditionView condition,
                                                                           std::string_view prefix,
-                                                                          urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>>& cache)
+                                                                          urd::Map<GeneratedUniversalConditionKey, formalism::ConditionView>& cache)
 {
     const auto is_basic = [](formalism::ConditionView node)
     {
@@ -99,11 +99,11 @@ RemoveUniversalQuantifiersTranslator<Derived>::make_conjunctive_condition(formal
 }
 
 template<typename Derived>
-formalism::ConditionView RemoveUniversalQuantifiersTranslator<Derived>::make_generated_axiom_literal(
-    formalism::ConditionView condition,
-    std::string_view prefix,
-    bool polarity,
-    urd::Store<urd::map<GeneratedUniversalConditionKey, formalism::ConditionView>>& cache)
+formalism::ConditionView
+RemoveUniversalQuantifiersTranslator<Derived>::make_generated_axiom_literal(formalism::ConditionView condition,
+                                                                            std::string_view prefix,
+                                                                            bool polarity,
+                                                                            urd::Map<GeneratedUniversalConditionKey, formalism::ConditionView>& cache)
 {
     const auto free_parameters = this->self().free_parameters_in_scope(condition);
 

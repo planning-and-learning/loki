@@ -22,11 +22,11 @@ public:
     void increment_quantifications(formalism::EntityListView<formalism::Parameter> parameters);
 
     template<typename T>
-    void copy_list(formalism::EntityListView<T> source, urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& result);
+    void copy_list(formalism::EntityListView<T> source, urd::Sequence<urd::child<T, formalism::Repository>>& result);
 
-    urd::Store<urd::sequence<formalism::ParameterView>> copy_parameter_views(formalism::EntityListView<formalism::Parameter> source);
+    urd::Sequence<formalism::ParameterView> copy_parameter_views(formalism::EntityListView<formalism::Parameter> source);
 
-    void enter_scope(const urd::Store<urd::sequence<formalism::ParameterView>>& parameters);
+    void enter_scope(const urd::Sequence<formalism::ParameterView>& parameters);
 
     void leave_scope();
 
@@ -37,8 +37,8 @@ public:
     template<typename T, typename Finish>
     formalism::EntityView<T> copy_declaration(formalism::EntityView<T> source, Finish finish);
 
-    void set_requirements(const urd::Store<urd::sequence<formalism::RequirementKind>>& kinds,
-                          urd::Store<urd::sequence<urd::child<formalism::Requirement, formalism::Repository>>>& result);
+    void set_requirements(const urd::Sequence<formalism::RequirementKind>& kinds,
+                          urd::Sequence<urd::child<formalism::Requirement, formalism::Repository>>& result);
 
     /// The entities without type-specific logic: their children copied through copy, a variant slot whole (so that
     /// the phase hooks on ConditionView, EffectView and FunctionExpressionView apply), the record rebuilt.
@@ -78,23 +78,23 @@ void BasicCopyTranslator<Derived>::increment_quantifications(formalism::EntityLi
 
 template<typename Derived>
 template<typename T>
-void BasicCopyTranslator<Derived>::copy_list(formalism::EntityListView<T> source, urd::Store<urd::sequence<urd::child<T, formalism::Repository>>>& result)
+void BasicCopyTranslator<Derived>::copy_list(formalism::EntityListView<T> source, urd::Sequence<urd::child<T, formalism::Repository>>& result)
 {
     for (auto view : source)
         urd::append(result, this->self().copy(view));
 }
 
 template<typename Derived>
-urd::Store<urd::sequence<formalism::ParameterView>> BasicCopyTranslator<Derived>::copy_parameter_views(formalism::EntityListView<formalism::Parameter> source)
+urd::Sequence<formalism::ParameterView> BasicCopyTranslator<Derived>::copy_parameter_views(formalism::EntityListView<formalism::Parameter> source)
 {
-    auto result = urd::Store<urd::sequence<formalism::ParameterView>> {};
+    auto result = urd::Sequence<formalism::ParameterView> {};
     for (auto parameter : source)
         result.push_back(this->self().copy(parameter));
     return result;
 }
 
 template<typename Derived>
-void BasicCopyTranslator<Derived>::enter_scope(const urd::Store<urd::sequence<formalism::ParameterView>>& parameters)
+void BasicCopyTranslator<Derived>::enter_scope(const urd::Sequence<formalism::ParameterView>& parameters)
 {
     auto& active = this->copy_context().active_parameters;
     this->copy_context().active_parameter_scopes.push_back(active.size());
@@ -124,8 +124,8 @@ void BasicCopyTranslator<Derived>::append_generated_domain_objects(urd::builder<
 }
 
 template<typename Derived>
-void BasicCopyTranslator<Derived>::set_requirements(const urd::Store<urd::sequence<formalism::RequirementKind>>& kinds,
-                                                    urd::Store<urd::sequence<urd::child<formalism::Requirement, formalism::Repository>>>& result)
+void BasicCopyTranslator<Derived>::set_requirements(const urd::Sequence<formalism::RequirementKind>& kinds,
+                                                    urd::Sequence<urd::child<formalism::Requirement, formalism::Repository>>& result)
 {
     result.clear();
     auto data = formalism::checkout<formalism::Requirement>(this->copy_context().builder);
@@ -166,7 +166,7 @@ formalism::ObjectView BasicCopyTranslator<Derived>::copy(formalism::ObjectView s
                     source,
                     [&]
                     {
-                        auto source_types = urd::Store<urd::sequence<formalism::TypeView>> {};
+                        auto source_types = urd::Sequence<formalism::TypeView> {};
                         for (auto type : source.types())
                             source_types.push_back(type);
                         auto data = formalism::checkout<formalism::Object>(this->copy_context().builder);

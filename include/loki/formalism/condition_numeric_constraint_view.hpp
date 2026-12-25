@@ -18,15 +18,11 @@ namespace urd
 template<typename V>
 struct view_mixin<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    auto comparator() const noexcept { return member<&record_of<V>::comparator>(*this); }
 
-public:
-    auto comparator() const noexcept { return self().template member<&urd::record_of<V>::comparator>(); }
+    auto left() const noexcept { return member<&record_of<V>::left>(*this); }
 
-    auto left() const noexcept { return self().template member<&urd::record_of<V>::left>(); }
-
-    auto right() const noexcept { return self().template member<&urd::record_of<V>::right>(); }
+    auto right() const noexcept { return member<&record_of<V>::right>(*this); }
 };
 }  // namespace urd
 

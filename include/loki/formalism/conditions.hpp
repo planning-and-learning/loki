@@ -20,7 +20,7 @@ namespace loki::formalism
 
 /// A condition: one of the family's records. Stored as it is, not interned.
 using ConditionVariant = urd::index_variant<boost::mp11::mp_transform<Condition, ConditionTags>>;
-using ConditionList = urd::Store<urd::sequence<ConditionVariant>, urd::flat>;
+using ConditionList = urd::Sequence<ConditionVariant, urd::flat>;
 /// A condition read through the repository: the view of the record it holds.
 using ConditionView = boost::mp11::mp_apply<std::variant, boost::mp11::mp_transform<EntityView, boost::mp11::mp_transform<Condition, ConditionTags>>>;
 using ConditionListView = urd::resolved_range<ConditionList, Repository>;
