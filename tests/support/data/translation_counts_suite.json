@@ -175,9 +175,9 @@
                         "axioms": 2
                     },
                     "translated_task": {
-                        "objects": 19,
+                        "objects": 21,
                         "predicates": 0,
-                        "initial_literals": 109,
+                        "initial_literals": 113,
                         "initial_function_values": 0,
                         "actions": 5,
                         "axioms": 0
@@ -200,9 +200,9 @@
                         "axioms": 2
                     },
                     "translated_task": {
-                        "objects": 19,
+                        "objects": 21,
                         "predicates": 0,
-                        "initial_literals": 128,
+                        "initial_literals": 134,
                         "initial_function_values": 0,
                         "actions": 5,
                         "axioms": 0
@@ -225,9 +225,9 @@
                         "axioms": 2
                     },
                     "translated_task": {
-                        "objects": 19,
+                        "objects": 21,
                         "predicates": 0,
-                        "initial_literals": 109,
+                        "initial_literals": 113,
                         "initial_function_values": 0,
                         "actions": 19,
                         "axioms": 0
@@ -250,9 +250,9 @@
                         "axioms": 2
                     },
                     "translated_task": {
-                        "objects": 19,
+                        "objects": 21,
                         "predicates": 0,
-                        "initial_literals": 128,
+                        "initial_literals": 134,
                         "initial_function_values": 0,
                         "actions": 19,
                         "axioms": 0
@@ -275,9 +275,9 @@
                         "axioms": 2
                     },
                     "translated_task": {
-                        "objects": 19,
+                        "objects": 21,
                         "predicates": 0,
-                        "initial_literals": 109,
+                        "initial_literals": 113,
                         "initial_function_values": 1,
                         "actions": 5,
                         "axioms": 0
@@ -300,9 +300,9 @@
                         "axioms": 2
                     },
                     "translated_task": {
-                        "objects": 19,
+                        "objects": 21,
                         "predicates": 0,
-                        "initial_literals": 128,
+                        "initial_literals": 134,
                         "initial_function_values": 1,
                         "actions": 19,
                         "axioms": 0

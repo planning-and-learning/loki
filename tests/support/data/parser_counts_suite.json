@@ -154,7 +154,7 @@
                     },
                     "task": {
                         "requirements": 0,
-                        "objects": 19,
+                        "objects": 21,
                         "initial_literals": 71,
                         "initial_function_values": 0,
                         "predicates": 0,
@@ -185,7 +185,7 @@
                     },
                     "task": {
                         "requirements": 0,
-                        "objects": 19,
+                        "objects": 21,
                         "initial_literals": 71,
                         "initial_function_values": 1,
                         "predicates": 0,
@@ -216,7 +216,7 @@
                     },
                     "task": {
                         "requirements": 0,
-                        "objects": 19,
+                        "objects": 21,
                         "initial_literals": 71,
                         "initial_function_values": 0,
                         "predicates": 0,
@@ -247,7 +247,7 @@
                     },
                     "task": {
                         "requirements": 0,
-                        "objects": 19,
+                        "objects": 21,
                         "initial_literals": 71,
                         "initial_function_values": 1,
                         "predicates": 0,
