@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -23,7 +24,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Axiom>
+struct data<::loki::formalism::Axiom> : urd::move_only
 {
     urd::key<::loki::formalism::Axiom> index;
     urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
@@ -44,12 +45,6 @@ struct data<::loki::formalism::Axiom>
         condition(std::move(condition_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"parameters", &data::parameters>,
                                urd::field<"original_arity", &data::original_arity>,

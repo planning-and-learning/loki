@@ -6,6 +6,7 @@
 
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -14,7 +15,7 @@ namespace urd
 
 /// A literal that becomes true at a time point of a task: (at time literal).
 template<>
-struct data<::loki::formalism::TimedInitialLiteral>
+struct data<::loki::formalism::TimedInitialLiteral> : urd::move_only
 {
     urd::key<::loki::formalism::TimedInitialLiteral> index;
     double time = 0.0;
@@ -23,12 +24,6 @@ struct data<::loki::formalism::TimedInitialLiteral>
     data() = default;
 
     data(double time_, urd::index<::loki::formalism::Literal> literal_) : index(), time(time_), literal(literal_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"time", &data::time>, urd::field<"literal", &data::literal>>;
 

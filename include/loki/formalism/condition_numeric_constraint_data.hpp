@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>>
+struct data<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag>> index;
     ::loki::formalism::BinaryComparator comparator {};
@@ -37,12 +38,6 @@ struct data<::loki::formalism::Condition<::loki::formalism::NumericConstraintTag
         right(std::move(right_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"comparator", &data::comparator>, urd::field<"left", &data::left>, urd::field<"right", &data::right>>;
 

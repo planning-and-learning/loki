@@ -7,6 +7,7 @@
 #include "loki/formalism/constraints.hpp"
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace urd
 
 /// A disjunction of formulas over the state trajectory (:trajectory-formulas).
 template<>
-struct data<::loki::formalism::Constraint<::loki::formalism::OrTag>>
+struct data<::loki::formalism::Constraint<::loki::formalism::OrTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::OrTag>> index;
     ::loki::formalism::ConstraintList constraints;
@@ -23,12 +24,6 @@ struct data<::loki::formalism::Constraint<::loki::formalism::OrTag>>
     data() = default;
 
     explicit data(::loki::formalism::ConstraintList constraints_) : index(), constraints(std::move(constraints_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"constraints", &data::constraints>>;
 

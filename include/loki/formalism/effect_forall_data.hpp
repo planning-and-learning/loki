@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -22,7 +23,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Effect<::loki::formalism::ForallTag>>
+struct data<::loki::formalism::Effect<::loki::formalism::ForallTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::ForallTag>> index;
     urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
@@ -36,12 +37,6 @@ struct data<::loki::formalism::Effect<::loki::formalism::ForallTag>>
         effect(std::move(effect_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"parameters", &data::parameters>, urd::field<"effect", &data::effect>>;
 

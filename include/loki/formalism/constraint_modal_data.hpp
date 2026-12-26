@@ -7,6 +7,7 @@
 #include "loki/formalism/constraints.hpp"
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/store.hpp>
@@ -18,7 +19,7 @@ namespace urd
 /// A modal formula over the state trajectory: its operator, its numbers (PDDL 3's time bounds, or a metric operator's interval),
 /// and its operands in order.
 template<>
-struct data<::loki::formalism::Constraint<::loki::formalism::ModalTag>>
+struct data<::loki::formalism::Constraint<::loki::formalism::ModalTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ModalTag>> index;
     ::loki::formalism::ConstraintOperator operation {};
@@ -34,12 +35,6 @@ struct data<::loki::formalism::Constraint<::loki::formalism::ModalTag>>
         constraints(std::move(constraints_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"operation", &data::operation>, urd::field<"numbers", &data::numbers>, urd::field<"constraints", &data::constraints>>;
 

@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -18,7 +19,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>>
+struct data<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>> : urd::move_only
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>> index;
     double value = 0.0;
@@ -26,12 +27,6 @@ struct data<::loki::formalism::FunctionExpression<::loki::formalism::NumberTag>>
     data() = default;
 
     data(double value_) : index(), value(value_) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"value", &data::value>>;
 

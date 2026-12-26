@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -21,7 +22,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Atom>
+struct data<::loki::formalism::Atom> : urd::move_only
 {
     urd::key<::loki::formalism::Atom> index;
     urd::index<::loki::formalism::Predicate> predicate;
@@ -35,12 +36,6 @@ struct data<::loki::formalism::Atom>
         terms(std::move(terms_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"predicate", &data::predicate>, urd::field<"terms", &data::terms>>;
 

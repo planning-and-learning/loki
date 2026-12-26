@@ -7,6 +7,7 @@
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace urd
 
 /// A goal description as a formula over the state trajectory: it holds at the position it is read at.
 template<>
-struct data<::loki::formalism::Constraint<::loki::formalism::StateTag>>
+struct data<::loki::formalism::Constraint<::loki::formalism::StateTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::StateTag>> index;
     ::loki::formalism::ConditionVariant condition;
@@ -23,12 +24,6 @@ struct data<::loki::formalism::Constraint<::loki::formalism::StateTag>>
     data() = default;
 
     explicit data(::loki::formalism::ConditionVariant condition_) : index(), condition(std::move(condition_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"condition", &data::condition>>;
 

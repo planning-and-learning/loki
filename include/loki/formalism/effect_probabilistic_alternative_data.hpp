@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::EffectProbabilisticAlternative>
+struct data<::loki::formalism::EffectProbabilisticAlternative> : urd::move_only
 {
     urd::key<::loki::formalism::EffectProbabilisticAlternative> index;
     double probability = 0.0;
@@ -28,12 +29,6 @@ struct data<::loki::formalism::EffectProbabilisticAlternative>
     data() = default;
 
     data(double probability_, ::loki::formalism::EffectVariant effect_) : index(), probability(probability_), effect(std::move(effect_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"probability", &data::probability>, urd::field<"effect", &data::effect>>;
 

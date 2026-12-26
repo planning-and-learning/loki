@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Effect<::loki::formalism::NumericTag>>
+struct data<::loki::formalism::Effect<::loki::formalism::NumericTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Effect<::loki::formalism::NumericTag>> index;
     ::loki::formalism::NumericEffectOperator operation {};
@@ -37,12 +38,6 @@ struct data<::loki::formalism::Effect<::loki::formalism::NumericTag>>
         expression(std::move(expression_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"operation", &data::operation>, urd::field<"function", &data::function>, urd::field<"expression", &data::expression>>;
 

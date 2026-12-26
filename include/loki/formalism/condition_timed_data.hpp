@@ -7,6 +7,7 @@
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace urd
 
 /// A condition of a durative action that holds at its start, at its end, or over all of it.
 template<>
-struct data<::loki::formalism::Condition<::loki::formalism::TimedTag>>
+struct data<::loki::formalism::Condition<::loki::formalism::TimedTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::TimedTag>> index;
     ::loki::formalism::TimeSpecifier time {};
@@ -24,12 +25,6 @@ struct data<::loki::formalism::Condition<::loki::formalism::TimedTag>>
     data() = default;
 
     data(::loki::formalism::TimeSpecifier time_, ::loki::formalism::ConditionVariant condition_) : index(), time(time_), condition(std::move(condition_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"time", &data::time>, urd::field<"condition", &data::condition>>;
 

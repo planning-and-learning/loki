@@ -7,6 +7,7 @@
 #include "loki/formalism/conditions.hpp"
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace urd
 
 /// A preference (preference name condition) of PDDL 3: a soft condition, the name empty if anonymous.
 template<>
-struct data<::loki::formalism::Condition<::loki::formalism::PreferenceTag>>
+struct data<::loki::formalism::Condition<::loki::formalism::PreferenceTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::PreferenceTag>> index;
     urd::flat_string name;
@@ -24,12 +25,6 @@ struct data<::loki::formalism::Condition<::loki::formalism::PreferenceTag>>
     data() = default;
 
     data(urd::flat_string name_, ::loki::formalism::ConditionVariant condition_) : index(), name(std::move(name_)), condition(std::move(condition_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) noexcept = default;
-    data& operator=(data&& other) noexcept = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"name", &data::name>, urd::field<"condition", &data::condition>>;
 

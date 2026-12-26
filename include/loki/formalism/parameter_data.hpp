@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
@@ -21,7 +22,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Parameter>
+struct data<::loki::formalism::Parameter> : urd::move_only
 {
     urd::key<::loki::formalism::Parameter> index;
     urd::index<::loki::formalism::Variable> variable;
@@ -35,12 +36,6 @@ struct data<::loki::formalism::Parameter>
         types(std::move(types_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"variable", &data::variable>, urd::field<"types", &data::types>>;
 

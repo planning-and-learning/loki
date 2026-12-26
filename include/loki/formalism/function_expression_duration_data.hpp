@@ -6,6 +6,7 @@
 
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -14,17 +15,11 @@ namespace urd
 
 /// The duration of the durative action it occurs in: ?duration.
 template<>
-struct data<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag>>
+struct data<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag>> : urd::move_only
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::DurationTag>> index;
 
     data() = default;
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<>;
 

@@ -7,6 +7,7 @@
 #include "loki/formalism/constraints.hpp"
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/store.hpp>
@@ -17,7 +18,7 @@ namespace urd
 
 /// A formula over the state trajectory for some binding of its parameters (:trajectory-formulas).
 template<>
-struct data<::loki::formalism::Constraint<::loki::formalism::ExistsTag>>
+struct data<::loki::formalism::Constraint<::loki::formalism::ExistsTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::ExistsTag>> index;
     urd::Sequence<urd::index<::loki::formalism::Parameter>, urd::flat> parameters;
@@ -31,12 +32,6 @@ struct data<::loki::formalism::Constraint<::loki::formalism::ExistsTag>>
         constraint(std::move(constraint_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"parameters", &data::parameters>, urd::field<"constraint", &data::constraint>>;
 

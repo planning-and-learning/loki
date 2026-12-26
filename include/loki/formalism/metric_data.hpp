@@ -9,6 +9,7 @@
 #include "loki/formalism/function_expressions.hpp"
 
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -16,7 +17,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Metric>
+struct data<::loki::formalism::Metric> : urd::move_only
 {
     urd::key<::loki::formalism::Metric> index;
     ::loki::formalism::OptimizationDirection optimization_direction = ::loki::formalism::OptimizationDirection::Minimize;
@@ -30,12 +31,6 @@ struct data<::loki::formalism::Metric>
         expression(std::move(expression_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"optimization_direction", &data::optimization_direction>, urd::field<"expression", &data::expression>>;
 

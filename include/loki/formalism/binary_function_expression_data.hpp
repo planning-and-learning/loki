@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>>
+struct data<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>> : urd::move_only
 {
     urd::key<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>> index;
     ::loki::formalism::BinaryArithmeticOperator operation {};
@@ -37,12 +38,6 @@ struct data<::loki::formalism::FunctionExpression<::loki::formalism::BinaryTag>>
         right(std::move(right_))
     {
     }
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"operation", &data::operation>, urd::field<"left", &data::left>, urd::field<"right", &data::right>>;
 

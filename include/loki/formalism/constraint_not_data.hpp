@@ -7,6 +7,7 @@
 #include "loki/formalism/constraints.hpp"
 #include "loki/formalism/declarations.hpp"
 
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace urd
 
 /// The negation of a formula over the state trajectory (:trajectory-formulas).
 template<>
-struct data<::loki::formalism::Constraint<::loki::formalism::NotTag>>
+struct data<::loki::formalism::Constraint<::loki::formalism::NotTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Constraint<::loki::formalism::NotTag>> index;
     ::loki::formalism::ConstraintVariant constraint;
@@ -23,12 +24,6 @@ struct data<::loki::formalism::Constraint<::loki::formalism::NotTag>>
     data() = default;
 
     explicit data(::loki::formalism::ConstraintVariant constraint_) : index(), constraint(std::move(constraint_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"constraint", &data::constraint>>;
 

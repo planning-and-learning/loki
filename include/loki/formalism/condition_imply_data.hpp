@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <utility>
 #include <variant>
@@ -19,7 +20,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Condition<::loki::formalism::ImplyTag>>
+struct data<::loki::formalism::Condition<::loki::formalism::ImplyTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::ImplyTag>> index;
     ::loki::formalism::ConditionVariant left;
@@ -28,12 +29,6 @@ struct data<::loki::formalism::Condition<::loki::formalism::ImplyTag>>
     data() = default;
 
     data(::loki::formalism::ConditionVariant left_, ::loki::formalism::ConditionVariant right_) : index(), left(std::move(left_)), right(std::move(right_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"left", &data::left>, urd::field<"right", &data::right>>;
 

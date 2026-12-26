@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
@@ -21,7 +22,7 @@ namespace urd
 {
 
 template<>
-struct data<::loki::formalism::Condition<::loki::formalism::AndTag>>
+struct data<::loki::formalism::Condition<::loki::formalism::AndTag>> : urd::move_only
 {
     urd::key<::loki::formalism::Condition<::loki::formalism::AndTag>> index;
     ::loki::formalism::ConditionList conditions;
@@ -29,12 +30,6 @@ struct data<::loki::formalism::Condition<::loki::formalism::AndTag>>
     data() = default;
 
     data(::loki::formalism::ConditionList conditions_) : index(), conditions(std::move(conditions_)) {}
-
-    data(const data& other) = delete;
-    data& operator=(const data& other) = delete;
-    data(data&& other) = default;
-    data& operator=(data&& other) = default;
-    ~data() = default;
 
     using fields = urd::Fields<urd::field<"conditions", &data::conditions>>;
 
